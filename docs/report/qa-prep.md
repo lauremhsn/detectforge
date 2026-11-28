@@ -7,6 +7,15 @@ test split, run once after freezing" and give the latest value from results.md.
 
 ## The problem and the idea
 
+**0. Does anyone in industry actually care, or did you invent the problem?**
+They care, and it shows in the rules themselves: SigmaHQ's maintainers hand-patch rules against these
+tricks. The reg.exe rule we use literally lists look-alike letters (`ˢave`, `eˣport`, `hk˪m`), and Sigma
+added a `windash` modifier so a rule matches `-create` as well as `/create`. That rule also cites
+practitioner research on command-line obfuscation, and "detection validation" is a product category
+(breach-and-attack simulation: Picus, AttackIQ, SafeBreach, Cymulate; Atomic Red Team is Red Canary's).
+Those tell a team it missed; DetectForge also proposes the fix, proves it on disguises it never saw, and
+routes it to a person. We're an application project: the value is automating that patching loop safely.
+
 **1. Isn't this just testing rules? Why is it a research contribution?**
 Testing rules against evasions exists (Uetz et al. measure it; AMIDES detects evasions with ML). To our
 knowledge, nobody *repairs* existing community rules with an agent, judges the repair on evasion types
