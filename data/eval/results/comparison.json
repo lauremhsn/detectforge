@@ -2204,6 +2204,8 @@
   },
   "adapted_effect": {
     "touched_rules": 7,
+    "community_heldout": 0.6,
+    "adapted_heldout": 0.8666666666666667,
     "community_resistance": 0.5,
     "adapted_resistance": 0.9310344827586207
   }

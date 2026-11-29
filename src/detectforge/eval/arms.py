@@ -69,10 +69,15 @@ class ArmResult(BaseModel):
 
 
 class AdaptedEffect(BaseModel):
-    """The agent's own lift: on just the rules it changed, community vs adapted (the rest it left alone)."""
+    """The agent's own lift: on just the rules it changed, community vs adapted (the rest it left alone).
+
+    The headline is the held-out pair: the agent was fitted to the tuning variations, so a lift that
+    includes them overstates what it learned. The all-variations pair is kept for reference."""
 
     touched_rules: int
-    community_resistance: float | None
+    community_heldout: float | None = None
+    adapted_heldout: float | None = None
+    community_resistance: float | None  # all variations, tuning included
     adapted_resistance: float | None
 
 
@@ -337,6 +342,8 @@ def _adapted_effect(
     adapted = run_agent_arm(touched, index, events, runs_dir, model_name, mode="harden")
     return AdaptedEffect(
         touched_rules=len(touched["rules"]),
+        community_heldout=community.resistance_by_mutation_split.get("heldout"),
+        adapted_heldout=adapted.resistance_by_mutation_split.get("heldout"),
         community_resistance=community.overall_evasion_resistance,
         adapted_resistance=adapted.overall_evasion_resistance,
     )

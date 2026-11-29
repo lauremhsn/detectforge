@@ -757,8 +757,10 @@ def _print_comparison(c: arms.ThreeArmComparison) -> None:
     if c.adapted_effect:
         e = c.adapted_effect
         print(
-            f"\nagent's own lift (the {e.touched_rules} rules it changed): "
-            f"{_pct(e.community_resistance)} community -> {_pct(e.adapted_resistance)} adapted"
+            f"\nagent's own lift (the {e.touched_rules} rules it changed), held-out variations: "
+            f"{_pct(e.community_heldout)} community -> {_pct(e.adapted_heldout)} adapted "
+            f"(all variations, tuning included: {_pct(e.community_resistance)} -> "
+            f"{_pct(e.adapted_resistance)})"
         )
     if missing:
         print(f"MISSING: no run for {', '.join(sorted(set(missing)))} -- counts as evaded, not community")
