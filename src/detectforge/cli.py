@@ -742,6 +742,7 @@ def _print_comparison(c: arms.ThreeArmComparison) -> None:
         f"{'arm':10} {'evasion':>8} {'spread':>11} {'tune':>7} {'held-out':>9} {'FP':>6} {'calls/rule':>11}"
     )
     incomplete: list[str] = []
+    missing: list[str] = []
     for name, a in (("community", c.community), ("adapted", c.adapted), ("written", c.written)):
         calls = a.cost.calls_per_accepted_rule if a.cost else None
         split = a.resistance_by_mutation_split
@@ -752,15 +753,17 @@ def _print_comparison(c: arms.ThreeArmComparison) -> None:
             f"{('n/a' if calls is None else f'{calls:.1f}'):>11}"
         )
         incomplete += a.incomplete_rules
+        missing += a.missing_rules
     if c.adapted_effect:
         e = c.adapted_effect
         print(
             f"\nagent's own lift (the {e.touched_rules} rules it changed): "
             f"{_pct(e.community_resistance)} community -> {_pct(e.adapted_resistance)} adapted"
         )
+    if missing:
+        print(f"MISSING: no run for {', '.join(sorted(set(missing)))} -- counts as evaded, not community")
     if incomplete:
-        rules = ", ".join(sorted(set(incomplete)))
-        print(f"heads up: fewer than {arms.REPEATS} runs for {rules}")
+        print(f"heads up: fewer than {arms.REPEATS} runs for {', '.join(sorted(set(incomplete)))}")
 
 
 if __name__ == "__main__":  # also runnable as `python -m detectforge.cli`

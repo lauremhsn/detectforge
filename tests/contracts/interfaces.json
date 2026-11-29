@@ -252,6 +252,14 @@
           "title": "Incomplete Rules",
           "type": "array"
         },
+        "missing_rules": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Rules",
+          "type": "array"
+        },
         "overall_evasion_resistance": {
           "anyOf": [
             {
