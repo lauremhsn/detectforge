@@ -6,12 +6,19 @@ setup_key (no model calls). All three go through the same scorer, so the three-a
 like-for-like: same events, same micro-averaging.
 
 Agent arms use the REPEATS runs saved per rule: each run is scored on its own, and the arm's numbers are
-the mean across runs with a min-max band (`spread`). For adapted, a selection rule the agent left alone
-(no saved run) keeps its community rule -- the adapted rule set is {hardened weak rules} + {untouched
-community rules}, so an untouched rule is the community rule, not a gap. For written, no saved run is a
-real coverage gap (the agent failed to write a rule), all-missed.
+the mean across runs with a min-max band (`spread`). Runs are matched on the setup minus the code
+fingerprint, so editing reporting/UI code (which bumps the fingerprint) never orphans a saved corpus.
+
+A rule with no matching run is handled by why it has none. Adapted falls back to the community rule only
+when the batch skipped the rule on purpose (nothing to test, or it already detects every tuning mutation)
+-- the adapted rule set is {hardened weak rules} + {untouched community rules}. Any other no-run rule is
+genuinely missing (a run that should exist doesn't): it's flagged in `missing_rules` and counts as a gap,
+never silently filled with the community rule. Written has no community rule, so any no-run is a gap.
 """
 
+import hashlib
+import json
+from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,7 +29,9 @@ from detectforge.agent.batch import _completed_runs
 from detectforge.agent.loop import AgentRun, Mode
 from detectforge.agent.runner import run_provenance, scope_events
 from detectforge.eval.metrics import MUTATED, RuleResult, score_from_card
+from detectforge.harness.compare import evasion_resistance
 from detectforge.harness.run import no_rule, run
+from detectforge.provenance import Provenance
 from detectforge.reference.index import ReferenceIndex
 from detectforge.schemas import Event, RuleSource, Split, Transform
 
@@ -56,6 +65,7 @@ class ArmResult(BaseModel):
     spread: tuple[float, float] | None = None  # (min, max) overall across runs; None for community
     runs_per_rule: int | None = None  # None for community
     incomplete_rules: list[str] = []  # agent rules with 1..REPEATS-1 saved runs
+    missing_rules: list[str] = []  # agent rules the batch should have run but didn't (count as gaps)
 
 
 class AdaptedEffect(BaseModel):
@@ -97,6 +107,28 @@ def _micro(values: list[bool]) -> float | None:
 def _mean(values: list[float | None]) -> float | None:
     xs = [v for v in values if v is not None]
     return sum(xs) / len(xs) if xs else None
+
+
+def _match_key(prov: Provenance) -> str:
+    """Setup key without the code fingerprint, so a saved run still matches after reporting/code edits."""
+    fields = prov.model_dump(exclude={"git_commit", "git_dirty", "code_sha"})
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def _batch_skipped(ref, rule: dict, events: list[Event], mode: Mode) -> bool:
+    """Would harden-selection skip this rule on purpose? Mirrors the batch: nothing to test, or (harden)
+    the community rule already detects every tuning mutation."""
+    writing = mode == "write"
+    if not writing and ref is None:
+        return False
+    tuning = [
+        e for e in scope_events(events, rule["technique"], set(rule["base_attacks"])) if e.split == "tune"
+    ]
+    baseline = evasion_resistance(no_rule(tuning) if writing else run(ref.rule_yaml, tuning))
+    no_attacks = not any(e.label == "attack" for e in tuning)
+    return (baseline is None and (not writing or no_attacks)) or (
+        not writing and baseline is not None and baseline >= 1.0
+    )
 
 
 def _score_arm(
@@ -177,7 +209,12 @@ def _rule_runs(
     done: dict,
     mode: Mode,
 ) -> dict[str, list[AgentRun]]:
-    """Per rule id: its saved runs with a non-empty final rule, newest last."""
+    """Per rule id: its saved runs with a non-empty final rule, matched on setup minus the code sha."""
+    by_match: dict[str, list[AgentRun]] = defaultdict(list)
+    for outcomes in done.values():
+        for o in outcomes:
+            if (o.run.final_rule_yaml or "").strip():
+                by_match[_match_key(o.provenance)].append(o.run)
     out: dict[str, list[AgentRun]] = {}
     for rule in selection["rules"]:
         ref = by_id.get(rule["id"])
@@ -186,8 +223,7 @@ def _rule_runs(
             continue
         start = None if mode == "write" else ref.rule_yaml
         in_scope = scope_events(events, rule["technique"], set(rule["base_attacks"]))
-        key = run_provenance(start, in_scope, None, model_name).setup_key
-        out[rule["id"]] = [o.run for o in done.get(key, []) if (o.run.final_rule_yaml or "").strip()]
+        out[rule["id"]] = by_match.get(_match_key(run_provenance(start, in_scope, None, model_name)), [])
     return out
 
 
@@ -203,22 +239,29 @@ def run_agent_arm(
 ) -> ArmResult:
     """Score the agent's rules for an arm. mode="harden" is adapted, "write" is written.
 
-    Each rule is matched to its saved runs by the same setup_key the batch computes (no model client). The
-    arm is scored once per run; its numbers are the mean, with a min-max band. Adapted falls back to the
-    community rule where the agent made no run; written treats that as a coverage gap.
+    Rules are matched to their saved runs by setup minus the code fingerprint (no model client), so a
+    reporting/UI edit never orphans the corpus. The arm is scored once per run; its numbers are the mean,
+    with a min-max band. A no-run rule falls back to the community rule only when the batch skipped it on
+    purpose; any other no-run rule is flagged missing and counts as a gap (written never falls back).
     """
     by_id = {r.id: r for r in index.rules}
     runs_by_rule = _rule_runs(selection, by_id, events, model_name, _completed_runs(runs_dir), mode)
     arm: RuleSource = "written" if mode == "write" else "adapted"
+    # why a rule has no run: True = the batch skipped it on purpose, False = it's genuinely missing
+    skipped = {
+        rule["id"]: _batch_skipped(by_id.get(rule["id"]), rule, events, mode)
+        for rule in selection["rules"]
+        if not runs_by_rule[rule["id"]]
+    }
 
     def yaml_at(rule: dict, slot: int) -> str | None:
         runs = runs_by_rule[rule["id"]]
         if runs:
             return runs[slot % len(runs)].final_rule_yaml or None  # cycle if fewer than repeats
-        if mode == "harden":  # untouched rule stays the community rule
-            ref = by_id.get(rule["id"])
-            return ref.rule_yaml if ref else None
-        return None  # written: no run is a real gap
+        ref = by_id.get(rule["id"])
+        if mode == "harden" and ref is not None and skipped[rule["id"]]:
+            return ref.rule_yaml  # skipped on purpose -> stays the community rule
+        return None  # missing run, or written with no rule -> coverage gap
 
     per_slot = [
         _arm_result(arm, _score_arm(selection, events, arm, lambda rule, i=i: yaml_at(rule, i)))
@@ -227,8 +270,9 @@ def run_agent_arm(
     overalls = [a.overall_evasion_resistance for a in per_slot if a.overall_evasion_resistance is not None]
     spread = (min(overalls), max(overalls)) if overalls else None
     incomplete = sorted(rid for rid, runs in runs_by_rule.items() if 0 < len(runs) < repeats)
+    missing = sorted(rid for rid, was_skipped in skipped.items() if not was_skipped)
     cost = _cost([r for runs in runs_by_rule.values() for r in runs])
-    return _combine(arm, per_slot, spread, repeats, incomplete, cost)
+    return _combine(arm, per_slot, spread, repeats, incomplete, missing, cost)
 
 
 def _combine(
@@ -237,6 +281,7 @@ def _combine(
     spread: tuple[float, float] | None,
     repeats: int,
     incomplete: list[str],
+    missing: list[str],
     cost: ArmCost,
 ) -> ArmResult:
     """Mean the float metrics across runs; keep counts and per-rule detail from the run nearest the mean."""
@@ -262,6 +307,7 @@ def _combine(
         spread=spread,
         runs_per_rule=repeats,
         incomplete_rules=incomplete,
+        missing_rules=missing,
     )
 
 

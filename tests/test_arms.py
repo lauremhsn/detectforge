@@ -104,15 +104,24 @@ def test_run_agent_arm_finds_the_saved_run_by_setup_key(tmp_path):
     assert arm.cost.calls_per_accepted_rule == 3.0
 
 
-def test_missing_harden_run_falls_back_to_the_community_rule(tmp_path):
-    index = ReferenceIndex([_ref("r1", LITERAL)], "test")
+def test_skipped_robust_rule_falls_back_to_the_community_rule(tmp_path):
+    index = ReferenceIndex([_ref("r1", ROBUST)], "test")  # robust: the batch skips it, nothing to improve
     community = arms.run_community_arm(SELECTION, index, EVENTS)
     arm = arms.run_agent_arm(SELECTION, index, EVENTS, tmp_path, "m", mode="harden")
-    assert arm.valid_rules == 1  # untouched rule is the community rule, not a gap
+    assert arm.valid_rules == 1  # skipped-on-purpose rule stays the community rule
     assert arm.overall_evasion_resistance == community.overall_evasion_resistance
     assert arm.rules[0].error is None
-    assert arm.incomplete_rules == []  # 0 runs = untouched, not incomplete
-    assert arm.cost.model_calls == 0 and arm.cost.calls_per_accepted_rule is None
+    assert arm.missing_rules == [] and arm.incomplete_rules == []
+    assert arm.cost.model_calls == 0
+
+
+def test_missing_harden_run_for_an_improvable_rule_is_a_gap(tmp_path):
+    index = ReferenceIndex([_ref("r1", LITERAL)], "test")  # weak: the batch would run it, so no run = missing
+    arm = arms.run_agent_arm(SELECTION, index, EVENTS, tmp_path, "m", mode="harden")
+    assert arm.valid_rules == 0
+    assert arm.overall_evasion_resistance == 0.0
+    assert arm.rules[0].error == "no saved agent run"
+    assert arm.missing_rules == ["r1"]
 
 
 def test_missing_written_run_is_a_coverage_gap(tmp_path):
