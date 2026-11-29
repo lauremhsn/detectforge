@@ -45,7 +45,20 @@ The system view is diluted on purpose: 12 of the 15 rules weren't touched, becau
 the agent could see to improve. Scoring those as "no rule" would punish the system for correctly
 leaving them alone; scoring only the 3 would hide that most rules didn't need it. A rule that should
 have a run but has none (an outage, a crash) is reported as missing, never filled in.
-**[pending: the same two views from the three-arm runner after its fix]**
+
+**Confirmed by the three-arm runner** (`detectforge eval compare`, test rules only; it counts each
+disguised attack once instead of averaging per rule, and scores all 3 runs of each rule):
+
+| | This report (mean per rule) | Runner (per attack) |
+|---|---|---|
+| Community rules, unseen variations | 82% | 83% |
+| System view (Arm 2), unseen | 86% | 88% (all variations: 94%, runs 91–95%) |
+| Agent effect on the 3 rules it hardened, unseen | 50% → 72% | 36% → 73% |
+| Written rules (Arm 3), unseen | 78% | 76% (all variations: 83%, runs 71–89%) |
+
+Both ways of counting tell the same story. The agent effect must be read on unseen variations: on the
+tuning variations it was fitted to, the same 3 rules went 15% → 100%, which is why a lift computed over
+all variations (25% → 88%) overstates it.
 
 | Rule | Runs | Unseen, before → after (per run) | Mean after | New false alarms |
 |---|---|---|---|---|
