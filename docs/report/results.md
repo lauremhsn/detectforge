@@ -142,6 +142,32 @@ fair comparison is the one each arm was built for:
 - **Hardening:** raises an existing rule without adding measured false alarms, though a reviewer still rejected 2 of 9 for over-breadth.
 - **Writing:** covers a technique from nothing, but more of its rules need rejecting: 27 of 54 after review against the stated policy.
 
+## Could a simple script do it? (a simpler design on the same cases)
+
+An agent is only worth its cost if a fixed recipe can't do the job. The recipe we compared against applies
+the two fixes SigmaHQ maintainers themselves use against command-line tricks, to every rule, with no
+model: `windash` on command-line options (`/x` also matches `-x` and dash look-alikes), and program names
+in the command line without `.exe`. It is scored with the same harness on the same frozen test rules
+(`scripts/simple_hardener.py`, post-hoc, no model calls; counted per attack, like the three-arm runner).
+
+| Test split, 18 rules | Unseen | Tuning | Insertion | Omission |
+|---|---|---|---|---|
+| Community, as published | 83% | 82% | 70% | 100% |
+| Simple script (changed 6 rules) | 83% | 89% | 70% | 100% |
+| Agent (Arm 2) | 88% | 100% | 81% | 100% |
+| **The 3 rules the agent hardened:** community | 36% | 15% | 0% | 100% |
+| simple script | 36% | 46% | 0% | 100% |
+| agent | 73% | 100% | 57% | 100% |
+
+- **The script fixes what it was designed for and nothing else.** It catches more option swaps (tuning
+  15% → 46% on the hard rules), but gains nothing on unseen disguises: inserted characters
+  (`schtasks /"create"`) stay at 0%. There is no fixed list of characters to allow; the agent got there by
+  rewriting the rule around what every variant keeps.
+- **Neither adds false alarms** on the 29 everyday look-alike commands outside the dataset.
+- **What it means for the design:** the cheap fixes should be applied anyway, and could run before the
+  agent to save model calls; the agent earns its cost only on the rules a recipe can't fix. Recoding has
+  a single mutation in the test split, so the table leaves it out.
+
 ## Human review
 
 The reviewer's policy (stated in the decisions file, the same for every run):
@@ -201,7 +227,10 @@ variations?
 ## Not yet measured **[pending]**
 
 - **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.
-- **Mutation behavior check in the VM (L5):** whether a sample of mutations still runs.
+- **Mutation behavior check in the VM (L5):** whether the mutations still do what the original does. The
+  check is ready (`scripts/vm/behavior_check.ps1`, steps in `scripts/vm/README.md`): it runs every attack
+  mutation and its original with the exact logged command line in an offline VM, and checks the attack's
+  effect where it leaves one (task created, hive saved, key written, audit policy changed).
 - **Dev vs test agreement:** dev 77% and test 78% on written rules are consistent, so the dev results predicted the test results.
 
 ## Do the numbers hold in a real SIEM?

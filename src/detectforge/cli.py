@@ -29,6 +29,7 @@ from detectforge.review import (
     ReviewAuthError,
     calls_today,
     decide,
+    decisions,
     latest_prompt_versions,
     list_runs,
     load_run,
@@ -193,6 +194,12 @@ def main(argv: list[str] | None = None) -> int:
         "compare", help="the headline: community vs agent-adapted vs agent-written, scored the same way"
     )
     p.add_argument("--runs", type=Path, default=None, help="agent runs dir (default: settings.runs_dir)")
+    p.add_argument(
+        "--split",
+        choices=["all", "dev", "test"],
+        default="all",
+        help="score only the dev or the test rules (default: all; 'test' gives the frozen headline)",
+    )
     p.set_defaults(handler=_eval_compare)
     p = eval_sub.add_parser(
         "gate-thresholds", help="ablation: saved rules passing at each evasion-resistance minimum (no model)"
@@ -496,9 +503,10 @@ def _review_decide(args: argparse.Namespace) -> int:
         return 1
     run = load_run(settings.runs_dir, trace_id).run
     print(f"{trace_id}  {run.mode} {run.technique}  {run.prompt_version}  {run.status}", file=sys.stderr)
+    seen = len(decisions(settings.runs_dir, trace_id))  # a decision made while we wait for the key wins
     key = os.environ.get(REVIEWER_KEY_ENV) or getpass.getpass("Reviewer key: ")
     try:
-        record = decide(settings.runs_dir, trace_id, args.decision, key, keys, args.comment)
+        record = decide(settings.runs_dir, trace_id, args.decision, key, keys, args.comment, seen)
     except ReviewAuthError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -721,6 +729,9 @@ def _eval_compare(args: argparse.Namespace) -> int:
     settings = get_settings()
     data_dir = settings.data_dir
     selection = yaml.safe_load((data_dir / "eval" / "selection.yml").read_text(encoding="utf-8"))
+    split = getattr(args, "split", "all")
+    if split != "all":
+        selection = {**selection, "rules": [r for r in selection["rules"] if r["split"] == split]}
     index = ReferenceIndex.load(_sigmahq_dir())
     events = (
         load_events(data_dir / "eval" / "base_events.jsonl")
@@ -729,7 +740,8 @@ def _eval_compare(args: argparse.Namespace) -> int:
     )
     runs_dir = args.runs or settings.runs_dir
     comparison = arms.three_arm_comparison(selection, index, events, runs_dir, settings.model)
-    out = data_dir / "eval" / "results" / "comparison.json"
+    name = "comparison.json" if split == "all" else f"comparison_{split}.json"
+    out = data_dir / "eval" / "results" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(comparison.model_dump_json(indent=2), encoding="utf-8")
     _print_comparison(comparison)

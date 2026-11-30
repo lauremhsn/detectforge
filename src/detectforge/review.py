@@ -40,6 +40,10 @@ class ReviewAuthError(Exception):
     """The decision was refused: approving is off, the key is wrong, or too many wrong keys."""
 
 
+class StaleDecisionError(ReviewAuthError):
+    """The decision was refused: the rule was decided after the reviewer opened it."""
+
+
 class ReviewDecision(BaseModel):
     decision: Decision
     reviewer: str = Field(min_length=1, max_length=80)
@@ -139,14 +143,30 @@ def decisions(runs_dir: Path, trace_id: str) -> list[ReviewDecision]:
 
 
 def record_decision(
-    runs_dir: Path, trace_id: str, decision: Decision, reviewer: str, comment: str = ""
+    runs_dir: Path,
+    trace_id: str,
+    decision: Decision,
+    reviewer: str,
+    comment: str = "",
+    seen: int | None = None,
 ) -> RuleRecord:
-    """Append a decision; returns the rule record with its new status."""
+    """Append a decision; returns the rule record with its new status.
+
+    seen is how many decisions the reviewer was shown. If the history has grown since (a double click,
+    a retry after a timeout, a stale tab, someone else deciding), the decision is refused, so it can
+    never silently undo a newer one. None skips the check (scripted decisions read the latest state).
+    """
     outcome = load_run(runs_dir, trace_id)  # also proves the run exists
+    earlier = decisions(runs_dir, trace_id)
+    if seen is not None and len(earlier) != seen:
+        last = earlier[-1]
+        raise StaleDecisionError(
+            f"this rule was {last.decision} by {last.reviewer} after you opened it; reload and decide again"
+        )
     entry = ReviewDecision(
         decision=decision, reviewer=reviewer.strip(), comment=comment.strip(), decided_at=datetime.now(UTC)
     )
-    history = [*decisions(runs_dir, trace_id), entry]
+    history = [*earlier, entry]
     _path(runs_dir, trace_id, ".review.json").write_text(
         json.dumps([d.model_dump(mode="json") for d in history], indent=2), encoding="utf-8"
     )
@@ -228,10 +248,11 @@ def decide(
     reviewer_key: str,
     keys: dict[str, str],
     comment: str = "",
+    seen: int | None = None,
 ) -> RuleRecord:
     """Record a decision by whoever the key belongs to: the only way the UI changes a rule's status."""
     reviewer = authenticate(keys, reviewer_key)
-    return record_decision(runs_dir, trace_id, decision, reviewer, comment)
+    return record_decision(runs_dir, trace_id, decision, reviewer, comment, seen)
 
 
 MIN_PREFIX_LENGTH = 6

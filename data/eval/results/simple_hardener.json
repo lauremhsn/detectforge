@@ -1,0 +1,118 @@
+{
+  "split": "test",
+  "rules": 18,
+  "changed_by_script": [
+    "d059842b-6b9d-4ed1-b5c3-5b89143c6ede",
+    "e218595b-bbe7-4ee5-8a96-f32a24ad3468",
+    "46123129-1024-423e-9fae-43af4a0fa9a5",
+    "a7ee1722-c3c5-aeff-3212-c777e4733217",
+    "fb843269-508c-4b76-8b8d-88679db22ce7",
+    "867356ee-9352-41c9-a8f2-1be690d78216"
+  ],
+  "community": {
+    "arm": "community",
+    "rule_count": 18,
+    "valid_rules": 18,
+    "overall_evasion_resistance": 0.823076923076923,
+    "resistance_by_transform": {
+      "insertion": 0.7027027027027027,
+      "substitution": 0.8,
+      "omission": 1.0,
+      "reordering": 1.0,
+      "recoding": 0.0
+    },
+    "resistance_by_mutation_split": {
+      "tune": 0.819672131147541,
+      "heldout": 0.8260869565217391
+    },
+    "resistance_by_selection_split": {
+      "dev": null,
+      "test": 0.823076923076923
+    },
+    "false_alarm_rate": 0.0016339869281045752,
+    "rules_fully_robust": 10,
+    "rules_evaded": 6,
+    "cost": null,
+    "spread": null,
+    "runs_per_rule": null,
+    "incomplete_rules": [],
+    "missing_rules": []
+  },
+  "simple_script": {
+    "arm": "community",
+    "rule_count": 18,
+    "valid_rules": 18,
+    "overall_evasion_resistance": 0.8538461538461538,
+    "resistance_by_transform": {
+      "insertion": 0.7027027027027027,
+      "substitution": 0.8727272727272727,
+      "omission": 1.0,
+      "reordering": 1.0,
+      "recoding": 0.0
+    },
+    "resistance_by_mutation_split": {
+      "tune": 0.8852459016393442,
+      "heldout": 0.8260869565217391
+    },
+    "resistance_by_selection_split": {
+      "dev": null,
+      "test": 0.8538461538461538
+    },
+    "false_alarm_rate": 0.0016339869281045752,
+    "rules_fully_robust": 10,
+    "rules_evaded": 6,
+    "cost": null,
+    "spread": null,
+    "runs_per_rule": null,
+    "incomplete_rules": [],
+    "missing_rules": []
+  },
+  "agent_adapted": {
+    "arm": "adapted",
+    "rule_count": 18,
+    "valid_rules": 18,
+    "overall_evasion_resistance": 0.9384615384615386,
+    "resistance_by_transform": {
+      "insertion": 0.8108108108108109,
+      "substitution": 1.0,
+      "omission": 1.0,
+      "reordering": 1.0,
+      "recoding": 0.0
+    },
+    "resistance_by_mutation_split": {
+      "tune": 1.0,
+      "heldout": 0.8840579710144927
+    },
+    "resistance_by_selection_split": {
+      "dev": null,
+      "test": 0.9384615384615386
+    },
+    "false_alarm_rate": 0.0016339869281045752,
+    "rules_fully_robust": 12,
+    "rules_evaded": 4,
+    "cost": {
+      "accepted_rules": 9,
+      "model_calls": 72,
+      "prompt_tokens": 482392,
+      "completion_tokens": 123485,
+      "duration_s": 2895.54,
+      "calls_per_accepted_rule": 8.0
+    },
+    "spread": [
+      0.9076923076923077,
+      0.9538461538461539
+    ],
+    "runs_per_rule": 3,
+    "incomplete_rules": [],
+    "missing_rules": []
+  },
+  "touched_rule_ids": [
+    "fb843269-508c-4b76-8b8d-88679db22ce7",
+    "526be59f-a573-4eea-b5f7-f0973207634d",
+    "fd877b94-9bb5-4191-bb25-d79cbd93c167"
+  ],
+  "lookalike_hits": {
+    "community": 0,
+    "simple": 0
+  }
+}
