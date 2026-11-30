@@ -16,14 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
       - name: Install
         run: uv sync --locked --group dev
       - name: Cache the pinned SigmaHQ index
-        uses: actions/cache@v6
+        uses: actions/cache@v4
         with:
           path: data/sigmahq
           key: sigmahq-${{ hashFiles('src/detectforge/reference/sigmahq.py', 'src/detectforge/reference/index.py') }}
@@ -47,14 +47,14 @@ jobs:
         ports:
           - 9200:9200
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
       - name: Install
         run: uv sync --locked --group dev
       - name: Cache the pinned SigmaHQ index
-        uses: actions/cache@v6
+        uses: actions/cache@v4
         with:
           path: data/sigmahq
           key: sigmahq-${{ hashFiles('src/detectforge/reference/sigmahq.py', 'src/detectforge/reference/index.py') }}
@@ -62,7 +62,7 @@ jobs:
         run: test -f data/sigmahq/index.jsonl || uv run detectforge sigmahq fetch
       - name: Compare our matcher with Elasticsearch
         run: uv run python scripts/elastic_parity.py --url http://localhost:9200 --json elastic-parity.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: elastic-parity
           path: elastic-parity.json
