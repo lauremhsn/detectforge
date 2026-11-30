@@ -90,6 +90,16 @@ def _call(url: str, method: str = "GET", body: dict | str | None = None) -> dict
         return json.load(response)
 
 
+def _reason(e: urllib.error.HTTPError) -> str:
+    """Elastic's own explanation of a refused query (root cause), not just the status code."""
+    try:
+        err = json.loads(e.read()).get("error", {})
+        cause = (err.get("root_cause") or [err])[0]
+        return str(cause.get("reason", ""))[:300]
+    except (ValueError, AttributeError, IndexError):
+        return "no reason given"
+
+
 def wait_for(url: str, seconds: int = 120) -> None:
     deadline = time.time() + seconds
     while True:
@@ -154,7 +164,7 @@ def compare(name: str, rule_yaml: str, events: list[Event], url: str, target: st
         try:
             theirs |= elastic_hits(url, q, target)
         except urllib.error.HTTPError as e:
-            return {"rule": name, "error": f"Elastic refused the {target} query ({e.code})"}
+            return {"rule": name, "error": f"Elastic refused the {target} query ({e.code}): {_reason(e)}"}
     return {
         "rule": name,
         "ours": len(ours),

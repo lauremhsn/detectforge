@@ -111,8 +111,8 @@ Backup: the deployed snapshot site, and screenshots on the next slide in case th
 
 ## 15. Limitations, honestly
 - Windows process creation only; generated variations from Atomic Red Team, not a breach.
-- Agent rules with regexes don't port cleanly to Elastic (21 of 26 refused); our "deployable" check is
-  too weak.
+- 4 of 50 approved agent rules can't be exported to Elastic (regex features it lacks); they're refused
+  with the reason, not exported broken. Only Elastic was tested.
 - Few runs on a free model; memorization probe and VM check **[final]**.
 - Only rules a team can see improving get hardened; tuning-only testing hides gaps (Certutil 50% unseen).
 
@@ -120,7 +120,7 @@ Backup: the deployed snapshot site, and screenshots on the next slide in case th
 **"DetectForge doesn't claim rules are evasion-proof. It measures how well each rule holds up, raises
 it where it can, proves it on variations the agent never saw, and leaves every decision to a person."**
 - Visual: the live link and a QR code to the deployed app.
-- Next steps: SIEM integration, a dialect-aware deployable check, scheduled re-validation (built,
+- Next steps: SIEM integration, scheduled re-validation (built,
   nightly), Linux.
 
 ---

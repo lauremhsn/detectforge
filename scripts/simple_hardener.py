@@ -96,11 +96,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--split", choices=["test", "dev", "all"], default="test")
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--runs", type=Path, default=None, help="agent runs dir (default: settings.runs_dir)")
     ap.add_argument("--out", type=Path, default=Path("data/eval/results/simple_hardener.json"))
     args = ap.parse_args()
 
     settings = get_settings()
     data = settings.data_dir
+    runs_dir = args.runs or settings.runs_dir
     selection = yaml.safe_load((data / "eval" / "selection.yml").read_text(encoding="utf-8"))
     if args.split != "all":
         selection = {**selection, "rules": [r for r in selection["rules"] if r["split"] == args.split]}
@@ -124,12 +126,10 @@ def main() -> None:
 
     community = arms.run_community_arm(selection, index, events)
     simple = arms.run_community_arm(selection, simple_index, events)
-    adapted = arms.run_agent_arm(selection, index, events, settings.runs_dir, settings.model, mode="harden")
+    adapted = arms.run_agent_arm(selection, index, events, runs_dir, settings.model, mode="harden")
 
     by_id = {r.id: r for r in index.rules}
-    runs = arms._rule_runs(
-        selection, by_id, events, settings.model, _completed_runs(settings.runs_dir), "harden"
-    )
+    runs = arms._rule_runs(selection, by_id, events, settings.model, _completed_runs(runs_dir), "harden")
     touched = {**selection, "rules": [r for r in selection["rules"] if runs.get(r["id"])]}
 
     looks = lookalike_events(data)
@@ -156,7 +156,7 @@ def main() -> None:
         print(
             _row(
                 "agent",
-                arms.run_agent_arm(touched, index, events, settings.runs_dir, settings.model, mode="harden"),
+                arms.run_agent_arm(touched, index, events, runs_dir, settings.model, mode="harden"),
             )
         )
     print(

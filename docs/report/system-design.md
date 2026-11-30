@@ -138,7 +138,7 @@ Why a person has to stay in the loop, and what we'd do first in a real team:
 - **Over-breadth.** A reviewer rejected 2 of 9 hardened rules that passed every automatic check but
   fired on everyday `reg query` commands. The look-alike set can't cover a real network's traffic, so
   we'd shadow-deploy approved rules for a week to measure real alert volume before enabling them.
-- **Portability.** Elastic's EQL refuses 21 of 26 agent rules that use regular expressions, so each rule
-  must be tested in the team's own SIEM before deployment.
+- **Portability.** Checked in Elastic only: 46 of 50 approved agent rules fire on exactly the same events
+  there, and the other 4 are refused at export. Any other SIEM would need the same parity test first.
 - **Scope.** Only Windows process-creation rules and the five Uetz tricks are covered. A clean score
   means "resists these five tricks", not "evasion-proof".
