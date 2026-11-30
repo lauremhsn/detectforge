@@ -27,7 +27,8 @@ The short table is in [architecture.md §6](architecture.md#6-key-design-decisio
 - *Why:* the task is one loop (edit → test → read the misses → edit). Splitting it into a planner and a
   critic adds coordination and more model calls without adding evidence; the critic's job is already done
   by the deterministic gate.
-- *Evidence:* after a refusal from the gate, the agent fixed the reason and resubmitted in 29 of 34 cases.
+- *Evidence:* on the test split, 29 of the 34 runs where the gate refused a submission ended with an
+  accepted rule: the agent read the reason, fixed it and resubmitted.
 - *Would change our mind:* a measurable failure a second agent would fix, such as runs that stall
   without a refusal to react to.
 

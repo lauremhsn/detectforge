@@ -94,6 +94,35 @@ def test_batch_stops_when_the_model_is_unavailable(setup, fixture_events, tmp_pa
     assert "429" in items[0].note
 
 
+def test_an_outage_mid_run_then_a_retry_leaves_exactly_one_finished_run(setup, fixture_events, tmp_path):
+    """Harder variation of the API failure: the model dies after the agent made progress, then the batch
+    is retried. Expected final state: the cut-short run is kept for review (best attempt, nothing
+    approved), the retry runs the rule once, and a third retry reuses that run instead of paying again."""
+    from detectforge.agent.batch import _completed_runs
+
+    index, selection, robust = setup
+    weak = [selection[0]]
+    outage = ScriptedClient([tool_call("run_tuning_set", rule_yaml=robust), LLMError("HTTP 503")])
+    [first] = harden_selection(weak, fixture_events, index, outage, "fake", tmp_path)
+    assert first.note.startswith("stopped the batch") and "503" in first.note
+    [cut_short] = [p for p in tmp_path.glob("*.json") if not p.name.endswith(".review.json")]
+    saved = json.loads(cut_short.read_text(encoding="utf-8"))["run"]
+    assert saved["status"] == "needs_human_review" and saved["final_source"] == "best_attempt"
+    assert saved["record"]["status"] == "proposed"  # a person still decides
+    assert _completed_runs(tmp_path) == {}  # a run cut short by the outage doesn't count as done
+
+    working = ScriptedClient([tool_call("submit", rule_yaml=robust, rationale="create verb")])
+    [retry] = harden_selection(weak, fixture_events, index, working, "fake", tmp_path)
+    assert retry.action == "hardened" and retry.status == "passed"
+    [finished] = _completed_runs(tmp_path).values()
+    assert len(finished) == 1  # exactly one finished run for the rule
+
+    [again] = harden_selection(weak, fixture_events, index, ScriptedClient([]), "fake", tmp_path)
+    assert again.action == "reused" and again.model_calls == 0  # no duplicate run, no model call
+    assert len(list(tmp_path.glob("*.json"))) == 2  # the cut-short run (for review) + the finished one
+    assert not (tmp_path / "approved").exists()  # nothing was approved by any of this
+
+
 def test_scoping_to_unknown_base_attacks_is_rejected(fixture_events, load_rule_text):
     with pytest.raises(ValueError, match="these base attacks"):
         run_hardening(

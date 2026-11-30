@@ -1014,8 +1014,8 @@
       "test": 0.8282051282051283
     },
     "false_alarm_rate": 0.002178649237472767,
-    "rules_fully_robust": 11,
-    "rules_evaded": 5,
+    "rules_fully_robust": 10,
+    "rules_evaded": 6,
     "cost": {
       "accepted_rules": 45,
       "model_calls": 593,
@@ -1164,19 +1164,22 @@
         "error": null,
         "base_detected": 8,
         "base_total": 8,
-        "evasion_resistance": 1.0,
+        "evasion_resistance": 0.8536585365853658,
         "resistance_by_transform": {
-          "insertion": 1.0,
-          "substitution": 1.0,
+          "insertion": 0.7777777777777778,
+          "substitution": 0.8333333333333334,
           "omission": 1.0,
           "reordering": null,
           "recoding": null
         },
         "resistance_by_mutation_split": {
-          "tune": 1.0,
-          "heldout": 1.0
+          "tune": 0.8333333333333334,
+          "heldout": 0.8823529411764706
         },
-        "evaded_by": [],
+        "evaded_by": [
+          "insertion",
+          "substitution"
+        ],
         "false_alarm_rate": 0.038461538461538464
       },
       {
@@ -1291,9 +1294,9 @@
         "error": null,
         "base_detected": 5,
         "base_total": 5,
-        "evasion_resistance": 0.5,
+        "evasion_resistance": 0.4444444444444444,
         "resistance_by_transform": {
-          "insertion": 0.1,
+          "insertion": 0.0,
           "substitution": 1.0,
           "omission": null,
           "reordering": 1.0,
@@ -1301,7 +1304,7 @@
         },
         "resistance_by_mutation_split": {
           "tune": 1.0,
-          "heldout": 0.1
+          "heldout": 0.0
         },
         "evaded_by": [
           "insertion"
@@ -1487,8 +1490,8 @@
       }
     ],
     "spread": [
-      0.7076923076923077,
-      0.8923076923076924
+      0.7,
+      0.9538461538461539
     ],
     "runs_per_rule": 3,
     "incomplete_rules": [],

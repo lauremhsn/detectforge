@@ -50,9 +50,12 @@ review page tells them how much scrutiny it needs:
 | Check before approving | It fires on held-out look-alikes or on everyday commands outside the data | Looks at those commands: approving means they'd alert |
 | Needs your judgement | The gate refused it (the run ended as "needs human review") | Approving overrides the checks, so the comment must say why |
 
-The 80% threshold is a choice; the ablation (`detectforge eval gate-thresholds`) shows the pass rate is
-the same anywhere from 60% to 100% on these runs. False alarms, not the threshold, are what limit
-quality.
+The 80% threshold is a choice, and we checked how much it matters. The ablation
+(`detectforge eval gate-thresholds`, dev runs only, so the test split stays untouched) shows the pass
+rate is the same anywhere from 60% to 100%: proposed rules reach 100% on the tuning disguises or fail
+for another reason. False alarms, not the threshold, are what limit quality. The threshold the
+reviewer actually relies on is the unseen score shown next to it: on the test split, the rules the agent
+hardened went from 36% to 73% on disguises it never saw.
 
 ## Why an agent
 

@@ -220,6 +220,10 @@ def _rule_runs(
         for o in outcomes:
             if (o.run.final_rule_yaml or "").strip():
                 by_match[_match_key(o.provenance)].append(o.run)
+    for runs in by_match.values():
+        # Which run is "run 1, 2, 3" sets the spread. Order by trace id, not file time: a git checkout
+        # resets file times, so the spread would change from one machine to another.
+        runs.sort(key=lambda r: r.trace_id)
     out: dict[str, list[AgentRun]] = {}
     for rule in selection["rules"]:
         ref = by_id.get(rule["id"])
