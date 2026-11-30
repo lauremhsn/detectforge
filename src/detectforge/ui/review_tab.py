@@ -479,7 +479,7 @@ def decision_form(runs_dir: Path, outcome: HardeningOutcome, history: list[Revie
                 disabled=bool(off),
                 width="stretch",
                 on_click=_decide,
-                args=(runs_dir, trace_id, decision, reviewer_key, keys, comment),
+                args=(runs_dir, trace_id, decision, reviewer_key, keys, comment, len(history)),
             )
 
 
@@ -489,10 +489,17 @@ def record_reviewer(record, keys: dict[str, str], reviewer_key: str) -> str:
 
 
 def _decide(
-    runs_dir: Path, trace_id: str, decision: str, reviewer_key: str, keys: dict[str, str], comment: str
+    runs_dir: Path,
+    trace_id: str,
+    decision: str,
+    reviewer_key: str,
+    keys: dict[str, str],
+    comment: str,
+    seen: int | None = None,
 ) -> None:
     try:
-        record = decide(runs_dir, trace_id, decision, reviewer_key, keys, comment)
+        # seen: the history this page showed; a double click or stale tab is refused, not applied twice
+        record = decide(runs_dir, trace_id, decision, reviewer_key, keys, comment, seen)
     except ReviewAuthError as e:
         st.session_state["review_message"] = f"Could not save: {e}."
         return

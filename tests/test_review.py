@@ -5,7 +5,14 @@ from pydantic import ValidationError
 from test_agent_loop import ScriptedClient, tool_call
 
 from detectforge.agent.runner import run_hardening
-from detectforge.review import decisions, list_runs, load_run, record_decision, resolve_trace_id
+from detectforge.review import (
+    StaleDecisionError,
+    decisions,
+    list_runs,
+    load_run,
+    record_decision,
+    resolve_trace_id,
+)
 
 TECHNIQUE = "T1053.005"
 
@@ -61,6 +68,34 @@ def test_a_later_rejection_keeps_history_and_withdraws_the_approval(runs_dir, ma
     record_decision(runs_dir, trace_id, "rejected", "lead", "matches too broadly")
     assert [d.decision for d in decisions(runs_dir, trace_id)] == ["approved", "rejected"]
     assert not (runs_dir / "approved" / f"{trace_id}.yml").exists()
+
+
+def test_a_repeated_approval_leaves_exactly_one_approved_rule(runs_dir, make_run):
+    """A double click, or a retry after the page timed out on a decision that was in fact saved:
+    both clicks come from the same page, which showed 0 decisions."""
+    first, other = make_run().run.trace_id, make_run().run.trace_id
+    record_decision(runs_dir, first, "approved", "analyst", seen=0)
+    with pytest.raises(StaleDecisionError, match="approved by analyst after you opened it"):
+        record_decision(runs_dir, first, "approved", "analyst", seen=0)  # the retry
+    assert sorted(p.stem for p in (runs_dir / "approved").glob("*.yml")) == [first]  # one rule
+    assert [d.decision for d in decisions(runs_dir, first)] == ["approved"]  # recorded once
+    assert decisions(runs_dir, other) == []  # the other proposal is untouched
+    by_id = {r.trace_id: r for r in list_runs(runs_dir)}
+    assert by_id[first].decision.decision == "approved" and by_id[other].decision is None
+
+
+def test_a_stale_approval_cannot_undo_a_later_rejection(runs_dir, make_run):
+    """Harder variation: a lead rejects the rule while the analyst's tab still shows it as approved."""
+    trace_id = make_run().run.trace_id
+    approved = runs_dir / "approved" / f"{trace_id}.yml"
+    record_decision(runs_dir, trace_id, "approved", "analyst", seen=0)
+    record_decision(runs_dir, trace_id, "rejected", "lead", "too broad", seen=1)
+    with pytest.raises(StaleDecisionError, match="rejected by lead"):
+        record_decision(runs_dir, trace_id, "approved", "analyst", seen=1)  # the stale tab
+    assert not approved.exists() and list_runs(runs_dir)[0].decision.decision == "rejected"
+    assert [d.decision for d in decisions(runs_dir, trace_id)] == ["approved", "rejected"]
+    record_decision(runs_dir, trace_id, "approved", "analyst", "re-checked", seen=2)  # after reloading
+    assert approved.exists()
 
 
 def test_a_decision_needs_a_reviewer_name(runs_dir, make_run):

@@ -41,6 +41,11 @@ places, where deterministic code cannot do the job:
    it needs several rounds of *propose → test → read the feedback → revise*. That loop, driven by tool
    results rather than by a fixed script, is what makes it agentic.
 
+We tested this rather than assuming it. A fixed script that applies SigmaHQ's own two standard fixes
+(`windash`, no `.exe`) to every rule gains nothing on unseen disguises (83% → 83% on the test rules; 36%
+→ 36% on the three hard ones), while the agent reaches 88% and 73% (results.md, "Could a simple script
+do it?"). The recipe is worth running first, since it is free; the agent is for what it can't fix.
+
 The agent's autonomy is bounded on purpose. It chooses which tool to call and how to revise the rule,
 but it cannot see held-out data, cannot approve or deploy anything, and works within budgets. Code
 decides whether its proposal is good enough to show as "passed", and a human decides whether it ships.
@@ -115,3 +120,25 @@ case-insensitive regexes).
 | **Privacy** | Only public (SigmaHQ, Atomic Red Team, LOLBAS) and synthetic data. Runs locally; the API key and reviewer keys stay in the environment file and never reach saved runs, traces or logs. |
 | **Human approval** | The agent can only propose. Approving needs a personal reviewer key, and the decision is recorded under its owner. |
 | **Security** | The agent is treated as untrusted: least-privilege tools, untrusted text quoted as data and escaped in the UI, no path to held-out data (see the Security section). |
+
+## Would we deploy it today?
+
+**Yes, as a proposal tool in a detection team's rule-maintenance workflow; no, not as something that
+deploys rules on its own.** That is how it is built: it can't deploy anything, and every rule needs a
+person's approval.
+
+Why we'd trust it in that role:
+- It never makes coverage worse without a person seeing it. Every proposal shows before/after on
+  disguises the agent never saw, and the false alarms it would add.
+- On the frozen test split, hardened rules gained on unseen disguises (36% → 73% on the rules it changed)
+  with no new false alarms. It left alone the rules that needed nothing.
+- Community rules exported as EQL fire on exactly the same events in a real Elasticsearch.
+
+Why a person has to stay in the loop, and what we'd do first in a real team:
+- **Over-breadth.** A reviewer rejected 2 of 9 hardened rules that passed every automatic check but
+  fired on everyday `reg query` commands. The look-alike set can't cover a real network's traffic, so
+  we'd shadow-deploy approved rules for a week to measure real alert volume before enabling them.
+- **Portability.** Elastic's EQL refuses 21 of 26 agent rules that use regular expressions, so each rule
+  must be tested in the team's own SIEM before deployment.
+- **Scope.** Only Windows process-creation rules and the five Uetz tricks are covered. A clean score
+  means "resists these five tricks", not "evasion-proof".

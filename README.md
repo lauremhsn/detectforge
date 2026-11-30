@@ -1,5 +1,8 @@
 # DetectForge
 
+> **Reviewing this project? Start with [REVIEWING.md](REVIEWING.md):** one case to try, the claim to
+> check (no API key needed), and where it fails.
+
 **Are we actually covered, and can we prove it?** DetectForge is an agentic system that checks a
 team's detection rules against realistic attacker variation and closes the gaps it measures. For a
 requested ATT&CK technique it:

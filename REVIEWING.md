@@ -1,0 +1,104 @@
+# Reviewing DetectForge: start here
+
+A path through the project in about an hour, with what you should see at each step. Every number below
+comes from files in this repository and can be regenerated with the command next to it.
+
+## 1. Who needs this (2 min)
+
+A **detection engineer** who maintains a team's Sigma rules. Today they take rules from SigmaHQ, deploy
+them, and assume they're covered. Uetz et al. (USENIX Security 2024) showed that 129 of 292 widespread
+Windows process-creation rules can be evaded with five simple command-line tricks, e.g.
+`schtasks /"create"` instead of `schtasks /create`. SigmaHQ's maintainers patch rules against these by
+hand (the `windash` modifier, look-alike letters listed inside rules).
+
+**The decision DetectForge changes:** "is this rule good enough to rely on, and if not, which fix do I
+approve?", answered with evidence on disguises the fix was never tuned on, instead of by guessing.
+
+**A wrong answer costs** a missed attack (a rule that looks fine but is evaded) or alert fatigue (a fix
+so broad it fires on everyday admin commands). The system reports both, and a person decides.
+
+## 2. Try one case (10 min, no install)
+
+Live: **https://isdfkjndsfsd.streamlit.app** (it sleeps when idle; the first load takes about a minute).
+
+1. **Rules** → technique *Scheduled task persistence* (T1053.005) → the community rule
+   *Schtasks Creation Or Modification With SYSTEM Privileges*.
+   **Baseline:** under *What slipped past*, `schtasks /"create" …` and `schtasks -create …` are missed. The
+   highlight shows where the disguise breaks the text the rule looks for.
+2. **Review** → the approved T1053.005 hardening (run `1045b6d8`, a development rule; the frozen test
+   results are in step 3).
+   **Expected final state:** status *approved*; unseen disguises 50% → 100%; 0 false alarms on
+   legitimate look-alikes, including a legitimate company scheduled task; the agent's steps and the
+   reviewer's reason in the history.
+3. **Try your own:** *Rules → Import your own Sigma rule*, paste any Windows process-creation rule. It's
+   scored at once on every attack and disguise of its technique.
+
+Locally, with no API key (setup in [README.md](README.md#setup)):
+
+```bash
+uv run detectforge compare data/fixtures/rules/schtasks_create_literal.yml \
+  data/fixtures/rules/schtasks_create_robust.yml data/fixtures/events.jsonl --technique T1053.005
+```
+
+## 3. Check the main claim (15 min, no API key)
+
+The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns without model calls:
+
+```bash
+uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
+uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
+uv run python scripts/simple_hardener.py                           # the no-agent baseline, test rules
+uv run pytest                                                      # 402 tests
+```
+
+**Expected:** scoring is deterministic, so the numbers match [results.md](docs/report/results.md) exactly
+(tolerance 0). Test rules, disguise types the agent never saw:
+
+| | Unseen disguises caught |
+|---|---|
+| Community rules as published | 83% |
+| Same 18 rules with the agent's fixes (the rules it left alone stay as published) | 88% (3 runs: 91–95% over all disguises) |
+| **The 3 rules the agent changed:** before → after | **36% → 73%** |
+| Same 3 rules, fixed by a script applying SigmaHQ's own two standard fixes (no agent) | 36% → 36% |
+| New false alarms, on held-out look-alikes and on 29 everyday commands outside the data | 0 |
+
+Re-running the *agent* (needs a free OpenRouter key) gives a different rule each time. That's why every
+test rule was run 3 times and we report the spread.
+
+## 4. Where it fails (10 min)
+
+**One difficult case: SAM hive dumping (T1003.002, `reg save HKLM\sam …`).** Three hardening runs, same
+setup (Review → filter *All* → T1003.002):
+
+| Run | Unseen disguises | Outcome |
+|---|---|---|
+| `ddcd7f49` | 0% → 0% | Fixed the disguises it saw, not the unseen ones. Approved only as a tuning improvement, with that noted |
+| `fcb1efe7` | 0% → 100% | **Rejected.** Matches any `reg` verb on SAM/SYSTEM/SECURITY, so it fires on everyday `reg query` |
+| `55f1a9a7` | 0% → 100% | **Rejected**, same reason |
+
+All three passed every automatic check. The perfect-looking scores were over-broad, the third run didn't
+generalise, and only the reviewer, helped by the check against everyday commands outside the test data,
+caught it. The trace of each run (Review → *What the agent did*) shows every revision and the test
+result the agent read before the next one. The recovery is the human rejection: the community rule stays in place. Our failure matrix
+([docs/failure-matrix.md](docs/failure-matrix.md)) has 30 failures found on real runs, each with its fix
+and a regression test.
+
+**Known limits** (full list: [docs/limitations.md](docs/limitations.md)):
+- Agent rules that use regular expressions often don't port to Elastic EQL (21 of 26 refused); community
+  rules port exactly (27 of 27).
+- The benign data is scripted look-alikes, not a real network's traffic. We'd shadow-deploy before
+  trusting the alert volume.
+- Recoding (`127.0.0.1` → `2130706433`) has a single mutation in the test split, so we make no claim on it.
+- Free models vary from run to run; one rule scored 100%, 100% and 0% across its three runs.
+
+## 5. Where things are
+
+| What | Where |
+|---|---|
+| Design, why an agent, would we deploy it | [docs/report/system-design.md](docs/report/system-design.md) |
+| Results, baseline, simpler design | [docs/report/results.md](docs/report/results.md) |
+| Evaluation method (splits, freeze, leak scan) | [docs/report/evaluation.md](docs/report/evaluation.md) |
+| Failures, security, limitations | [docs/failure-matrix.md](docs/failure-matrix.md), [docs/threat-model.md](docs/threat-model.md), [docs/report/security-failures-limitations.md](docs/report/security-failures-limitations.md) |
+| Architecture and interfaces | [docs/architecture.md](docs/architecture.md), [docs/interfaces.md](docs/interfaces.md) |
+| How the code fits together | [docs/code-walkthrough.md](docs/code-walkthrough.md) |
+| Demo with the four failure cases | [demo/README.md](demo/README.md) |
