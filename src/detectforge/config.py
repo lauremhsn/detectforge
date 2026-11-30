@@ -44,7 +44,9 @@ class Settings(BaseSettings):
 
     # Per-rule budgets for the agent loop.
     max_iterations: int = Field(default=5, ge=1, description="run_tuning_set calls per rule")
-    max_model_calls: int = Field(default=20, ge=1, description="LLM requests per rule")
+    # The defaults are the frozen evaluation setup: budgets are part of a run's setup key, so a clean
+    # checkout must use the same values for its saved runs to match (tests/test_config.py pins them).
+    max_model_calls: int = Field(default=10, ge=1, description="LLM requests per hardening run")
     # Writing a rule from scratch takes more steps than revising one (inspect, draft, test, fix).
     write_max_model_calls: int = Field(default=15, ge=1, description="LLM requests per written rule")
     max_tokens_per_rule: int = Field(default=400_000, ge=1_000, description="prompt + completion tokens")

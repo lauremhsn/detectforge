@@ -48,12 +48,13 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
 uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
-uv run pytest                                                      # 422 tests
+uv run pytest                                                      # 424 tests
 uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
 **Expected:** scoring is deterministic, so the numbers match [results.md](docs/report/results.md) exactly
-(tolerance 0). Test rules, disguise types the agent never saw:
+(tolerance 0). We checked this on a fresh clone with no `.env`; that check found and fixed a setup
+mismatch (failure matrix D32). Test rules, disguise types the agent never saw:
 
 | | Unseen disguises caught |
 |---|---|
@@ -81,7 +82,7 @@ All three passed every automatic check. The perfect-looking scores were over-bro
 generalise, and only the reviewer, helped by the check against everyday commands outside the test data,
 caught it. The trace of each run (Review → *What the agent did*) shows every revision and the test
 result the agent read before the next one. The recovery is the human rejection: the community rule stays in place. Our failure matrix
-([docs/failure-matrix.md](docs/failure-matrix.md)) has 31 failures found on real runs, each with its fix
+([docs/failure-matrix.md](docs/failure-matrix.md)) has 33 failures found on real runs, each with its fix
 and a regression test.
 
 **Known limits** (full list: [docs/limitations.md](docs/limitations.md)):

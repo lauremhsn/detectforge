@@ -54,7 +54,7 @@ disguised attack once instead of averaging per rule, and scores all 3 runs of ea
 | Community rules, unseen variations | 82% | 83% |
 | System view (Arm 2), unseen | 86% | 88% (all variations: 94%, runs 91–95%) |
 | Agent effect on the 3 rules it hardened, unseen | 50% → 72% | 36% → 73% |
-| Written rules (Arm 3), unseen | 78% | 76% (all variations: 83%, runs 71–89%) |
+| Written rules (Arm 3), unseen | 78% | 76% (all variations: 83%, runs 70–95%) |
 
 Both ways of counting tell the same story. The agent effect must be read on unseen variations: on the
 tuning variations it was fitted to, the same 3 rules went 15% → 100%, which is why a lift computed over
@@ -124,6 +124,23 @@ The main failure is **generalizing to unseen evasion types** (16), not gate-leve
 mistake the gate can see (case, copied characters, bypassable exclusions, false alarms on tuning
 look-alikes) was blocked before reaching a reviewer. The dev ablation below tests the budget limit (7): more
 calls turn those runs into passes but don't raise the unseen score.
+
+### Did the fixes remove the mistakes? (remaining frequency on the final prompts)
+
+Each failure found on dev runs led to a prompt change, a gate check, or both. Counting the gate's
+refusals in every saved transcript (`scripts/refusal_trend.py`, no model calls):
+
+| Final prompt (dev and test runs) | Runs | Runs with a refused submission | Most refused checks |
+|---|---|---|---|
+| harden-v7 | 17 | 8 (47%) | case-sensitive regex 4, copied look-alike characters 3 |
+| write-v2 | 108 | 54 (50%) | case-sensitive regex 36, false alarms 17, copied characters 9 |
+
+**The prompt fixes didn't make these mistakes go away; the code checks are what stopped them.** The
+agent still writes case-sensitive regexes and copies look-alike characters about as often as before the
+prompt told it not to. Every such submission was refused with the reason, and the agent then fixed it
+(on the test split, 29 of the 34 runs with a refusal ended with an accepted rule), so the cost is extra model calls, not a bad rule. Earlier prompt
+versions can't be compared directly: each had a handful of runs, and the gate gained checks over time.
+That's why we moved every check we could from the prompt into code (docs/decisions.md #4).
 
 ## Arm 2 vs Arm 3
 
@@ -208,6 +225,16 @@ addition to the held-out benign set, re-scored on the saved rules without re-run
   | One approved written rule | $0.05 | $0.55 |
 
   Even on a large model, an approved rule costs well under a dollar. Against an engineer's time to write and test dozens of variations by hand, model cost isn't the constraint; reviewer time is.
+
+- **Where the constraint changes the recommendation.**
+  - *Free tier (what we ran):* the daily request limit (about 1,000 calls, roughly 100 hardening runs)
+    is what bounds us. So: run the free mechanical fixes first, harden only rules that miss something,
+    and stop at 3 runs per rule.
+  - *Paid model:* cost stops mattering, and reliability becomes the limit. One rule scored 100%, 100%
+    and 0% across its three runs, so we'd spend the money on more runs per rule and give the reviewer
+    the best of them, not on a bigger model first.
+  - *Latency* (about 5 minutes per hardening run) only matters for a live demo. In a team's workflow
+    the run happens before a person reviews it, and review takes longer than the run.
 
 ## Dev ablation: model-call budget for writing
 

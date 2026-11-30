@@ -1465,25 +1465,25 @@
     "arm": "written",
     "rule_count": 27,
     "valid_rules": 27,
-    "overall_evasion_resistance": 0.8095238095238094,
+    "overall_evasion_resistance": 0.8165784832451499,
     "resistance_by_transform": {
       "insertion": 0.6333333333333333,
-      "substitution": 0.867579908675799,
+      "substitution": 0.8858447488584474,
       "omission": 0.9333333333333332,
       "reordering": 0.9666666666666667,
       "recoding": 0.0
     },
     "resistance_by_mutation_split": {
-      "tune": 0.8795180722891566,
+      "tune": 0.8955823293172691,
       "heldout": 0.7547169811320754
     },
     "resistance_by_selection_split": {
-      "dev": 0.768361581920904,
+      "dev": 0.7909604519774011,
       "test": 0.8282051282051283
     },
-    "false_alarm_rate": 0.004357298474945534,
-    "rules_fully_robust": 15,
-    "rules_evaded": 9,
+    "false_alarm_rate": 0.0029048656499636896,
+    "rules_fully_robust": 13,
+    "rules_evaded": 11,
     "cost": {
       "accepted_rules": 63,
       "model_calls": 984,
@@ -1632,19 +1632,22 @@
         "error": null,
         "base_detected": 8,
         "base_total": 8,
-        "evasion_resistance": 1.0,
+        "evasion_resistance": 0.8536585365853658,
         "resistance_by_transform": {
-          "insertion": 1.0,
-          "substitution": 1.0,
+          "insertion": 0.7777777777777778,
+          "substitution": 0.8333333333333334,
           "omission": 1.0,
           "reordering": null,
           "recoding": null
         },
         "resistance_by_mutation_split": {
-          "tune": 1.0,
-          "heldout": 1.0
+          "tune": 0.8333333333333334,
+          "heldout": 0.8823529411764706
         },
-        "evaded_by": [],
+        "evaded_by": [
+          "insertion",
+          "substitution"
+        ],
         "false_alarm_rate": 0.038461538461538464
       },
       {
@@ -1788,27 +1791,25 @@
         "source": "written",
         "valid": true,
         "error": null,
-        "base_detected": 2,
+        "base_detected": 3,
         "base_total": 3,
-        "evasion_resistance": 0.2857142857142857,
+        "evasion_resistance": 0.5714285714285714,
         "resistance_by_transform": {
-          "insertion": 0.0,
-          "substitution": 0.0,
-          "omission": 0.6666666666666666,
-          "reordering": 0.6666666666666666,
+          "insertion": 0.5,
+          "substitution": 1.0,
+          "omission": 0.0,
+          "reordering": 1.0,
           "recoding": null
         },
         "resistance_by_mutation_split": {
-          "tune": 0.4,
-          "heldout": 0.2222222222222222
+          "tune": 1.0,
+          "heldout": 0.3333333333333333
         },
         "evaded_by": [
           "insertion",
-          "substitution",
-          "omission",
-          "reordering"
+          "omission"
         ],
-        "false_alarm_rate": 0.038461538461538464
+        "false_alarm_rate": 0.0
       },
       {
         "rule_id": "89ca78fd-b37c-4310-b3d3-81a023f83936",
@@ -1820,9 +1821,9 @@
         "error": null,
         "base_detected": 1,
         "base_total": 1,
-        "evasion_resistance": 0.6,
+        "evasion_resistance": 0.8,
         "resistance_by_transform": {
-          "insertion": 0.0,
+          "insertion": 0.5,
           "substitution": 1.0,
           "omission": 1.0,
           "reordering": 1.0,
@@ -1830,7 +1831,7 @@
         },
         "resistance_by_mutation_split": {
           "tune": 1.0,
-          "heldout": 0.3333333333333333
+          "heldout": 0.6666666666666666
         },
         "evaded_by": [
           "insertion"
@@ -1860,7 +1861,7 @@
           "heldout": 1.0
         },
         "evaded_by": [],
-        "false_alarm_rate": 0.0
+        "false_alarm_rate": 0.019230769230769232
       },
       {
         "rule_id": "a7ee1722-c3c5-aeff-3212-c777e4733217",
@@ -1897,9 +1898,9 @@
         "error": null,
         "base_detected": 5,
         "base_total": 5,
-        "evasion_resistance": 0.5,
+        "evasion_resistance": 0.4444444444444444,
         "resistance_by_transform": {
-          "insertion": 0.1,
+          "insertion": 0.0,
           "substitution": 1.0,
           "omission": null,
           "reordering": 1.0,
@@ -1907,7 +1908,7 @@
         },
         "resistance_by_mutation_split": {
           "tune": 1.0,
-          "heldout": 0.1
+          "heldout": 0.0
         },
         "evaded_by": [
           "insertion"
@@ -2126,9 +2127,9 @@
         "error": null,
         "base_detected": 2,
         "base_total": 2,
-        "evasion_resistance": 1.0,
+        "evasion_resistance": 0.6666666666666666,
         "resistance_by_transform": {
-          "insertion": 1.0,
+          "insertion": 0.0,
           "substitution": 1.0,
           "omission": 1.0,
           "reordering": null,
@@ -2136,10 +2137,12 @@
         },
         "resistance_by_mutation_split": {
           "tune": 1.0,
-          "heldout": 1.0
+          "heldout": 0.5
         },
-        "evaded_by": [],
-        "false_alarm_rate": 0.038461538461538464
+        "evaded_by": [
+          "insertion"
+        ],
+        "false_alarm_rate": 0.0
       },
       {
         "rule_id": "639c9081-f482-47d3-a0bd-ddee3d4ecd76",
@@ -2193,8 +2196,8 @@
       }
     ],
     "spread": [
-      0.7407407407407407,
-      0.873015873015873
+      0.7671957671957672,
+      0.8888888888888888
     ],
     "runs_per_rule": 3,
     "incomplete_rules": [
