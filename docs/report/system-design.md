@@ -25,6 +25,35 @@ The workflow mirrors how a detection engineer already works, with the slow parts
 is usable, write one) → human approval**. The interface is not a chatbot: chat-like input is used only
 for the request; decisions happen in a review queue with evidence.
 
+## When is a result acceptable?
+
+**The acceptance test for one proposal.** A hardened or written rule is ready for a decision when the
+quality gate passes:
+- it's valid Sigma and exports to Elastic EQL without being changed;
+- it catches the original attacks and at least 80% of the disguised ones the agent tuned on;
+- it loses no attack the original caught and raises no new false alarm on the tuning look-alikes;
+- it narrows nothing the original had, and copies no test-specific strings or characters.
+
+Then it is scored on what the agent never saw: unseen disguise types and held-out look-alikes, plus 29
+everyday commands outside the dataset.
+
+**What a wrong result costs.** A rule that's too narrow means a missed attack, the problem we started
+from. A rule that's too broad means alert fatigue: analysts learn to ignore it. A rule that doesn't run
+in the SIEM means silent non-coverage, which is why "exports to EQL" is a gate check.
+
+**When the user can accept, and when review is needed.** Every rule needs a person's approval; the
+review page tells them how much scrutiny it needs:
+
+| The review page says | When | What the reviewer does |
+|---|---|---|
+| Ready for your decision | The gate passed, no new false alarms on held-out look-alikes, silent on the everyday commands | Checks the before/after on unseen disguises, approves |
+| Check before approving | It fires on held-out look-alikes or on everyday commands outside the data | Looks at those commands: approving means they'd alert |
+| Needs your judgement | The gate refused it (the run ended as "needs human review") | Approving overrides the checks, so the comment must say why |
+
+The 80% threshold is a choice; the ablation (`detectforge eval gate-thresholds`) shows the pass rate is
+the same anywhere from 60% to 100% on these runs. False alarms, not the threshold, are what limit
+quality.
+
 ## Why an agent
 
 Most of DetectForge is deliberately *not* agentic. Searching rules, generating variations, replaying
