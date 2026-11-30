@@ -205,3 +205,15 @@ def test_adapted_effect_is_only_the_touched_rules(tmp_path):
     assert c.adapted_effect.touched_rules == 1
     assert c.adapted_effect.adapted_resistance == 1.0  # the robust rule the agent produced
     assert c.adapted_effect.community_resistance == c.community.overall_evasion_resistance
+
+
+def test_adapted_effect_headline_is_heldout_only(tmp_path):
+    """The lift the agent is credited with excludes the tuning variations it was fitted to."""
+    index = ReferenceIndex([_ref("r1", LITERAL)], "test")
+    prov = run_provenance(LITERAL, scope_events(EVENTS, TECH, {"b01"}), None, "m")
+    outcome = HardeningOutcome(run=_run(ROBUST), heldout_evaluation=None, provenance=prov)
+    (tmp_path / "run.json").write_text(outcome.model_dump_json(), encoding="utf-8")
+    c = arms.three_arm_comparison(SELECTION, index, EVENTS, tmp_path, "m")
+    e = c.adapted_effect
+    assert e.community_heldout == c.community.resistance_by_mutation_split["heldout"]
+    assert e.adapted_heldout == c.adapted.resistance_by_mutation_split["heldout"]
