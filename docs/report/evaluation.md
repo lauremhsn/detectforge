@@ -205,11 +205,11 @@ The 22 extra commands barely change the picture: only one of them (`bcdedit /tim
 | Rules | Lucene export: identical | EQL export: identical |
 |---|---|---|
 | 27 community rules | 16 | **27** |
-| 40 approved agent rules | 10 | 14 (21 refused by Elastic) |
+| 50 approved agent rules (after the regex translation) | 46 | 4 (refused by our export, with the reason) |
 
 - **EQL export matches our matcher exactly on all 27 community rules.** The scores measured here hold in a real SIEM, and the UI now exports EQL by default.
 - **Lucene export is case-sensitive on command lines** (pySigma's output against ECS's `wildcard` field): the rule says `hklm`, the attack `HKLM`, and Elastic misses it (251 event matches lost).
-- **Agent rules that use regular expressions don't port cleanly.** 26 of the 40 approved agent rules use regexes; Elastic's EQL rejects 21 (`\/` escapes, `(?i)`, `\b`). The gate's `deployable` check only tests that a rule converts, which is too weak: it should check the dialect Elastic accepts (future work, a core change).
+- **Agent rules that use regular expressions didn't port, and now do.** The first parity run found Elastic refusing 21 of 26 approved regex rules. Elastic's error messages gave the causes: pySigma writes `/` as `\/` and leaves `"` unescaped inside EQL strings, and Lucene regexes must match the whole value, refuse `\b`, `\x..` and `[/-]`, and treat `^`, `(?:` and lookarounds as literal text. Once the string escapes were fixed, a second run showed rules that loaded but **matched nothing**, the more dangerous failure. A construct-by-construct probe of Elasticsearch confirmed each rule. The export now swaps each regex for a placeholder before pySigma converts the rule, then inserts its own translation: wrapped in `.*( ).*`, with the common start/end idioms (`^`, `(^|X)`, `\b`, `(X|$)`, `$`) translated exactly, and anything untranslatable refused with the reason (`rules/convert.py`, `tests/test_convert_eql.py`). Result: 46 of 50 approved agent rules identical on every event; the gate's `deployable` check now converts to EQL as well.
 
 ## The evaluation set: what it covers and what it doesn't (slide 31)
 

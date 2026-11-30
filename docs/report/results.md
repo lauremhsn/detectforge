@@ -238,5 +238,15 @@ variations?
 Yes, with the right export. In a real Elasticsearch 8.15 (`scripts/elastic_parity.py`), every one of the
 27 community rules exported as **EQL fires on exactly the same events** as DetectForge's matcher. The
 **Lucene** export is case-sensitive on command lines and loses 251 event matches; the UI exports EQL by
-default. Agent rules that use regular expressions are the weak spot: Elastic's EQL refuses 21 of the 26
-approved agent rules with regexes. See evaluation.md, SIEM parity.
+default.
+
+Agent rules that use regular expressions were the weak spot, and we fixed it. Sigma's regexes search
+anywhere in a command line; Elastic's must match the whole line, and treat `^`, `(?:…)` and lookarounds
+as literal text. pySigma also leaves quotes and slashes in a form EQL rejects. So the first export left
+21 of 26 approved regex rules refused, and some that did load silently matched nothing. The export now
+translates each regex for Elastic (measured construct by construct against Elasticsearch), and refuses
+the few it can't translate with the reason. **Result: 73 of 77 rules (all 27 community, 46 of 50
+approved agent rules) fire on exactly the same events in Elastic; the other 4 are refused rather than
+exported broken.** The gate's `deployable` check now uses this export, so a rule Elastic would run wrongly
+goes to "needs human review" with the reason. Applied to the frozen runs (post-hoc, outcomes unchanged),
+it flags 5 of the 102 rules that had passed. See evaluation.md, SIEM parity.

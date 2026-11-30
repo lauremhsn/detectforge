@@ -190,15 +190,24 @@
   },
   {
     "rule": "approved: 046859df",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 3,
+    "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 1045b6d8",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 6,
+    "elastic": 6,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 16932637",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 1,
+    "elastic": 1,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 18e48684",
@@ -209,7 +218,10 @@
   },
   {
     "rule": "approved: 266ab3f5",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 8,
+    "elastic": 8,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 2b1e6412",
@@ -220,19 +232,45 @@
   },
   {
     "rule": "approved: 38b37539",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 10,
+    "elastic": 10,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: 40952cb8",
+    "ours": 2,
+    "elastic": 2,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: 44f9235d",
+    "ours": 2,
+    "elastic": 2,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 4b540bf5",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 7,
+    "elastic": 7,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 4ebed38c",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 1,
+    "elastic": 1,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 50cbd4a8",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 8,
+    "elastic": 8,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 55d03962",
@@ -250,7 +288,10 @@
   },
   {
     "rule": "approved: 5e24a6db",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 9,
+    "elastic": 9,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 5f1c1978",
@@ -261,32 +302,30 @@
   },
   {
     "rule": "approved: 660e4538",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 3,
+    "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: 6b26f3aa",
+    "ours": 2,
+    "elastic": 2,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: 6b8aa500",
+    "ours": 1,
+    "elastic": 1,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 70ab6ca6",
     "ours": 18,
-    "elastic": 0,
-    "only_ours": [
-      "T1003.002-b01",
-      "T1003.002-b01-ins1",
-      "T1003.002-b01-sub1",
-      "T1003.002-b02",
-      "T1003.002-b02-ins1",
-      "T1003.002-b02-sub1",
-      "T1003.002-b03",
-      "T1003.002-b03-ins1",
-      "T1003.002-b03-sub1",
-      "T1003.002-b04",
-      "T1003.002-b04-ins1",
-      "T1003.002-b04-sub1",
-      "T1003.002-b05",
-      "T1003.002-b05-ins1",
-      "T1003.002-b05-sub1",
-      "T1003.002-b06",
-      "T1003.002-b06-ins1",
-      "T1003.002-b06-sub1"
-    ],
+    "elastic": 18,
+    "only_ours": [],
     "only_elastic": []
   },
   {
@@ -298,47 +337,30 @@
   },
   {
     "rule": "approved: 8e3abcbe",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 16,
+    "elastic": 16,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 9069a214",
     "ours": 3,
-    "elastic": 0,
-    "only_ours": [
-      "T1003.001-b01",
-      "T1003.001-b01-omi1",
-      "T1003.001-nb1"
-    ],
+    "elastic": 3,
+    "only_ours": [],
     "only_elastic": []
   },
   {
     "rule": "approved: 91d757f1",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 6,
+    "elastic": 6,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 979f5cc0",
     "ours": 18,
-    "elastic": 0,
-    "only_ours": [
-      "T1003.002-b01",
-      "T1003.002-b01-ins1",
-      "T1003.002-b01-sub1",
-      "T1003.002-b02",
-      "T1003.002-b02-ins1",
-      "T1003.002-b02-sub1",
-      "T1003.002-b03",
-      "T1003.002-b03-ins1",
-      "T1003.002-b03-sub1",
-      "T1003.002-b04",
-      "T1003.002-b04-ins1",
-      "T1003.002-b04-sub1",
-      "T1003.002-b05",
-      "T1003.002-b05-ins1",
-      "T1003.002-b05-sub1",
-      "T1003.002-b06",
-      "T1003.002-b06-ins1",
-      "T1003.002-b06-sub1"
-    ],
+    "elastic": 18,
+    "only_ours": [],
     "only_elastic": []
   },
   {
@@ -350,15 +372,16 @@
   },
   {
     "rule": "approved: 9ba8b68c",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 3,
+    "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: 9f338450",
     "ours": 10,
-    "elastic": 9,
-    "only_ours": [
-      "T1047-b01-sub1"
-    ],
+    "elastic": 10,
+    "only_ours": [],
     "only_elastic": []
   },
   {
@@ -370,7 +393,10 @@
   },
   {
     "rule": "approved: a8c9d7c4",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 6,
+    "elastic": 6,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: b70dab39",
@@ -381,12 +407,26 @@
   },
   {
     "rule": "approved: bbf37648",
-    "error": "Elastic refused the eql query (400)"
+    "error": "regex '(?i)[/-][rc]\\\\b.*<.*\\\\.(cmd|bat)(\\\\s|[\"\\']?$)' can't run in Elastic EQL: \\b inside the pattern is not supported; anchors (^, $) inside the pattern are matched as literal text"
+  },
+  {
+    "rule": "approved: c70bb5be",
+    "ours": 1,
+    "elastic": 1,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: c770fee2",
     "ours": 3,
     "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: c932ded3",
+    "ours": 7,
+    "elastic": 7,
     "only_ours": [],
     "only_elastic": []
   },
@@ -399,7 +439,17 @@
   },
   {
     "rule": "approved: cc4e51b7",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 3,
+    "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: cde435fe",
+    "ours": 7,
+    "elastic": 7,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: ce280c21",
@@ -410,24 +460,31 @@
   },
   {
     "rule": "approved: cf342eb4",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 6,
+    "elastic": 6,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: d63f855b",
-    "error": "Elastic refused the eql query (400)"
+    "error": "regex '(?i)[/-]v\\\\b.*[/-]d\\\\b|[/-]d\\\\b.*[/-]v\\\\b' can't run in Elastic EQL: \\b inside the pattern is not supported"
+  },
+  {
+    "rule": "approved: dd038af3",
+    "ours": 2,
+    "elastic": 2,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: ddcd7f49",
-    "error": "Elastic refused the eql query (400)"
+    "error": "regex '(?i)(?:^|\\\\s)[^\\\\x00-\\\\x7F]{4}(?:\\\\s|$)' can't run in Elastic EQL: \\x inside the pattern is not supported"
   },
   {
     "rule": "approved: e027787e",
     "ours": 2,
-    "elastic": 0,
-    "only_ours": [
-      "T1218.005-b01",
-      "T1218.005-b01-omi1"
-    ],
+    "elastic": 2,
+    "only_ours": [],
     "only_elastic": []
   },
   {
@@ -438,12 +495,29 @@
     "only_elastic": []
   },
   {
+    "rule": "approved: e67db2a5",
+    "ours": 1,
+    "elastic": 1,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
+    "rule": "approved: ea913440",
+    "ours": 7,
+    "elastic": 7,
+    "only_ours": [],
+    "only_elastic": []
+  },
+  {
     "rule": "approved: eb90b8e2",
-    "error": "Elastic refused the eql query (400)"
+    "error": "regex '(?i)\\\\bconfig\\\\b.*\\\\bstart\\\\s*=\\\\s*disabled\\\\b' can't run in Elastic EQL: \\b inside the pattern is not supported"
   },
   {
     "rule": "approved: edfcd4fe",
-    "error": "Elastic refused the eql query (400)"
+    "ours": 3,
+    "elastic": 3,
+    "only_ours": [],
+    "only_elastic": []
   },
   {
     "rule": "approved: fa48e01d",

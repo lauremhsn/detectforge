@@ -47,8 +47,9 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 ```bash
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
-uv run python scripts/simple_hardener.py                           # the no-agent baseline, test rules
-uv run pytest                                                      # 402 tests
+uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
+uv run pytest                                                      # 422 tests
+uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
 **Expected:** scoring is deterministic, so the numbers match [results.md](docs/report/results.md) exactly
@@ -80,18 +81,32 @@ All three passed every automatic check. The perfect-looking scores were over-bro
 generalise, and only the reviewer, helped by the check against everyday commands outside the test data,
 caught it. The trace of each run (Review → *What the agent did*) shows every revision and the test
 result the agent read before the next one. The recovery is the human rejection: the community rule stays in place. Our failure matrix
-([docs/failure-matrix.md](docs/failure-matrix.md)) has 30 failures found on real runs, each with its fix
+([docs/failure-matrix.md](docs/failure-matrix.md)) has 31 failures found on real runs, each with its fix
 and a regression test.
 
 **Known limits** (full list: [docs/limitations.md](docs/limitations.md)):
-- Agent rules that use regular expressions often don't port to Elastic EQL (21 of 26 refused); community
-  rules port exactly (27 of 27).
+- In a real Elasticsearch, 73 of 77 rules fire on exactly the same events as our tests. The other 4 are
+  agent rules whose regex Elastic can't express; the export refuses them instead of shipping a rule
+  that would never fire. Before we fixed the export, 21 of 26 agent regex rules failed there. Only
+  Elastic was tested.
 - The benign data is scripted look-alikes, not a real network's traffic. We'd shadow-deploy before
   trusting the alert volume.
 - Recoding (`127.0.0.1` → `2130706433`) has a single mutation in the test split, so we make no claim on it.
 - Free models vary from run to run; one rule scored 100%, 100% and 0% across its three runs.
 
-## 5. Where things are
+## 5. Who built what
+
+| | Marwa Deeb | Laure Mohsen |
+|---|---|---|
+| **Data and evaluation design** | | Rule selection from SigmaHQ and Atomic Red Team; the mutation engine (five transforms, driven by ArgFuscator) with property-based tests; the hard-negative set; the tuning/held-out split; evaluation metrics and Arm 1; the three-arm runner (3-run mean and spread); the memorisation probe |
+| **Testing rules** | The harness (pySigma rule → scorecard), before/after comparison, the SigmaHQ index and search | The evasion-aware exclusion check in the quality gate |
+| **The agent** | Agent loop, typed tools, prompts (v1–v7, write-v2), budgets, retries and fallback model, tracing | |
+| **Quality and safety** | Quality gate and overfitting checks, failure matrix and regression tests, threat model, security tests, prompt-injection evaluation, reviewer keys and approval | DevSecOps: Dependabot, CodeQL, pip-audit |
+| **Product** | The UI (posture, threats, rules, review, reports), demo scenarios, Docker, deployment | |
+| **Real-world checks** | Elastic parity, everyday look-alike check, no-agent baseline, VM behavior check | |
+| **Runs and write-up** | Agent runs and reviews, report and documentation | |
+
+## 6. Where things are
 
 | What | Where |
 |---|---|

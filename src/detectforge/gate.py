@@ -30,7 +30,8 @@ class GateConfig(BaseModel):
     min_evasion_resistance: float = Field(default=0.8, ge=0, le=1)
     max_false_alarms: int = Field(default=0, ge=0)
     # The rule must convert to each of these SIEM query languages (pySigma Elastic backends).
-    deploy_targets: list[str] = Field(default_factory=lambda: ["lucene"])
+    # EQL is what the UI exports; its regex translation refuses patterns Elastic would run wrongly.
+    deploy_targets: list[str] = Field(default_factory=lambda: ["lucene", "eql"])
 
 
 class GateCheck(BaseModel):

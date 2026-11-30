@@ -124,8 +124,10 @@ none. A sample of disguises is being executed in a Windows VM to confirm they st
 **20. What did you find that you didn't expect?**
 Two things. Harder-to-evade rules tend to be broader: three agent rules passed every automatic check but
 fired on everyday `reg query` commands, and the reviewer rejected all three. And agent rules with
-regular expressions don't port cleanly to Elastic (21 of 26 refused), so our "deployable" check is too
-weak.
+regular expressions didn't port to Elastic: 21 of 26 were refused at first, and once that was fixed, some
+loaded but silently matched nothing (Elastic's regex must match the whole line). We probed Elasticsearch
+construct by construct, now translate each regex for it, and refuse the few we can't translate; 46 of 50
+approved agent rules now fire identically in Elastic, and the gate checks this.
 
 **21. What does it cost?**
 $0 on free models; the limit is requests per day. On a paid model, an approved rule costs roughly $0.04
@@ -155,7 +157,7 @@ SigmaHQ releases and flags any rule whose score drops.
 ## Process
 
 **26. What would you do with two more months?**
-A dialect-aware deployable check; shadow deployment to a SIEM to measure real alert volume; more
+Shadow deployment to a SIEM to measure real alert volume; more
 disguise types per rule so tuning sees more; Linux coverage; a second model to test portability.
 
 **27. Did you tune on the test set at any point?**

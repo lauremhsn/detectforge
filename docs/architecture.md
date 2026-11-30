@@ -158,3 +158,5 @@ base URL and a model name.
 | Pure-Python matcher over JSON events | Fast, testable, no SIEM needed; pySigma for parsing and conversion | Replaying EVTX through a SIEM |
 | Free OpenRouter model, provider-agnostic client | Zero budget; any OpenAI-compatible endpoint (incl. local Ollama) by configuration | Paid frontier model |
 | Everything saved in the run file, tracing optional | Evidence survives without the tracing backend | Tracing backend as the only record |
+
+Each decision with its evidence and what would change our mind: [decisions.md](decisions.md).
