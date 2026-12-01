@@ -156,8 +156,14 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
         st.markdown("**Arm 1 · community rules as published**")
         st.metric("Unseen variations caught", pct(h.community_unseen))
         st.caption(
-            f"Mean over the {h.community_scored} of {h.community_rules} test rules that have unseen variations "
-            '(the others are n/a, not 0% or 100%). The "before" everything is compared with.'
+            (
+                f"Every unseen disguised attack on the {h.community_rules} test rules, counted once "
+                "(the official runner, `eval compare --split test`)."
+                if h.per_attack
+                else f"Mean over the {h.community_scored} of {h.community_rules} test rules that have unseen "
+                "variations (the others are n/a, not 0% or 100%)."
+            )
+            + ' The "before" everything is compared with.'
         )
     with c2.container(border=True):
         hd = h.hardened

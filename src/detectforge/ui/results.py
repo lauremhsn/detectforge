@@ -1,7 +1,9 @@
-"""The evaluation's headline numbers, computed from the saved runs the same way as the report.
+"""The evaluation's headline numbers, the same ones the report and the deck give.
 
-Home and the Lab show them; both must say exactly what the report says, so they share this one
-function. The frozen result is the test split (techniques the prompts were never tuned on), runs
+Home, the Lab and the coverage report show them; all must say exactly what the report says, so they
+share this one function. The percentages are the official runner's (`eval compare --split test`, saved
+as comparison_test.json): every unseen disguised attack counted once. Without that file they fall back
+to a mean per rule over the saved runs. The frozen result is the test split (techniques the prompts were never tuned on), runs
 with the frozen prompts on the current tuning / held-out split, at the frozen model-call budget.
 """
 
@@ -12,7 +14,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from detectforge.eval.arms import ArmResult
+from detectforge.eval.arms import ArmResult, ThreeArmComparison
 from detectforge.review import list_runs, load_run
 
 FROZEN_PROMPTS = {"harden-v7", "write-v2"}
@@ -41,6 +43,7 @@ class Headline:
     community_unseen: float | None = None  # Arm 1, test rules with unseen variations
     community_rules: int = 0
     community_scored: int = 0
+    per_attack: bool = False  # the runner's numbers (each attack counted once), not a mean per rule
     hardened: ArmNumbers = field(default_factory=ArmNumbers)
     written: ArmNumbers = field(default_factory=ArmNumbers)
 
@@ -99,4 +102,21 @@ def headline(data_dir: Path, runs_dir: Path) -> Headline:
     for mode, arm in (("harden", out.hardened), ("write", out.written)):
         arm.before, arm.after = _mean(befores[mode]), _mean(afters[mode])
         arm.rules = len(arm.techniques)
+    _use_runner(out, data_dir / "eval" / "results" / "comparison_test.json")
     return out
+
+
+def _use_runner(out: Headline, path: Path) -> None:
+    """Replace the percentages with the official runner's, when it has been run."""
+    try:
+        c = ThreeArmComparison.model_validate_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValidationError):
+        return
+    out.per_attack = True
+    out.community_unseen = c.community.resistance_by_mutation_split.get("heldout")
+    if c.adapted_effect:  # the agent's own lift, on just the rules it changed
+        out.hardened.before = c.adapted_effect.community_heldout
+        out.hardened.after = c.adapted_effect.adapted_heldout
+        out.hardened.rules = c.adapted_effect.touched_rules
+    out.written.before = 0.0  # no rule to start from
+    out.written.after = c.written.resistance_by_mutation_split.get("heldout")
