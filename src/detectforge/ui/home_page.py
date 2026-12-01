@@ -198,9 +198,9 @@ def _parity(data_dir: Path) -> str:
         )
     except (OSError, ValueError):
         return "n/a"
-    community = [r for r in rows if r.get("rule", "").startswith("community")]
-    same = sum(1 for r in community if "error" not in r and not r["only_ours"] and not r["only_elastic"])
-    return f"{same} / {len(community)}"
+    # Community and approved agent rules alike: a rule counts only if Elastic fires on exactly our events.
+    same = sum(1 for r in rows if "error" not in r and not r["only_ours"] and not r["only_elastic"])
+    return f"{same} / {len(rows)}"
 
 
 def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
@@ -279,8 +279,9 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
    <div class="lp-card"><div class="k">Rules the agent wrote itself</div><div class="v">{pct(wr.before)} → {pct(wr.after)}</div>
     {_bars(wr.before, wr.after)}<p>With the community rules hidden; {wr.approved} of {wr.runs} approved by a reviewer.</p></div>
    <div class="lp-card"><div class="k">Same result in a real SIEM</div><div class="v">{_parity(data_dir)}</div>
-    <p>community rules fire on exactly the same events in Elasticsearch (EQL) as in DetectForge's tests.
-    And: 0 changes deployed without a person.</p></div>
+    <p>rules, community and approved agent rules, fire on exactly the same events in Elasticsearch (EQL)
+    as in DetectForge's tests; the rest are refused at export, never shipped broken. And: 0 changes
+    deployed without a person.</p></div>
   </div>
  </div>
 
