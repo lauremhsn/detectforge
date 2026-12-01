@@ -24,7 +24,8 @@ ASCII only: Windows PowerShell 5.1 reads BOM-less scripts in the ANSI code page.
 param(
     [string]$DataDir = $PSScriptRoot,
     [string]$Out = (Join-Path $PSScriptRoot 'vm_results.jsonl'),
-    [int]$TimeoutSec = 10
+    [int]$TimeoutSec = 10,
+    [string[]]$Technique = @()  # e.g. -Technique T1053.005 to re-run only those; default: all
 )
 $ErrorActionPreference = 'Continue'
 
@@ -124,10 +125,11 @@ $effects = @{
         reset = { $script:tasksBefore = Get-Tasks }
         check = { @(Get-Tasks | Where-Object { $script:tasksBefore -notcontains $_ }).Count -gt 0 }
         clean = {
-            Get-Tasks | Where-Object { $script:tasksBefore -notcontains $_ } | ForEach-Object {
-                $n = Split-Path $_ -Leaf; $p = (Split-Path $_ -Parent) + '\'
-                Unregister-ScheduledTask -TaskName $n -TaskPath $p -Confirm:$false -ErrorAction SilentlyContinue
-            }
+            # Unregister the task objects themselves: rebuilding TaskPath from the joined string gave "\\"
+            # for root tasks, so nothing was deleted and the next /create hung on "overwrite? (Y/N)".
+            Get-ScheduledTask -ErrorAction SilentlyContinue |
+                Where-Object { $script:tasksBefore -notcontains ($_.TaskPath + $_.TaskName) } |
+                Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
         }
     }
     'T1547.001-b01' = @{
@@ -199,6 +201,7 @@ function Read-Jsonl($name) {
 $bases = @{}
 Read-Jsonl 'base_events.jsonl' | ForEach-Object { $bases[$_.event_id] = $_ }
 $mutations = @(Read-Jsonl 'mutations.jsonl' | Where-Object { $_.label -eq 'attack' -and $bases.ContainsKey($_.base_id) })
+if ($Technique) { $mutations = @($mutations | Where-Object { $Technique -contains $_.technique }) }
 Write-Host "Checking $($mutations.Count) attack mutations (timeout $TimeoutSec s per command)..."
 
 if (Test-Path $Out) { Remove-Item $Out }

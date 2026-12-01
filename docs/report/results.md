@@ -251,13 +251,36 @@ variations?
 - **The unseen score did not rise:** 71% vs 77%, within the run-to-run spread on 16 runs. The extra calls let the agent satisfy the checks on what it can see, which says nothing about what it can't (L11).
 - **The test split stays at 15 calls.** Choosing a budget because it scores better on test would tune on test data. This ablation is reported next to the main result, never in its place.
 
+## Do the disguised attacks still work? (Windows VM check)
+
+The whole evaluation assumes each disguise does what the original command does. We checked that on
+Windows 11 Enterprise in an offline VM (`scripts/vm/behavior_check.ps1`). Every one of the 176 attack
+disguises was run next to its original, with the exact logged command line (no shell in between). Where
+the attack leaves a trace, the script checked for it: a scheduled task created, a registry hive saved, a
+Run key written, a service created, audit policy or boot settings changed, a process started.
+
+| Result | Disguises |
+|---|---|
+| **Attack effect confirmed** for both original and disguise | **69 of 69** with an effect check |
+| Same outcome as the original (exit code only, weaker evidence) | 69 |
+| **Doesn't work:** curl given `/k` or a Unicode dash (`‐k`, `‒k`, `―k`) instead of `-k` | **16** |
+| Inconclusive: the original itself did nothing offline (missing payload, needs a network) | 22 |
+
+- **Every disguise we could check for its effect keeps the attack**, across insertion, substitution,
+  omission and reordering, on 7 techniques.
+- **16 curl disguises don't.** The disguise engine gave curl Windows-style option prefixes, but curl only
+  accepts `-`; it reads `/k` as a web address and exits with "bad URL". Those 16 commands download nothing,
+  so they aren't attacks.
+- **They don't touch the headline.** All 16 are substitutions, which are tuning disguises. Re-scored
+  without them (`scripts/vm_rescore.py`), every unseen number is unchanged: community 83%, system view
+  88%, written 76%, and 36% → 73% on the rules the agent hardened. Only tuning scores move (community 82%
+  → 76%, written 90% → 96%), so the agent was asked to catch a few "attacks" that weren't real.
+- **What we'd change:** the disguise engine should only give an option prefix to programs that accept it.
+  The data stays frozen for this evaluation; the finding is reported, not patched in.
+
 ## Not yet measured **[pending]**
 
 - **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.
-- **Mutation behavior check in the VM (L5):** whether the mutations still do what the original does. The
-  check is ready (`scripts/vm/behavior_check.ps1`, steps in `scripts/vm/README.md`): it runs every attack
-  mutation and its original with the exact logged command line in an offline VM, and checks the attack's
-  effect where it leaves one (task created, hive saved, key written, audit policy changed).
 - **Dev vs test agreement:** dev 77% and test 78% on written rules are consistent, so the dev results predicted the test results.
 
 ## Do the numbers hold in a real SIEM?

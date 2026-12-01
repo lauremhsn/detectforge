@@ -119,7 +119,9 @@ case-sensitive and misses some, so the app exports EQL. *Evidence:* scripts/elas
 The attack commands are real (Atomic Red Team), the disguises are generated from a published taxonomy,
 and the rules are real SigmaHQ rules. What's missing is a real environment's benign traffic, so we
 added 29 everyday admin commands outside the dataset and re-checked every rule: community rules fire on
-none. A sample of disguises is being executed in a Windows VM to confirm they still run. **[final]**
+none. And we ran all 176 disguises next to their originals in a Windows VM: every one we could check
+for its effect (69 of 69) still performs the attack. It also caught 16 curl disguises that don't work (curl
+won't take `/k`); they were tuning-only, and the unseen results don't change without them.
 
 **20. What did you find that you didn't expect?**
 Two things. Harder-to-evade rules tend to be broader: three agent rules passed every automatic check but
