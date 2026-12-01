@@ -171,7 +171,7 @@ A fixed benchmark can be overfitted, and the professor's point stands: a few ben
 | "0 false alarms" only because the look-alike set is small | Stress check: 29 everyday look-alikes outside the dataset, re-scored on every saved rule (below) | done |
 | The numbers hold only in our own matcher, not in a real SIEM | SIEM parity: every rule's exported query run in a real Elasticsearch on the same events (below) | done |
 | The model recalls SigmaHQ rules instead of reasoning | Memorization probe: report memorized vs clean techniques separately | **[pending]** |
-| A mutation no longer works as an attack | VM check: run a sample in Windows with Sysmon | **[pending]** |
+| A mutation no longer works as an attack | VM check: all 176 attack mutations run next to their originals on Windows 11, offline | **Measured:** effect confirmed for 69 of 69 checkable; 16 curl substitutions don't work (tuning only; unseen results unchanged without them) |
 | A result depends on one lucky run | 3 runs per setup, reported with spread and pass@k | done |
 | Results come from a different setup than claimed | Provenance per run: prompt, model, budgets, code and data fingerprints | done |
 
