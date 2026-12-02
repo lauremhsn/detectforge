@@ -51,3 +51,24 @@ offline. Verdicts: `effect-preserved`, `effect-lost`, `same-outcome`, `outcome-d
 Report `effect-preserved` out of the mutations with an effect check as the headline, and
 `same-outcome` separately as the weaker evidence. Every `effect-lost` or `outcome-differs` row is a
 mutation that may not preserve behaviour: look at its outputs in the file, and list it in the report.
+
+## Checking the reviewer's decisions (admin session)
+
+`admin_session.ps1` runs everyday administrator commands on the programs our rules watch (`reg query` of
+`HKLM\SYSTEM` / `HKLM\SECURITY`, listing tasks and services, reading event logs and audit policy, routine
+LOLBin use). Almost all of it only reads; a scratch key and task named `DetectForgeAdminCheck` are created
+and removed. With Sysmon installed, offline, from an elevated PowerShell:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\admin_session.ps1
+.\export_sysmon.ps1 -Out admin_session.jsonl
+```
+
+Copy `admin_session.jsonl` back to `data/eval/results/` and score every rule that reached a reviewer:
+
+```bash
+df scripts/reviewer_check.py --sysmon data/eval/results/admin_session.jsonl --out data/eval/results/reviewer_check_admin.json
+```
+
+Restore the clean snapshot afterwards.

@@ -343,6 +343,29 @@ The 16 that never started are `wmic` (not installed in that VM snapshot) and `Mp
 - **Limit:** one VM and about an hour of activity, not a production network: it shows the rules don't
   misfire on ordinary Windows, not what alert volume a real team would see.
 
+## Were the reviewer's decisions right? (real logs)
+
+The reviewer rejected rules that passed every automatic check, judged against a few hand-written admin
+commands. `scripts/reviewer_check.py` checks those decisions on Windows's own records: every rule that
+reached a reviewer (its final version) is scored on the 1,433 normal process starts Sysmon logged in the
+VM (attacks left out), grouped by the reviewer's latest decision. No model calls; post hoc.
+
+| Reviewer's decision | Rules | Fire on normal activity | Alerts |
+|---|---|---|---|
+| Approved | 50 | **0** | 0 |
+| Rejected | 54 | 5 | 5 |
+| Not reviewed (dev leftovers) | 7 | 1 | 1 |
+
+- **No approved rule fires on real normal activity.** Two rejected rules (and one never reviewed) fire on
+  `reg query HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, an everyday read of the Run key.
+- **The other 3 rejected rules fire on `wevtutil cl`,** which really clears an event log (the VM check's
+  own clean-up). That alert is correct; those rules were rejected for other reasons (missed disguises).
+- **Limit:** that VM session didn't include the `reg query HKLM\SYSTEM\…` / `HKLM\SECURITY\…` commands
+  behind the over-breadth rejections, so this table can't confirm those. `scripts/vm/admin_session.ps1`
+  runs them and other routine admin commands in the VM; the result goes here when it has run.
+  **[pending: VM run]** Those commands were chosen knowing which rules were rejected, so that run tests
+  the specific judgment, not alert volume on a typical day.
+
 ## Not yet measured **[pending]**
 
 - **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.
