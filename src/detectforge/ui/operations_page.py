@@ -146,29 +146,28 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
     st.markdown("#### The question")
     st.caption(
         "Do community rules hold up against disguised attacks, and does the agent make them harder to evade "
-        "without adding false alarms? The agent improves rules on some disguise types (tuning) and is judged "
-        "on the others, which it never sees (held-out). The test techniques were run once, after the agent's "
-        "prompts were frozen, so the numbers can't have been tuned to look good."
+        "without new false alarms? The agent practises on some disguise types and is judged on the others, "
+        "which it never sees; the test techniques ran once, after the prompts were frozen."
     )
     h = headline(data_dir, runs_dir)
     c1, c2, c3 = st.columns(3)
     with c1.container(border=True):
         st.markdown("**Arm 1 · community rules as published**")
-        st.metric("Unseen variations caught", pct(h.community_unseen))
+        st.metric("Unseen disguises caught", pct(h.community_unseen))
         st.caption(
             (
                 f"Every unseen disguised attack on the {h.community_rules} test rules, counted once "
                 "(the official runner, `eval compare --split test`)."
                 if h.per_attack
                 else f"Mean over the {h.community_scored} of {h.community_rules} test rules that have unseen "
-                "variations (the others are n/a, not 0% or 100%)."
+                "disguises (the others are n/a, not 0% or 100%)."
             )
             + ' The "before" everything is compared with.'
         )
     with c2.container(border=True):
         hd = h.hardened
         st.markdown("**Arm 2 · the same rules, hardened by the agent**")
-        st.metric("Unseen variations caught", f"{pct(hd.before)} → {pct(hd.after)}")
+        st.metric("Unseen disguises caught", f"{pct(hd.before)} → {pct(hd.after)}")
         st.caption(
             f"{hd.runs} runs on {hd.rules} rules (3 each): only rules that miss something the agent can see "
             f"get hardened. {hd.passed} passed the checks, {hd.approved} approved, "
@@ -177,7 +176,7 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
     with c3.container(border=True):
         wr = h.written
         st.markdown("**Arm 3 · rules the agent wrote itself**")
-        st.metric("Unseen variations caught", f"{pct(wr.before)} → {pct(wr.after)}")
+        st.metric("Unseen disguises caught", f"{pct(wr.before)} → {pct(wr.after)}")
         st.caption(
             f"{wr.runs} runs with the technique's community rules hidden: the fallback when none exists. "
             f"{wr.passed} passed the checks, {wr.approved} approved, {wr.new_false_alarm_runs} runs raised a "
@@ -223,13 +222,13 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
         table(
             [
                 {"model calls per written rule": "15 (frozen)", "passed the checks": a.get("success_passed_gate"),
-                 "unseen variations caught": pct(a.get("heldout_after_mean"))},
+                 "unseen disguises caught": pct(a.get("heldout_after_mean"))},
                 {"model calls per written rule": "25", "passed the checks": b.get("success_passed_gate"),
-                 "unseen variations caught": pct(b.get("heldout_after_mean"))},
+                 "unseen disguises caught": pct(b.get("heldout_after_mean"))},
             ]
         )  # fmt: skip
         st.caption(
-            "More calls let more rules pass the checks, but not catch more unseen variations: budget buys "
+            "More calls let more rules pass the checks, but not catch more unseen disguises: budget buys "
             "persistence, not generalization. Run on dev only; the test result stays at the frozen budget."
         )
 
@@ -267,7 +266,7 @@ def _compact(n: int) -> str:
 
 
 _CHECK_KINDS = {
-    "evasion_resistance": "catches too few tuning variations (below 80%)",
+    "evasion_resistance": "catches too few practice disguises (below 80%)",
     "false_alarms": "fires on legitimate tuning commands",
     "case_insensitive_regexes": "case-sensitive regex on case-insensitive Windows fields",
     "no_unusual_characters": "copied unusual characters from the attacks",

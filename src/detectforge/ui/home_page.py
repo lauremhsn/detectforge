@@ -215,23 +215,22 @@ def _beyond(data_dir: Path) -> str:
     if b.vm_kept:
         cards.append(
             f"<div class='lp-card'><div class='k'>The disguises really work</div><div class='v'>{b.vm_kept}</div>"
-            f"<p>disguised attacks run in a Windows 11 VM still did the attack. {b.vm_broken} that didn't "
-            "(curl rejects <code>/k</code>, broken base64) were found and left out.</p></div>"
+            f"<p>disguised attacks still worked when run on real Windows. {b.vm_broken} that didn't were "
+            "left out.</p></div>"
         )
     if b.real_after is not None:
         cards.append(
             f"<div class='lp-card'><div class='k'>On real Windows logs</div>"
             f"<div class='v'>{pct(b.real_before)} → {pct(b.real_after)}</div>{_bars(b.real_before, b.real_after)}"
-            f"<p>unseen disguises caught on Sysmon's own records ({pct(b.real_changed_before)} → "
-            f"{pct(b.real_changed_after)} on the rules the agent changed). No rule fired on normal Windows "
-            f"activity; {b.approved_firing} approved agent rules fire on any of it.</p></div>"
+            f"<p>of disguised attacks caught in Windows's own logs. Approved rules firing on normal "
+            f"activity: {b.approved_firing}.</p></div>"
         )
     if b.stacked_after is not None:
         cards.append(
             f"<div class='lp-card'><div class='k'>Tricks stacked together</div>"
             f"<div class='v'>{pct(b.stacked_before)} → {pct(b.stacked_after)}</div>"
-            f"{_bars(b.stacked_before, b.stacked_after)}<p>on the rules the agent changed, with two or three "
-            f"tricks combined. A script with SigmaHQ's own fixes: {pct(b.stacked_script)}.</p></div>"
+            f"{_bars(b.stacked_before, b.stacked_after)}<p>caught when attackers combine two or three tricks "
+            "(on the rules the agent changed).</p></div>"
         )
     return f"<h3 class='lp-sub'>Beyond our test data</h3><div class='lp-ev three'>{''.join(cards)}</div>"
 
@@ -302,19 +301,16 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
 
  <div class="lp-sec" id="evidence">
   <h2>Measured, not claimed</h2>
-  <p class="lead">Judged on disguise types the agent never saw, on techniques run once after the agent was frozen.
-  Amber: before. Steel: after.</p>
+  <p class="lead">Measured on disguises the agent never saw. Amber: before. Steel: after.</p>
   <div class="lp-ev">
    <div class="lp-card"><div class="k">Community rules as published</div><div class="v">{pct(h.community_unseen)}</div>
-    {_bars(h.community_unseen, h.community_unseen)}<p>of unseen disguised attacks caught. The rest slip past today.</p></div>
+    {_bars(h.community_unseen, h.community_unseen)}<p>of disguised attacks caught. The rest slip past.</p></div>
    <div class="lp-card"><div class="k">After the agent hardened them</div><div class="v">{pct(hd.before)} → {pct(hd.after)}</div>
-    {_bars(hd.before, hd.after)}<p>{hd.rules} rules needed it; {hd.new_false_alarm_runs} new false alarms on unseen look-alikes.</p></div>
+    {_bars(hd.before, hd.after)}<p>on the {hd.rules} rules that needed it, with {hd.new_false_alarm_runs or "no"} new false alarms.</p></div>
    <div class="lp-card"><div class="k">Rules the agent wrote itself</div><div class="v">{pct(wr.before)} → {pct(wr.after)}</div>
-    {_bars(wr.before, wr.after)}<p>With the community rules hidden; {wr.approved} of {wr.runs} approved by a reviewer.</p></div>
+    {_bars(wr.before, wr.after)}<p>when no community rule exists.</p></div>
    <div class="lp-card"><div class="k">Same result in a real SIEM</div><div class="v">{_parity(data_dir)}</div>
-    <p>rules, community and approved agent rules, fire on exactly the same events in Elasticsearch (EQL)
-    as in DetectForge's tests; the rest are refused at export, never shipped broken. And: 0 changes
-    deployed without a person.</p></div>
+    <p>rules fire on exactly the same events in Elasticsearch. Nothing is deployed without a person.</p></div>
   </div>
   {_beyond(data_dir)}
  </div>

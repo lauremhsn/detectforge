@@ -95,7 +95,11 @@ _STYLE = """
 }
 [data-testid="stMarkdownContainer"] tr:last-child td { border-bottom: none; }
 [data-testid="stMarkdownContainer"] tbody tr:hover { background: #EFEAE2; }
-.block-container { padding-top: 3.6rem; max-width: 1300px; }
+/* Streamlit's own header (and on Community Cloud its Share / star / GitHub buttons) sits on top of
+   the page and covered our top bar. The app has no sidebar, so nothing in it is needed; the owner
+   still has "Manage app" at the bottom right on Cloud. */
+header[data-testid="stHeader"] { display: none !important; }
+.block-container { padding-top: 1.6rem; max-width: 1300px; }
 h1 { font-size: 1.9rem !important; padding-top: 0.4rem !important; }
 
 /* Radios drawn as tabs (top bar) or as list rows (review inbox); still radios underneath, so they

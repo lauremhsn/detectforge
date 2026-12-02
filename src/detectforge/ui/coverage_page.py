@@ -19,6 +19,7 @@ from detectforge.review import list_runs, load_run
 from detectforge.ui import techniques as tx
 from detectforge.ui.components import md, pct, table
 from detectforge.ui.navigation import go, go_button, header, open_rule
+from detectforge.ui.results import beyond_dataset
 
 _TACTIC = re.compile(r"^attack\.([a-z][a-z_-]+)$")  # attack.persistence, not attack.t1053 / attack.g0016
 
@@ -182,7 +183,7 @@ def heldout_mean(rows: list[CoverageRow]) -> HeldoutMean:
 def coverage_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str], pending: int) -> None:
     header(
         "coverage",
-        "Where each detection rule stands against attacker variations, and what the agent and your "
+        "Where each detection rule stands against disguised attacks, and what the agent and your "
         "reviewers changed.",
     )
     eval_dir = data_dir / "eval"
@@ -197,88 +198,132 @@ def coverage_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str], pe
         )
         return
 
-    scored = [r for r in rows if r.community is not None]
-    evaded = [r for r in scored if r.evaded_by]
     by_technique: dict[str, list[CoverageRow]] = {}
     for r in rows:
         by_technique.setdefault(r.technique, []).append(r)
-    st.markdown(
-        f"#### {len(evaded)} of {len(scored)} community rules miss at least one attacker variation, across "
-        f"{sum(1 for rs in by_technique.values() if any(r.evaded_by for r in rs))} of "
-        f"{len(by_technique)} techniques."
-    )
+    summary = posture_summary(rows)
+
+    # What the platform achieved comes first; the open gaps follow further down, in full.
+    st.html(posture_hero(summary) + trust_strip(beyond_dataset(data_dir) is not None))
     _actions(pending)
 
-    approved = sum(
-        1 for r in rows for c in (r.hardened, r.written) if c is not None and c.decision == "approved"
+    st.markdown("### Coverage by attacker goal")
+    st.html(goal_map(by_technique))
+
+    st.markdown("### How hardening changed coverage")
+    published = {t: _worst_or_none(rs) for t, rs in by_technique.items()}
+    today = {t: effective(rs) for t, rs in by_technique.items()}
+    st.html(coverage_bars(published, today))
+    st.caption(
+        "Techniques by how many disguised attacks their rules catch. The study's before/after comparison, on disguises the agent never saw, is in the Lab."
     )
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Techniques", len(by_technique))
-    c1.caption("Attacker behaviours your rules are meant to catch.")
-    c2.metric(
-        "Rules evaded as published",
-        f"{len(evaded)}/{len(scored)}",
-        help="At least one attacker variation slips past the community rule as published.",
+
+    st.markdown("### Open gaps")
+    st.caption("Where disguised attacks still get past, ranked by risk. Start at the top.")
+    _priority_queue(rows, rule_texts, top=3)
+    untested = sorted(tx.technique(t).name for t, rs in by_technique.items() if effective(rs) is None)
+    if untested:
+        st.caption(f"No disguised versions to test yet: {', '.join(untested)}.")
+
+    st.markdown("### All rules")
+    _rules_table(rows, rule_texts)
+
+
+class PostureSummary(BaseModel):
+    """The headline numbers, as published versus today (approved fixes counted at what they catch)."""
+
+    techniques: int
+    full_before: int
+    full_today: int
+    rules_scored: int
+    slip_before: int
+    slip_today: int
+    caught_before: float | None
+    caught_today: float | None
+    approved: int
+
+
+def posture_summary(rows: list[CoverageRow]) -> PostureSummary:
+    by_technique: dict[str, list[CoverageRow]] = {}
+    for r in rows:
+        by_technique.setdefault(r.technique, []).append(r)
+    scored = [r for r in rows if r.community is not None]
+    today = {id(r): effective([r]) or 0.0 for r in scored}
+    # The catch rate is over the rules that needed work: rules already at 100% can't move, and
+    # averaging them in would hide what hardening changed.
+    weak = [r for r in scored if (r.community or 0) < 1]
+
+    def full(score: float | None) -> bool:
+        return score is not None and score >= 1
+
+    def mean(values: list[float]) -> float | None:
+        return sum(values) / len(values) if values else None
+
+    return PostureSummary(
+        techniques=len(by_technique),
+        full_before=sum(full(_worst_or_none(rs)) for rs in by_technique.values()),
+        full_today=sum(full(effective(rs)) for rs in by_technique.values()),
+        rules_scored=len(scored),
+        slip_before=sum(1 for r in scored if (r.community or 0) < 1),
+        slip_today=sum(1 for r in scored if today[id(r)] < 1),
+        caught_before=mean([r.community or 0.0 for r in weak]),
+        caught_today=mean([today[id(r)] for r in weak]),
+        approved=sum(
+            1 for r in rows for c in (r.hardened, r.written) if c is not None and c.decision == "approved"
+        ),
     )
-    c2.caption(
-        f"Measured rules an attacker can disguise their way past ({len(rows) - len(scored)} not measured)."
+
+
+def posture_hero(s: PostureSummary) -> str:
+    """The results band at the top of Posture. Only our own numbers go into the HTML."""
+
+    def change(now: int | float, was: int | float, good_when_up: bool, unit: str = "") -> str:
+        if now == was:
+            return "<span class='flat'>unchanged</span>"
+        up = now > was
+        arrow = "▲" if up else "▼"
+        cls = "good" if up == good_when_up else "bad"
+        return f"<span class='{cls}'>{arrow} {abs(now - was):g}{unit}</span>"
+
+    def tile(label: str, value: str, note: str) -> str:
+        return f"<div class='pt'><div class='k'>{label}</div><div class='v'>{value}</div><div class='n'>{note}</div></div>"
+
+    before = round((s.caught_before or 0) * 100)
+    after = round((s.caught_today or 0) * 100)
+    fixed = s.slip_before - s.slip_today
+    tiles = [
+        tile(
+            "On the rules that needed work",
+            f"{before}% → {after}%",
+            f"of disguised attacks caught · {change(after, before, True, ' pts')}",
+        ),
+        tile(
+            "Techniques fully covered",
+            f"{s.full_today} <small>of {s.techniques}</small>",
+            f"{change(s.full_today, s.full_before, True)} from {s.full_before} as published",
+        ),
+        tile("Fixes approved", str(s.approved), "each one signed by a reviewer"),
+        tile("Deployed without approval", "0", "the agent can only propose"),
+    ]
+    return (
+        "<style>.ph{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,2fr);gap:1rem;"
+        "margin:.2rem 0 .2rem}.ph-m{background:#1F2A33;color:#F4F1EC;border-radius:.9rem;padding:1.3rem "
+        "1.4rem;display:flex;flex-direction:column;justify-content:center}.ph-m .k{font-size:.78rem;"
+        "letter-spacing:.06em;text-transform:uppercase;color:#AFC3D1}.ph-m .v{font-size:3.1rem;font-weight:"
+        "800;line-height:1.05;margin:.35rem 0}.ph-m .n{font-size:.9rem;color:#D7DEE3}.ph-m .good{color:"
+        "#7FD1A0;font-weight:700}.ph-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}"
+        ".pt{background:#FBFAF7;border:1px solid #E4DED4;border-radius:.9rem;padding:1rem 1.15rem}.pt .k{"
+        "font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:#6B635B}.pt .v{font-size:"
+        "1.9rem;font-weight:800;color:#2A2622;margin:.2rem 0}.pt .v small{font-size:1rem;font-weight:600;"
+        "color:#8A8178}.pt .n{font-size:.85rem;color:#6B635B}.good{color:#2F7D4F;font-weight:700}.bad{"
+        "color:#B42318;font-weight:700}.flat{color:#8A8178}@media(max-width:800px){.ph{grid-template-"
+        "columns:1fr}}</style>"
+        "<div class='ph'><div class='ph-m'><div class='k'>Weak rules fixed</div>"
+        f"<div class='v'>{fixed} <span style='font-size:1.4rem;font-weight:600;color:#AFC3D1'>of "
+        f"{s.slip_before}</span></div><div class='n'>Rules attackers could slip past: "
+        f"<b>{s.slip_before}</b> as published, <span class='good'>{s.slip_today} today</span>, with the "
+        f"fixes your reviewers approved.</div></div><div class='ph-g'>{''.join(tiles)}</div></div>"
     )
-    c3.metric("Hardened by the agent", sum(1 for r in rows if r.hardened))
-    c3.caption("Rules the agent proposed a stronger version of.")
-    c4.metric("Approved changes", approved)
-    c4.caption("Improvements a person signed off, ready to deploy.")
-
-    # Everything below sits in tabs whose names are always visible: nothing hidden in a collapsed
-    # section, and no long scroll to reach the table or the chart.
-    nxt, cover, techs, before_after, every = st.tabs(
-        ["What to work on next", "Coverage map", "By technique", "Before and after", "Every rule · download"]
-    )
-    with nxt:
-        st.caption(
-            "Ranked automatically by risk: how much slips past, times how severe the rule says the "
-            "behaviour is, lower when an approved fix exists. You don't have to choose; start at the top."
-        )
-        _priority_queue(rows, rule_texts)
-
-    with cover:
-        st.caption(
-            "Each tile is an attacker technique, grouped by what the attacker is trying to do. Colour = how "
-            "much of the disguised versions your rules catch today (with an approved fix counted). Green: "
-            "all · amber: some slip past · red: most slip past · grey: no variations to test yet."
-        )
-        st.html(goal_map(by_technique))
-
-    with techs:
-        ordered = sorted(by_technique.items(), key=lambda kv: _worst(kv[1]))
-        show_all = st.toggle("Show every technique", key="posture_all")
-        shown = [(t, rs) for t, rs in ordered if show_all or _needs_attention(rs)]
-        st.caption(
-            "Weakest first. 🟩 every variation caught · 🟧 some slip past · 🟥 most slip past · "
-            "⬜ not measured. Each card opens its weakest rule to test or harden."
-            + ("" if show_all else f" {len(ordered) - len(shown)} fully covered techniques not shown.")
-        )
-        for start in range(0, len(shown), 3):
-            columns = st.columns(3)
-            for column, (technique, rs) in zip(columns, shown[start : start + 3], strict=False):
-                with column:
-                    _technique_card(technique, rs, rule_texts)
-
-    with before_after:
-        summary = heldout_mean(rows)
-        if chart := resistance_chart(by_technique):
-            st.vega_lite_chart(chart, width="stretch")
-            st.caption(
-                "The same rule before and after hardening, on variation types the agent never saw. Each "
-                "rule shows the version in use today: the approved one, else the newest waiting for a "
-                f"reviewer. Mean over those {summary.with_heldout} rules: {pct(summary.before)} → "
-                f"{pct(summary.after)}. The report's evaluation is different on purpose: it averages all "
-                "3 runs of each test rule, accepted or not, so one lucky run can't flatter it."
-            )
-        else:
-            st.caption("No hardened rule with unseen variations to compare yet.")
-
-    with every:
-        _rules_table(rows, rule_texts)
 
 
 LEVEL_WEIGHT = {"critical": 4, "high": 3, "medium": 2, "low": 1, "informational": 0.5}
@@ -313,6 +358,77 @@ def _tile_color(score: float | None) -> str:
     return "#B45309" if score >= 0.5 else "#B42318"
 
 
+def _worst_or_none(rows: list[CoverageRow]) -> float | None:
+    """A technique's coverage as published: its weakest measured community rule."""
+    return min((r.community for r in rows if r.community is not None), default=None)
+
+
+TIERS = [
+    ("full", "every disguise caught", "#2F7D4F"),
+    ("some", "some slip past", "#B45309"),
+    ("most", "most slip past", "#B42318"),
+    ("none", "not tested yet", "#8A8178"),
+]
+
+
+def tier(score: float | None) -> str:
+    if score is None:
+        return "none"
+    if score >= 1:
+        return "full"
+    return "some" if score >= 0.5 else "most"
+
+
+def coverage_bars(published: dict[str, float | None], today: dict[str, float | None]) -> str:
+    """Two stacked bars (as published, today with approved fixes) counting techniques per tier.
+
+    Built only from our own counts and labels, so no untrusted text reaches the HTML.
+    """
+
+    def bar(label: str, scores: dict[str, float | None]) -> str:
+        total = len(scores) or 1
+        parts = []
+        for key, name, colour in TIERS:
+            n = sum(1 for s in scores.values() if tier(s) == key)
+            if n:
+                parts.append(f"<div title='{n} {name}' style='flex:{n} 0 0;background:{colour}'>{n}</div>")
+        return (
+            f"<div class='cb-l'>{label}</div><div class='cb-b' aria-label='{label}: "
+            + ", ".join(
+                f"{sum(1 for s in scores.values() if tier(s) == k)} of {total} {n}" for k, n, _ in TIERS
+            )
+            + f"'>{''.join(parts)}</div>"
+        )
+
+    legend = " ".join(f"<span><i style='background:{colour}'></i>{name}</span>" for _, name, colour in TIERS)
+    return (
+        "<style>.cb{display:grid;grid-template-columns:auto 1fr;gap:.45rem .9rem;align-items:center;"
+        "max-width:900px}.cb-l{font-size:.85rem;color:#6B635B}.cb-b{display:flex;height:30px;"
+        "border-radius:.45rem;overflow:hidden}.cb-b div{display:flex;align-items:center;justify-content:"
+        "center;color:#fff;font-weight:600;font-size:.85rem}.cb-k{display:flex;flex-wrap:wrap;gap:1rem;"
+        "font-size:.8rem;color:#6B635B;margin-top:.5rem}.cb-k i{display:inline-block;width:.7rem;height:"
+        ".7rem;border-radius:.15rem;margin-right:.35rem;vertical-align:-1px}</style>"
+        f"<div class='cb'>{bar('As published', published)}{bar('Today, with approved fixes', today)}</div>"
+        f"<div class='cb-k'>{legend}</div>"
+    )
+
+
+def trust_strip(real_logs: bool) -> str:
+    """Why these numbers can be trusted, in three short marks (all fixed text, no data)."""
+    marks = [
+        "Measured by replaying real attacks, not judged by the AI",
+        "Nothing is deployed without a person's approval",
+    ]
+    if real_logs:
+        marks.append("Checked on real Windows logs in a VM")
+    chips = "".join(f"<span>✓ {m}</span>" for m in marks)
+    return (
+        "<style>.ts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.ts span{background:#E9F2EC;"
+        "color:#1F5B38;border-radius:999px;padding:.2rem .7rem;font-size:.8rem}</style>"
+        f"<div class='ts'>{chips}</div>"
+    )
+
+
 def goal_map(by_technique: dict[str, list[CoverageRow]]) -> str:
     """Tiles per attacker goal. Built only from our own technique names and numbers (no rule text)."""
     groups: dict[str, list[str]] = {}
@@ -325,16 +441,15 @@ def goal_map(by_technique: dict[str, list[CoverageRow]]) -> str:
         "line-height:1.25}.tl b{display:block;font-size:.95rem}.tl small{opacity:.8}</style><div class='gm'>"
     ]
     for label, tids in sorted(groups.items()):
-        icon = tx.goal(tids[0]).icon
         tiles = []
         for tid in sorted(tids, key=lambda t: effective(by_technique[t]) or 2):
             score = effective(by_technique[tid])
             shown = "not tested" if score is None else f"{score:.0%} caught"
             tiles.append(
-                f"<div class='tl' style='background:{_tile_color(score)}'><b>{shown}</b>"
-                f"{tx.technique(tid).name}<br><small>{tid}</small></div>"
+                f"<div class='tl' title='{tid}' style='background:{_tile_color(score)}'><b>{shown}</b>"
+                f"{tx.technique(tid).name}</div>"
             )
-        parts.append(f"<div class='gr'><div class='gl'>{icon} {label}</div>{''.join(tiles)}</div>")
+        parts.append(f"<div class='gr'><div class='gl'>{label}</div>{''.join(tiles)}</div>")
     return "".join(parts) + "</div>"
 
 
@@ -352,28 +467,27 @@ def _priority_queue(rows: list[CoverageRow], rule_texts: dict[str, str], top: in
         risk = (1 - today) * LEVEL_WEIGHT.get(level, 2)
         ranked.append((risk, r, level, fix, waiting))
     if not ranked:
-        st.success("Every measured rule catches every variation we have. Nothing to do.")
+        st.success("Every measured rule catches every disguise we have. Nothing to do.")
         return
-    for i, (_risk, r, level, fix, waiting) in enumerate(sorted(ranked, key=lambda x: -x[0])[:top], 1):
+    for _risk, r, level, fix, waiting in sorted(ranked, key=lambda x: -x[0])[:top]:
         with st.container(border=True):
-            left, right = st.columns([4, 1], vertical_alignment="center")
-            left.markdown(f"**{i}. {tx.label(r.technique)}** · {level} severity")
-            approved = fix is not None
-            if fix and fix.heldout_mutations and (fix.heldout_after or 0) <= (fix.heldout_before or 0):
-                why = (
-                    f"an approved fix exists but still catches only {pct(fix.heldout_after)} of unseen "
-                    "variations: harden it again or write a new rule"
-                )
-            elif fix:
-                why = f"an approved fix catches {_heldout_text(fix)} of unseen variations; deploy it"
-            elif waiting:
-                why = "a fix is waiting for a reviewer"
-            else:
-                why = "no fix yet: test it and let the agent harden it"
-            left.caption(
-                f"{md(r.title)}: catches {pct(r.community)} of disguised attacks as published "
-                f"(beaten by {', '.join(r.evaded_by)}) · {why}."
+            left, right = st.columns([5, 1], vertical_alignment="center")
+            colour = "red" if level in ("critical", "high") else "orange"
+            left.markdown(
+                f":{colour}-badge[{level}] **{tx.technique(r.technique).name}**",
+                help=f"{r.technique} · rule: {md(r.title)} · beaten by {', '.join(r.evaded_by)}",
             )
+            approved = fix is not None
+            slips = _slips(effective([r]) or 0.0)
+            if fix and fix.heldout_mutations and (fix.heldout_after or 0) <= (fix.heldout_before or 0):
+                why = "The approved fix didn't help: harden it again or write a new rule."
+            elif fix:
+                why = "An approved fix exists: deploy it."
+            elif waiting:
+                why = "A fix is waiting for a reviewer."
+            else:
+                why = "No fix yet: test it and let the agent harden it."
+            left.caption(f"{slips} {why}")
             if waiting and not approved:
                 right.button("Review it →", key=f"pq_review_{r.rule_id}", on_click=go, args=("review",))
             elif r.rule_id in rule_texts:
@@ -385,49 +499,23 @@ def _priority_queue(rows: list[CoverageRow], rule_texts: dict[str, str], top: in
                 )
 
 
-def _needs_attention(rows: list[CoverageRow]) -> bool:
-    return any(r.evaded_by or r.community is None for r in rows)
-
-
-def _technique_card(technique: str, rows: list[CoverageRow], rule_texts: dict[str, str]) -> None:
-    weakest = min(rows, key=lambda r: r.community if r.community is not None else 2.0)
-    evaded_by = sorted({x for r in rows for x in r.evaded_by})
-    with st.container(border=True):
-        st.markdown(f"**{tx.label(technique)}** &nbsp; {badge(weakest.community)}")
-        st.caption(", ".join(sorted({x for r in rows for x in r.tactics})) or "no tactic tag")
-        st.markdown(
-            f"{len(rows)} rule{'s' if len(rows) != 1 else ''} · weakest: {md(weakest.title)}",
-            help="The community rule that catches the fewest attacker variations, as published.",
-        )
-        if evaded_by:
-            st.caption("Evaded by " + ", ".join(evaded_by))
-        elif all(r.community is None for r in rows):
-            st.caption("No attacker variations exist for these rules yet, so their resistance is unknown.")
-        else:
-            st.caption("Every attacker variation we have is caught.")
-        best = best_hardened(rows)
-        if best and best.decision == "rejected":
-            st.caption(
-                f"Hardening proposed ({_heldout_text(best)} of unseen variations) but rejected by a "
-                "reviewer: the community rule stays in use."
-            )
-        elif best:
-            state = "approved" if best.decision == "approved" else "waiting for a reviewer"
-            st.caption(f"After hardening: {_heldout_text(best)} of unseen variations · {state}")
-        elif any(r.hardened for r in rows):
-            st.caption("Hardened; no unseen variations to measure it on.")
-        if weakest.rule_id in rule_texts:
-            st.button(
-                "Open weakest rule →",
-                key=f"card_{technique}",
-                on_click=open_rule,
-                args=(rule_texts[weakest.rule_id], f"SigmaHQ: {weakest.title}", [technique]),
-            )
+def _slips(caught: float) -> str:
+    """How often a disguised attack gets past, in words a non-specialist reads at a glance."""
+    missed = 1 - caught
+    if missed >= 0.99:
+        return "Disguised attacks get past it every time."
+    if missed >= 0.6:
+        return "Most disguised attacks get past it."
+    if missed >= 0.4:
+        return "About half of the disguised attacks get past it."
+    if missed >= 0.25:
+        return "About 1 in 3 disguised attacks gets past it."
+    return "A few disguised attacks get past it."
 
 
 def _rules_table(rows: list[CoverageRow], rule_texts: dict[str, str]) -> None:
     st.caption(
-        "Agent columns show variation types the agent never saw: before → after, the quality checks' "
+        "Agent columns show disguise types the agent never saw: before → after, the quality checks' "
         "verdict, and the reviewer's decision."
     )
     c1, c2 = st.columns([2, 1])
@@ -470,23 +558,15 @@ def _rules_table(rows: list[CoverageRow], rule_texts: dict[str, str]) -> None:
     )
 
 
-def _best_text(rows: list[CoverageRow]) -> str:
-    if best := best_hardened(rows):
-        return _heldout_text(best)
-    return "n/a (no held-out mutations)" if any(r.hardened for r in rows) else "—"
-
-
 def _actions(pending: int) -> None:
     """The three jobs people come here for, one click each."""
-    waiting = f"{pending} proposal{'s' if pending != 1 else ''} waiting" if pending else "Nothing waiting"
-    c1, c2, c3, _ = st.columns([1.2, 1, 1.3, 2], vertical_alignment="center")
+    c1, c2, c3, _ = st.columns([1.2, 1, 1.8, 1.5], vertical_alignment="center")
     with c1:
         go_button("request", "Check a new threat →", primary=True)
     with c2:
         go_button("rules", "Test a rule →")
     with c3:
-        go_button("review", "Open the review queue →")
-    st.caption(f"Review: {waiting} for a decision.")
+        go_button("review", f"Open the review queue ({pending} waiting) →")
 
 
 def coverage_report(rows: list[CoverageRow]) -> str:
@@ -499,13 +579,13 @@ def coverage_report(rows: list[CoverageRow]) -> str:
         "",
         f"Generated {datetime.now(UTC):%Y-%m-%d %H:%M} UTC.",
         "",
-        "Evasion resistance = share of behavior-preserving attack variations (insertion, substitution, "
+        "Evasion resistance = share of behavior-preserving disguised attacks (insertion, substitution, "
         "omission, reordering, recoding) that a rule still detects. Agent results are measured on held-out "
-        "variation types the agent never saw. Every change was proposed by the agent and decided by a human.",
+        "disguise types the agent never saw. Every change was proposed by the agent and decided by a human.",
         "",
         f"- Rules evaluated: {len(scored)} of {len(rows)}, "
         f"covering {len({r.technique for r in rows})} techniques",
-        f"- Evaded by at least one variation as published: {len(evaded)}",
+        f"- Evaded by at least one disguise as published: {len(evaded)}",
         f"- Hardened by the agent: {sum(1 for r in rows if r.hardened)}",
         f"- Held-out evasion resistance, mean over the {mean.with_heldout} hardened rules with held-out "
         f"mutations: {pct(mean.before)} → {pct(mean.after)} (rules without held-out mutations are n/a)",
@@ -531,8 +611,8 @@ def _worst(rows: list[CoverageRow]) -> float:
     return min((r.community for r in rows if r.community is not None), default=2.0)
 
 
-BEFORE = "Before hardening (held-out)"
-AFTER = "After hardening (held-out)"
+BEFORE = "Before hardening"
+AFTER = "After hardening"
 
 
 def resistance_chart(by_technique: dict[str, list[CoverageRow]]) -> dict | None:
@@ -547,22 +627,33 @@ def resistance_chart(by_technique: dict[str, list[CoverageRow]]) -> dict | None:
     for technique, rs in by_technique.items():
         if (best := best_hardened(rs)) is None:
             continue
-        values.append({"technique": technique, "series": BEFORE, "resistance": best.heldout_before or 0.0})
-        values.append({"technique": technique, "series": AFTER, "resistance": best.heldout_after or 0.0})
+        name = tx.technique(technique).name  # our own plain-language name, not rule text
+        values.append({"technique": name, "series": BEFORE, "resistance": best.heldout_before or 0.0})
+        values.append({"technique": name, "series": AFTER, "resistance": best.heldout_after or 0.0})
     if not values:
         return None
-    order = sorted({v["technique"] for v in values}, key=lambda t: _worst(by_technique[t]))
+    names = {tx.technique(t).name: t for t in by_technique}
+    gain = {v["technique"]: 0.0 for v in values}
+    for v in values:  # after minus before, per technique: the biggest improvement first
+        gain[v["technique"]] += v["resistance"] if v["series"] == AFTER else -v["resistance"]
+    order = sorted(gain, key=lambda n: (-gain[n], _worst(by_technique[names[n]])))
     return {
         "data": {"values": values},
         "height": {"step": 13},
         "mark": {"type": "bar", "cornerRadiusEnd": 3},
         "encoding": {
-            "y": {"field": "technique", "type": "nominal", "sort": order, "title": None},
+            "y": {
+                "field": "technique",
+                "type": "nominal",
+                "sort": order,
+                "title": None,
+                "axis": {"labelLimit": 320},
+            },
             "yOffset": {"field": "series", "sort": [BEFORE, AFTER]},
             "x": {
                 "field": "resistance",
                 "type": "quantitative",
-                "title": "Evasion resistance (share of attacker variations detected)",
+                "title": "Share of new disguises caught",
                 "scale": {"domain": [0, 1]},
                 "axis": {"format": "%"},
             },
