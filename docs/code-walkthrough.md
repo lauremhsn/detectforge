@@ -37,7 +37,7 @@ src/detectforge/
     validate.py       "Is this rule OK?" → errors and warnings
     lint.py           Broaden-never-narrow and overfitting checks (unusual characters, copied strings)
     stamp.py          Id, status, author and date of an agent-written rule, set by code
-    convert.py        Translate a rule into an Elastic query (for a real SIEM later)
+    convert.py        Translate a rule into a SIEM query (Elastic, Splunk, Microsoft KQL)
   harness/
     matcher.py        The engine: does this rule fire on this event?
     run.py            Run a rule over many events → Scorecard
@@ -165,9 +165,9 @@ odd rules whose other checks contradict each other.
 download MITRE data from the internet at runtime. A validator that depends on the network is not
 deterministic and hangs in CI. Errors = "high severity" issues; everything else is a warning.
 
-### 4.3 `convert.py → convert_rule(rule_yaml, "lucene" | "eql")`
+### 4.3 `convert.py → convert_rule(rule_yaml, "eql" | "lucene" | "splunk" | "kql")`
 
-Translates a rule into an Elastic query using the official pySigma Elastic backend. Not used in the
+Translates a rule into a SIEM query using the official pySigma backends: Elastic (EQL, Lucene), Splunk, and Microsoft Defender XDR / Sentinel KQL. Only the Elastic output is checked in a live SIEM. Not used in the
 pipeline yet — it's there for the stretch goal (shadow-deploy to a real SIEM) and to prove rules are
 deployable.
 

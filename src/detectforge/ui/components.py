@@ -53,17 +53,28 @@ def delta_pct(before: float | None, after: float | None) -> str | None:
     return None if before is None or after is None else f"{after - before:+.0%}"
 
 
+_SIEM_LABELS = {"eql": "Elastic EQL", "lucene": "Elastic Lucene", "splunk": "Splunk", "kql": "Microsoft KQL"}
+
+
 def export_view(rule_yaml: str, name: str) -> None:
-    """Download the rule as Sigma YAML or as a ready-to-paste Elastic query."""
-    with st.expander("Export (Sigma YAML or an Elastic query)"):
+    """Download the rule as Sigma YAML or as a ready-to-paste SIEM query."""
+    with st.expander("Export (Sigma YAML or a SIEM query)"):
         st.download_button("Download Sigma YAML", rule_yaml, file_name=f"{name}.yml", key=f"dl_yaml_{name}")
-        target = st.radio("Elastic query language", ["eql", "lucene"], horizontal=True, key=f"target_{name}")
+        target = st.radio(
+            "SIEM query language",
+            list(_SIEM_LABELS),
+            format_func=_SIEM_LABELS.get,
+            horizontal=True,
+            key=f"target_{name}",
+        )
         st.caption(
-            "Sigma is the vendor-neutral format; a SIEM runs its own query language. **EQL** (Event Query "
-            "Language) is recommended: tested in a real Elasticsearch, it fires on exactly the same events "
-            "as DetectForge for every community rule. **Lucene** matches command lines case-sensitively, "
-            "so a different letter case (HKLM vs hklm) slips past it. A rule with regular expressions may "
-            "need adjusting: Elastic's regex dialect has no (?i) or word boundaries."
+            "Sigma is the vendor-neutral format; a SIEM runs its own query language. **Elastic EQL** is "
+            "recommended for Elastic: tested in a real Elasticsearch, it fires on exactly the same events "
+            "as DetectForge for every community rule. **Elastic Lucene** matches command lines "
+            "case-sensitively, so a different letter case (HKLM vs hklm) slips past it. **Splunk** and "
+            "**Microsoft KQL** (Defender XDR and Sentinel, DeviceProcessEvents table) come from the "
+            "official Sigma converters and have not been tested in a live Splunk or Sentinel: check one "
+            "alert there before relying on them."
         )
         try:
             query = "\n".join(convert_rule(rule_yaml, target))
