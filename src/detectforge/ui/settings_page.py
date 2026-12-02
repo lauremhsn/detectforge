@@ -95,8 +95,8 @@ def settings_page(data_dir: Path, runs_dir: Path) -> None:
     with agent:
         gate = GateConfig()
         c1, c2, c3 = st.columns(3)
-        c1.metric("Minimum catch rate (tuning variations)", f"{gate.min_evasion_resistance:.0%}",
-                  help="A proposal must catch at least this share of the variations it was tuned on.")  # fmt: skip
+        c1.metric("Minimum catch rate (practice disguises)", f"{gate.min_evasion_resistance:.0%}",
+                  help="A proposal must catch at least this share of the disguises it was tuned on.")  # fmt: skip
         c2.metric(
             "False alarms allowed", gate.max_false_alarms, help="On the legitimate look-alikes it can see."
         )

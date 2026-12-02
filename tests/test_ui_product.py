@@ -78,7 +78,7 @@ def test_a_pasted_request_gets_a_verdict_and_harden_opens_the_rule(with_index):
     next(b for b in at.button if b.label == "Check coverage").click().run()
     assert not at.exception
     page = unescaped(" ".join(m.value for m in at.markdown))
-    assert f"{TECHNIQUE} — covered, but evadable" in page and "evaded by" in page
+    assert "— covered, but evadable" in page and "get past it" in page
 
     next(b for b in at.button if b.label == "Harden it →").click().run()
     assert at.session_state["page"] == "rules" and at.radio(key="rules_step").value == "harden"
@@ -94,7 +94,7 @@ def test_an_uncovered_technique_offers_to_write_a_rule(with_index):
     next(b for b in at.button if b.label == "Check coverage").click().run()
     assert not at.exception
     page = unescaped(" ".join(m.value for m in at.markdown))
-    assert "T1490 — not covered" in page
+    assert "— not covered" in page
     write = next(b for b in at.button if b.label == "Ask the agent to write a rule for T1490")
     assert write.disabled  # agent runs are off in tests
     assert any("detectforge write --technique T1490" in c.value for c in at.caption)
@@ -150,15 +150,23 @@ def test_tactics_come_from_the_rule_tags():
     assert tactics_of("not: [valid") == [] and tactics_of(None) == []
 
 
+def test_posture_summary_counts_published_versus_today(evaded_rows):
+    from detectforge.ui.coverage_page import posture_hero, posture_summary
+
+    s = posture_summary(evaded_rows)
+    assert (s.rules_scored, s.slip_before, s.techniques) == (1, 1, 1)
+    assert s.caught_before is not None and s.caught_today is not None
+    assert s.caught_today >= s.caught_before  # an approved fix only counts if it catches more
+    assert "Deployed without approval" in posture_hero(s) and "Weak rules fixed" in posture_hero(s)
+
+
 def test_home_guides_people_to_each_job(evaluated, with_index):
     at = open_app("coverage")
     assert not at.exception
-    assert any("1 proposal waiting" in c.value for c in at.caption)
     assert at.radio(key="page").options[3].endswith("(1)")  # pending count on the top bar
-    metrics = {m.label: m.value for m in at.metric}
-    assert metrics["Rules evaded as published"] == "1/1" and metrics["Hardened by the agent"] == "1"
-
-    next(b for b in at.button if b.label == "Open the review queue →").click().run()
+    review = next(b for b in at.button if b.label.startswith("Open the review queue"))
+    assert "(1 waiting)" in review.label
+    review.click().run()
     assert at.session_state["page"] == "review" and not at.exception
 
 
@@ -168,7 +176,7 @@ def test_agent_operations_summarises_runs(evaluated):
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Agent runs"] == "1" and metrics["Passed the gate"] == "1/1"
     assert metrics["Model calls"] == "2"
-    assert "Unseen variations caught" in metrics  # the Evaluation tab: the three arms
+    assert "Unseen disguises caught" in metrics  # the Evaluation tab: the three arms
 
 
 def test_coverage_chart_compares_the_same_rule_before_and_after_on_held_out(evaded_rows):
@@ -211,5 +219,5 @@ def test_a_rule_test_starts_with_one_plain_sentence(rules, fixture_events):
     from detectforge.ui.rules_page import summary_line
 
     weak = summary_line(run(rules["literal"], [e for e in fixture_events if e.technique == TECHNIQUE]))
-    assert weak.startswith("**Catches 2 of 5 attacks and variations.**") and "Evaded by" in weak
+    assert weak.startswith("**Catches 2 of 5 attacks and disguised versions.**") and "Beaten by" in weak
     assert "nothing to measure" in summary_line(run(rules["literal"], []))

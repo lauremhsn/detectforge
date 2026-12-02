@@ -343,6 +343,50 @@ The 16 that never started are `wmic` (not installed in that VM snapshot) and `Mp
 - **Limit:** one VM and about an hour of activity, not a production network: it shows the rules don't
   misfire on ordinary Windows, not what alert volume a real team would see.
 
+## Were the reviewer's decisions right? (real logs)
+
+The reviewer rejected rules that passed every automatic check, judged against a few hand-written admin
+commands. `scripts/reviewer_check.py` checks those decisions on Windows's own records: every rule that
+reached a reviewer (its final version) is scored on the 1,433 normal process starts Sysmon logged in the
+VM (attacks left out), grouped by the reviewer's latest decision. No model calls; post hoc.
+
+| Reviewer's decision | Rules | Fire on normal activity | Alerts |
+|---|---|---|---|
+| Approved | 50 | **0** | 0 |
+| Rejected | 54 | 5 | 5 |
+| Not reviewed (dev leftovers) | 7 | 1 | 1 |
+
+- **No approved rule fires on real normal activity.** Two rejected rules (and one never reviewed) fire on
+  `reg query HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, an everyday read of the Run key.
+- **The other 3 rejected rules fire on `wevtutil cl`,** which really clears an event log (the VM check's
+  own clean-up). That alert is correct; those rules were rejected for other reasons (missed disguises).
+- **Limit:** that VM session didn't include the `reg query HKLM\SYSTEM\…` / `HKLM\SECURITY\…` commands
+  behind the over-breadth rejections, so this table can't confirm those. The admin session below does.
+
+### Admin session in the VM
+
+`scripts/vm/admin_session.ps1` ran 34 routine admin commands in the VM (reading and maintaining the
+`HKLM\SYSTEM`, `SECURITY` and `SAM` hives and the Run keys, a scratch service key and scheduled task
+created and removed, listing services, event logs, audit policy, boot settings and shadow copies, and
+everyday LOLBin use), with a fresh Sysmon log. Every reviewed rule was scored on the 55 process starts it
+logged (`data/eval/results/reviewer_check_admin.json`):
+
+| Reviewer's decision | Rules | Fire on admin work | Alerts |
+|---|---|---|---|
+| Approved | 50 | **2** | 2 |
+| Rejected | 54 | **13** | 30 |
+| Not reviewed (dev leftovers) | 7 | 3 | 5 |
+
+- **The rejections hold up:** 13 rejected rules fire 30 times on routine work: adding and reading a
+  service key under `HKLM\SYSTEM` (the two loudest SAM-dump rules, 8 and 7 alerts), exporting the Run
+  key, creating a routine scheduled task, opening Display settings via `rundll32 … desk.cpl`.
+- **Review is not perfect:** 2 approved SAM-dump rules (one written, one hardened) fire once each, on
+  `reg query …\EventLog\Security` and `reg export` of the Run key. Approval cut false alarms on this
+  session from 30 to 2, not to zero, which is why we recommend running an approved rule silently
+  (shadow deployment) before it raises alerts.
+- **Limit:** the commands were chosen knowing which rules had been rejected, so this tests the reviewer's
+  specific judgment, not alert volume on a typical day; 55 records is one short session.
+
 ## Not yet measured **[pending]**
 
 - **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.

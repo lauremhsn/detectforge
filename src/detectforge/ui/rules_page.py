@@ -30,7 +30,7 @@ STEPS = {
 
 
 def rules_page(events: list[Event], all_events: list[Event], index: ReferenceIndex | str) -> None:
-    header("rules", "Measure one rule against attacker variations, then make it harder to evade.")
+    header("rules", "Measure one rule against disguised attacks, then make it harder to evade.")
     st.session_state.setdefault("rules_step", "pick")
     with st.container(key="stepper"):
         step = st.radio(
@@ -173,16 +173,12 @@ def test_step(events: list[Event]) -> None:
         st.info("Pick a rule first (step ①).")
         return
     st.caption(
-        "The rule is replayed on attacks, their variations (the five evasion types of Uetz et al.) and "
-        "legitimate look-alike commands."
+        "Replayed on real attack commands, their disguised versions (the five published evasion tricks) "
+        "and legitimate look-alike commands. Measured by the harness, not judged by a model."
     )
     validation_view(rule_yaml)
     card = run(rule_yaml, events)
-    scorecard_view(card, events, rule_yaml)
-    if card.valid and card.misses:
-        st.button(
-            "Harden it →", type="primary", on_click=st.session_state.update, kwargs={"rules_step": "harden"}
-        )
+    scorecard_view(card, events, rule_yaml, harden=bool(card.valid and card.misses))
     with st.expander("Rule YAML"):
         st.code(rule_yaml, language="yaml")
     export_view(rule_yaml, "rule")
@@ -194,51 +190,62 @@ def summary_line(card: Scorecard) -> str:
     if not attacks:
         return "No attacks in the test data for this rule, so nothing to measure yet."
     evaded = [t for t, b in card.per_transform.items() if t != "none" and b.misses]
-    parts = [f"**Catches {card.hits} of {attacks} attacks and variations.**"]
-    parts.append(f"Evaded by {', '.join(evaded)}." if evaded else "No variation slips past.")
+    parts = [f"**Catches {card.hits} of {attacks} attacks and disguised versions.**"]
+    parts.append(f"Beaten by {', '.join(evaded)}." if evaded else "No disguise slips past.")
     if card.false_alarms:
         parts.append(f"{card.false_alarms} false alarm(s) on legitimate commands.")
     return " ".join(parts)
 
 
-def scorecard_view(card: Scorecard, events: list[Event], rule_yaml: str = "") -> None:
+def scorecard_view(card: Scorecard, events: list[Event], rule_yaml: str = "", harden: bool = False) -> None:
     if not card.valid:
         st.error(f"Rule could not be evaluated: {md(card.error)}")
         return
     attacks = card.hits + card.misses
-    (st.success if not card.misses and not card.false_alarms else st.warning)(summary_line(card))
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Attacks detected", f"{card.hits}/{attacks}")
-    c2.metric("Evasion resistance (mutations)", pct(evasion_resistance(card)))
-    c3.metric("False alarms", card.false_alarms)
-    c4.metric("Benign events", sum(b.benign for b in card.per_transform.values()))
-    st.markdown("**Per evasion type**")
-    table(
-        [
-            {
-                "transform": t,
-                "attacks": b.attacks,
-                "detected": b.hits,
-                "resistance": pct(b.hits / b.attacks) if b.attacks else "n/a",
-                "benign": b.benign,
-                "false alarms": b.false_alarms,
-            }
-            for t, b in card.per_transform.items()
-            if b.attacks or b.benign
-        ],
+    summary, action = st.columns([4, 1], vertical_alignment="center")
+    clean = not card.misses and not card.false_alarms
+    (summary.success if clean else summary.warning)(summary_line(card))
+    if harden:  # the next step sits next to the result, not below the tables
+        action.button(
+            "Harden it →", type="primary", width="stretch",
+            on_click=st.session_state.update, kwargs={"rules_step": "harden"},
+        )  # fmt: skip
+    benign = sum(b.benign for b in card.per_transform.values())
+    c1, c2, c3 = st.columns(3)
+    c1.metric(
+        "Attacks caught", f"{card.hits} of {attacks}", help="The attacks and all their disguised versions."
+    )
+    c2.metric(
+        "Disguised versions caught",
+        pct(evasion_resistance(card)),
+        help="Evasion resistance: the share of disguised versions (not the originals) the rule still catches.",
+    )
+    c3.metric(
+        "False alarms", f"{card.false_alarms} of {benign}", help="Legitimate look-alike commands it fires on."
     )
     matched = set(card.matched_event_ids)
     problems = [e for e in events if (e.event_id in matched) == (e.label == "benign")]
     missed = sum(e.label == "attack" for e in problems)
-    st.markdown(f"**What slipped past: {missed} missed attack(s), {len(problems) - missed} false alarm(s)**")
-    st.caption(
-        "Highlighted: the text this rule looks for in the command line. A disguised attack slips past when "
-        "the disguise breaks exactly that text (an inserted character, a swapped flag, a shortened name)."
-    )
-    if problems:
-        st.html(grid(problems, {"this rule": (rule_yaml, matched)}))
-    else:
-        st.success("Nothing missed and no false alarms on these events.")
+    left, right = st.columns([1, 2.4], gap="large")
+    with left:
+        st.markdown("**By disguise**")
+        table(
+            [
+                {"disguise": "original" if t == "none" else t, "caught": f"{b.hits} of {b.attacks}"}
+                for t, b in card.per_transform.items()
+                if b.attacks
+            ],
+        )
+    with right:
+        st.markdown(f"**What slipped past: {missed} missed, {len(problems) - missed} false alarm(s)**")
+        st.caption(
+            "Highlighted: the text the rule looks for. A disguise slips past when it breaks exactly that "
+            "text (an inserted character, a swapped flag, a shortened name)."
+        )
+        if problems:
+            st.html(grid(problems, {"this rule": (rule_yaml, matched)}))
+        else:
+            st.success("Nothing missed and no false alarms on these events.")
     with st.expander(f"Every event, grouped by attack ({len(events)})"):
         st.html(grid(events, {"this rule": (rule_yaml, matched)}))
 
@@ -250,7 +257,7 @@ def validation_view(rule_yaml: str) -> None:
     for warning in result.warnings:
         st.warning(md(warning))
     if result.valid and not result.warnings:
-        st.success("Valid Sigma rule, in scope, evaluable by the harness.")
+        st.caption("✓ Valid Sigma rule, in scope, and the harness can evaluate it.")
 
 
 # ---- ③ harden ---------------------------------------------------------------------------------
@@ -287,7 +294,7 @@ def harden_step(events: list[Event], all_events: list[Event], index: ReferenceIn
     with st.container(border=True):
         st.markdown("**Let the agent harden it**")
         st.caption(
-            "The agent sees only the tuning variations; its proposal goes to Review with the evidence, "
+            "The agent sees only the practice disguises; its proposal goes to Review with the evidence, "
             "never straight to deployment."
         )
         agent_panel(before, all_events, index)
@@ -308,11 +315,11 @@ def harden_step(events: list[Event], all_events: list[Event], index: ReferenceIn
 
     c1, c2, c3 = st.columns(3)
     c1.metric(
-        "Evasion resistance",
+        "Disguised versions caught",
         pct(report.evasion_resistance_after),
         delta=None if report.evasion_resistance_delta is None else f"{report.evasion_resistance_delta:+.0%}",
     )
-    c2.metric("Attacks detected", f"{report.after.hits}", delta=report.after.hits - report.before.hits)
+    c2.metric("Attacks caught", f"{report.after.hits}", delta=report.after.hits - report.before.hits)
     c3.metric(
         "False alarms",
         report.false_alarms_after,
@@ -322,12 +329,11 @@ def harden_step(events: list[Event], all_events: list[Event], index: ReferenceIn
     table(
         [
             {
-                "transform": t,
+                "disguise": t,
                 "attacks": d.attacks,
-                "before": pct(d.resistance_before),
-                "after": pct(d.resistance_after),
-                "false alarms before": d.false_alarms_before,
-                "false alarms after": d.false_alarms_after,
+                "caught before": pct(d.resistance_before),
+                "caught after": pct(d.resistance_after),
+                "false alarms": f"{d.false_alarms_before} → {d.false_alarms_after}",
             }
             for t, d in report.per_transform.items()
             if t in TRANSFORMS and (d.attacks or d.benign)

@@ -71,10 +71,12 @@ sees (insertion, omission, recoding); and the test techniques were run once, aft
 frozen. We also scanned every transcript: 0 of 63 test runs ever saw a held-out event. *Evidence:*
 scripts/agent_metrics.py, evaluation.md.
 
-**9. 72% doesn't sound high. Is it good?**
-It's the same 3 rules going from 50% to 72% on disguises the agent never saw, with zero new false
-alarms. Across all 15 test rules the system goes from 82% to 86%, because 12 rules needed nothing.
-We don't claim evasion-proof rules; we claim measured, approved improvement. **[final]**
+**9. 73% doesn't sound high. Is it good?**
+It's the same 3 rules going from 36% to 73% on disguises the agent never saw (it doubled), with zero new
+false alarms; on stacked tricks 14% to 64%. Across all test rules the system goes from 83% to 88%,
+because most rules needed nothing. We don't claim evasion-proof rules; we claim measured, approved
+improvement. (The official runner counts each disguised attack once. Averaging per rule instead gives
+50% to 72% and 82% to 86%; same story. Quote the runner's numbers.)
 
 **10. Why only 3 rules hardened?**
 The agent only works on a rule that misses something it can see; 15 of 18 test rules already catch
@@ -82,7 +84,7 @@ every tuning variation (or have none). That's by design: it doesn't touch what i
 side, which we report: 3 of those still miss unseen disguises (e.g. Certutil at 50%), so testing only
 with known variations hides gaps (limitation L18).
 
-**11. Written rules score 78%, hardened 72%. So writing is better?**
+**11. Written rules score 76%, hardened 73%. So writing is better?**
 They're different rules, so it's not a ranking. Hardening improves an existing rule without new false
 alarms; writing covers a technique from nothing but more of its rules need rejecting (27 of 54).
 
@@ -110,11 +112,14 @@ and its consistency measured.
 **16. How reliable are your false-alarm labels?**
 A model rater labelled all 58 hard negatives blind against the dataset author: 91% raw agreement, kappa
 0.66 (substantial). The 5 disagreements all point to one ambiguity in the rubric (a "friendlier
-target" for the same action). Human labels are being collected. *Evidence:* scripts/label_agreement.py.
+target" for the same action). A second human labeller wasn't collected; the blind sheet is ready
+(data/eval/labelling/). *Evidence:* scripts/label_agreement.py.
 
 **17. Did the agent memorise SigmaHQ rules?**
-Possibly: the model may have seen them. A memorisation probe compares what it recalls with the real
-rules, and results are reported separately for memorised and clean techniques. **[final]**
+Possibly: the model may have seen them, and the probe that would measure it wasn't run (L7). But recall
+can't explain the results: hardening starts *from* the community rule, so recalling it adds nothing; and
+written rules catch fewer unseen disguises (76%) than the community rules (83%), which copying them would
+not produce. *Evidence:* limitations L7, results.md.
 
 ## Real world
 
@@ -196,3 +201,12 @@ disguise types per rule so tuning sees more; Linux coverage; a second model to t
 No. Prompts went v1 to v7 on dev only, each in response to measured failures (the failure matrix has
 29 rows, each with a regression test). Test was run once after freezing; the budget ablation was run on
 dev only and reported next to, not instead of, the test result.
+
+**28. How do you know the reviewer's rejections were right?**
+We scored every rule that reached a reviewer on the real Windows logs from the VM (1,433 normal process
+starts): none of the 50 approved rules fires on normal activity; rejected rules do (e.g. on an everyday
+`reg query` of the Run key). Then we ran 34 routine admin commands in the VM, including the registry
+reads behind the rejections: 13 of 54 rejected rules fired (30 alerts), and 2 of 50 approved rules
+fired once each. Review cut false alarms from 30 to 2, not to zero, which is why we'd shadow-deploy
+before enabling.
+*Evidence:* scripts/reviewer_check.py, results.md "Were the reviewer's decisions right?".

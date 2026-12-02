@@ -16,8 +16,9 @@ from detectforge.harness import run
 from detectforge.harness.compare import evasion_resistance
 from detectforge.reference.index import ReferenceIndex
 from detectforge.schemas import Event
+from detectforge.ui import techniques as tx
 from detectforge.ui.agent_panel import write_panel
-from detectforge.ui.components import md, pct
+from detectforge.ui.components import md
 from detectforge.ui.intake_panel import intake_panel, run_example
 from detectforge.ui.navigation import header, open_rule
 
@@ -86,7 +87,7 @@ def request_page(index: ReferenceIndex | str, all_events: list[Event]) -> None:
     header(
         "request",
         "Paste a request or a threat report to see whether your rules catch it, including the "
-        "variations attackers use.",
+        "disguises attackers use.",
     )
     if isinstance(index, str):
         st.info(index)
@@ -135,7 +136,7 @@ HEADLINE = {
 def _verdict_card(c: Coverage, events: list[Event], index: ReferenceIndex) -> None:
     icon, words = HEADLINE[c.verdict]
     with st.container(border=True):
-        st.markdown(f"#### {icon} {c.technique} — {words}")
+        st.markdown(f"#### {icon} {tx.label(c.technique, with_id=False)} — {words}", help=c.technique)
         if c.verdict == "not_covered":
             st.markdown("No usable community rule exists for this technique. The agent can write one.")
             write_panel(c.technique, events, index)
@@ -150,24 +151,25 @@ def _verdict_card(c: Coverage, events: list[Event], index: ReferenceIndex) -> No
         else:
             left, right = st.columns([1, 2], vertical_alignment="center")
             left.metric(
-                "Caught",
-                f"{c.detected}/{c.attacks}",
-                help="Attacks and their variations caught by the strongest single community rule, "
-                "replayed by the harness (not judged by the model).",
+                "Attacks caught",
+                f"{c.detected} of {c.attacks}",
+                help="The attack and its disguised versions, replayed against the strongest community rule "
+                "by the test harness (measured, not judged by the model).",
             )
             if c.verdict == "robust":
-                right.markdown(f"**{title}** catches every attack and variation, with no false alarms.")
+                right.markdown(f"**{title}** catches every attack and disguise, with no false alarms.")
             else:
-                what = f"evaded by {', '.join(c.evaded_by)}" if c.evaded_by else "misses some attacks"
-                alarms = f"; {c.false_alarms} false alarm(s)" if c.false_alarms else ""
+                missed = c.attacks - c.detected
+                alarms = f" It also raises {c.false_alarms} false alarm(s)." if c.false_alarms else ""
                 right.markdown(
-                    f"Strongest single rule: **{title}**, {what}{alarms} "
-                    f"({pct(c.resistance)} of variations caught)."
+                    f"Best community rule: **{title}**. {missed} disguised version"
+                    f"{'s get' if missed != 1 else ' gets'} past it.{alarms}",
+                    help="Beaten by: " + (", ".join(c.evaded_by) or "missed attacks"),
                 )
         if c.attacks and c.usable_rules > 1:
             st.caption(
-                f"Best of {c.usable_rules} usable community rules for {c.technique}. All of them deployed "
-                f"together would catch {c.detected_together} of {c.attacks}."
+                f"Best of {c.usable_rules} community rules for this attack; all of them together would catch "
+                f"{c.detected_together} of {c.attacks}."
             )
         if not c.rule_yaml:
             return

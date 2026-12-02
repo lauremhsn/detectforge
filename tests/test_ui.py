@@ -91,13 +91,13 @@ def test_fixture_rule_flows_to_test_and_harden(data_dir):
     assert not app.exception
 
     metrics = [(m.label, m.value) for m in app.metric]
-    assert ("Attacks detected", "2/5") in metrics  # validate tab
-    assert ("Evasion resistance (mutations)", "25%") in metrics
+    assert ("Attacks caught", "2 of 5") in metrics  # validate tab
+    assert ("Disguised versions caught", "25%") in metrics
 
     next(b for b in app.button if b.label == "Harden it →").click().run()
     robust = (FIXTURES / "rules" / "schtasks_create_robust.yml").read_text(encoding="utf-8")
     app.text_area(key="after_editor").set_value(robust).run()
-    assert ("Evasion resistance", "100%") in [(m.label, m.value) for m in app.metric]
+    assert ("Disguised versions caught", "100%") in [(m.label, m.value) for m in app.metric]
     assert any("Newly detected attacks" in s.value for s in app.success)
 
 
@@ -147,7 +147,7 @@ def test_review_shows_a_run_and_records_approval(data_dir, load_rule_text, fixtu
     assert any("Ready for your decision" in s.value for s in at.success)  # the verdict comes first
     assert any(c.language == "diff" and "+    CommandLine|contains: 'create'" in c.value for c in at.code)
     metrics = {m.label: m.value for m in at.metric}
-    assert metrics["Unseen variations"] == "100%" and metrics["Tuning variations"] == "100%"
+    assert metrics["Unseen disguises caught"] == "100%" and " of " in metrics["Quality checks passed"]
     assert metrics["New false alarms"] == "0"
 
     approve = next(b for b in at.button if b.label == "Approve")
@@ -227,7 +227,7 @@ def test_review_shows_a_written_rule_as_new_not_as_a_change(data_dir, fixture_ev
     shown = outcome.run.final_rule_yaml.strip()  # the written rule with its metadata stamped by code
     assert any(c.language == "yaml" and c.value.strip() == shown for c in at.code)
     assert any("Wrote a new rule" in c.value for c in at.caption)  # the found → changed → result story
-    assert {m.label: m.value for m in at.metric}["Unseen variations"] == "100%"
+    assert {m.label: m.value for m in at.metric}["Unseen disguises caught"] == "100%"
 
 
 def test_agent_button_is_off_by_default(data_dir):
@@ -281,7 +281,7 @@ def test_the_review_verdict_puts_what_matters_first(data_dir, load_rule_text, fi
 
     outcome = _saved_run(data_dir / "runs", load_rule_text, fixture_events)
     assert verdict(outcome, None).headline == "Ready for your decision"
-    assert "100%" in verdict(outcome, None).text
+    assert "catches more" in verdict(outcome, None).text  # the number itself is in the tile, once
 
     made = ReviewDecision(decision="approved", reviewer="**boss**", decided_at=datetime.now(UTC))
     approved = verdict(outcome, made)

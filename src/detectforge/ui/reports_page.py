@@ -61,7 +61,7 @@ def build_report(
             "of the attack through, as published.",
             f"- On the test techniques, community rules as published caught **{pct(h.community_unseen)}** "
             "of the disguised attacks.",
-            f"- Where the agent hardened a rule, unseen variations caught went from **{pct(h.hardened.before)} "
+            f"- Where the agent hardened a rule, unseen disguises caught went from **{pct(h.hardened.before)} "
             f"to {pct(h.hardened.after)}**, with {h.hardened.new_false_alarm_runs} new false alarms.",
             f"- **{len(approved)}** rules have an agent-improved version a person approved, ready to deploy; "
             f"**{len(waiting)}** have one waiting for a decision. Nothing is deployed without a person's approval.",
@@ -90,7 +90,7 @@ def build_report(
             fix = "approved fix ready" if any(c and c.decision == "approved" for c in (r.hardened, r.written)) \
                 else "no approved fix yet"  # fmt: skip
             out.append(
-                f"- **{t.name}** ({r.technique}): the rule catches {pct(r.community)} of attack variations; "
+                f"- **{t.name}** ({r.technique}): the rule catches {pct(r.community)} of disguised attacks; "
                 f"evaded by {', '.join(r.evaded_by)}; {fix}."
             )
         out.append("")
@@ -119,7 +119,7 @@ def build_report(
             "reordering, re-encoding), plus legitimate commands that look similar. The agent improves rules "
             "using only some trick types; it is judged on the others, which it never sees.",
             "",
-            "Limits: Windows process-creation rules only; generated attack variations, not a real breach; not "
+            "Limits: Windows process-creation rules only; generated disguised attacks, not a real breach; not "
             "connected to a live SIEM; no rule is evasion-proof.",
             "",
         ]

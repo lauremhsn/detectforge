@@ -1,0 +1,1117 @@
+{
+  "normal_records": 55,
+  "summary": {
+    "approved": {
+      "rules": 50,
+      "rules_with_false_alarms": 2,
+      "false_alarms": 2
+    },
+    "not reviewed": {
+      "rules": 7,
+      "rules_with_false_alarms": 3,
+      "false_alarms": 5
+    },
+    "rejected": {
+      "rules": 54,
+      "rules_with_false_alarms": 13,
+      "false_alarms": 30
+    }
+  },
+  "rules": [
+    {
+      "run": "046859df",
+      "technique": "T1105",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "05bf629c",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "06d6aadc",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "1045b6d8",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "10fd8369",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "13bf08a0",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f "
+      ]
+    },
+    {
+      "run": "16932637",
+      "technique": "T1059.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "18e48684",
+      "technique": "T1218.005",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "1917291e",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "1bd90d00",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f "
+      ]
+    },
+    {
+      "run": "1d9d21a0",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "25c19b94",
+      "technique": "T1685",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "266ab3f5",
+      "technique": "T1027",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "2b1e6412",
+      "technique": "T1003.001",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "2b87ed68",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 3,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run "
+      ]
+    },
+    {
+      "run": "32376165",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f "
+      ]
+    },
+    {
+      "run": "33edb231",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "36e53315",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "38b37539",
+      "technique": "T1047",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "3b25e1e0",
+      "technique": "T1036.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "40679f62",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y "
+      ]
+    },
+    {
+      "run": "40952cb8",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "40db7f17",
+      "technique": "T1036.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "41a06a58",
+      "technique": "T1003.002",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 7,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" add HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /v Start /t REG_DWORD /d 4 /f ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" delete HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /f ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SAM\\SAM\\Domains\\Account ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SECURITY\\Policy ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa "
+      ]
+    },
+    {
+      "run": "44f9235d",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "45a3df38",
+      "technique": "T1218.011",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\rundll32.exe\" shell32.dll,Control_RunDLL desk.cpl "
+      ]
+    },
+    {
+      "run": "474bd609",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "4a431f01",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 3,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run "
+      ]
+    },
+    {
+      "run": "4b540bf5",
+      "technique": "T1059.001",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "4ebed38c",
+      "technique": "T1059.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "50135367",
+      "technique": "T1685.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "50cbd4a8",
+      "technique": "T1027",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "55d03962",
+      "technique": "T1059.001",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "55f1a9a7",
+      "technique": "T1003.002",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 8,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" add HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /v Start /t REG_DWORD /d 4 /f ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" delete HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /f ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SAM\\SAM\\Domains\\Account ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SECURITY\\Policy "
+      ]
+    },
+    {
+      "run": "586b5d3c",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5b09be0b",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5c1699e5",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5e0d2c45",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5e24a6db",
+      "technique": "T1047",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5f1c1978",
+      "technique": "T1105",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "5f46b05d",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "603d10de",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f "
+      ]
+    },
+    {
+      "run": "634e3a77",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "650efb4c",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "660e4538",
+      "technique": "T1218.007",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "69ea69a4",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "6b26f3aa",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "6b8aa500",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "6c205f55",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": false,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "6d4b0906",
+      "technique": "T1685.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "6e31826e",
+      "technique": "T1218.011",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\rundll32.exe\" shell32.dll,Control_RunDLL desk.cpl "
+      ]
+    },
+    {
+      "run": "7028c71b",
+      "technique": "T1685.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "70ab6ca6",
+      "technique": "T1003.002",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\Security /v MaxSize "
+      ]
+    },
+    {
+      "run": "776fdb3b",
+      "technique": "T1105",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "78c04080",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "8e3abcbe",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "9069a214",
+      "technique": "T1003.001",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "90763e55",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "91d757f1",
+      "technique": "T1218.010",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "93ec1605",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "979f5cc0",
+      "technique": "T1003.002",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "9841ad89",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "999f6ea6",
+      "technique": "T1490",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "9ba8b68c",
+      "technique": "T1047",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "9f338450",
+      "technique": "T1047",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "9ff1fe18",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "a1284df7",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "a3c55e7e",
+      "technique": "T1047",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "a8bb8c8c",
+      "technique": "T1547.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "a8c9d7c4",
+      "technique": "T1218.010",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "aeaa2273",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "b649deae",
+      "technique": "T1047",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "b70dab39",
+      "technique": "T1047",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "bbf37648",
+      "technique": "T1059.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "c24f57ee",
+      "technique": "T1685.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "c70bb5be",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "c770fee2",
+      "technique": "T1003.001",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "c8983d3b",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "c932ded3",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ca669e6a",
+      "technique": "T1059.001",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "cc4e51b7",
+      "technique": "T1218.007",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "cde435fe",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ce280c21",
+      "technique": "T1036.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "cf342eb4",
+      "technique": "T1218.010",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "d1a621c3",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 3,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run ",
+        "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run "
+      ]
+    },
+    {
+      "run": "d1fb0f8d",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "d63f855b",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "dc8125df",
+      "technique": "T1053.005",
+      "mode": "harden",
+      "decision": "not reviewed",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f "
+      ]
+    },
+    {
+      "run": "dd038af3",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ddcd7f49",
+      "technique": "T1003.002",
+      "mode": "harden",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y "
+      ]
+    },
+    {
+      "run": "de953457",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "df881310",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "e027787e",
+      "technique": "T1218.005",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "e5110bb7",
+      "technique": "T1218.005",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "e67db2a5",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "e6df4a72",
+      "technique": "T1053.005",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "e7c27a46",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ea8ca35d",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ea913440",
+      "technique": "T1543.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ea91b1ce",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ea97a383",
+      "technique": "T1547.001",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" add HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /v Start /t REG_DWORD /d 4 /f "
+      ]
+    },
+    {
+      "run": "eb90b8e2",
+      "technique": "T1685",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "ebbb019c",
+      "technique": "T1059.001",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "edfcd4fe",
+      "technique": "T1218.007",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "f3244942",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "f8f9b060",
+      "technique": "T1218.011",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\rundll32.exe\" shell32.dll,Control_RunDLL desk.cpl "
+      ]
+    },
+    {
+      "run": "fa48e01d",
+      "technique": "T1555.003",
+      "mode": "write",
+      "decision": "approved",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "fcb1efe7",
+      "technique": "T1003.002",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 1,
+      "fired_on": [
+        "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y "
+      ]
+    },
+    {
+      "run": "fdb2c4ba",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "fdc80c53",
+      "technique": "T1490",
+      "mode": "harden",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    },
+    {
+      "run": "feb9e529",
+      "technique": "T1490",
+      "mode": "write",
+      "decision": "rejected",
+      "valid": true,
+      "false_alarms": 0,
+      "fired_on": []
+    }
+  ],
+  "most_common": [
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" export HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run C:\\Users\\analyst\\AppData\\Local\\Temp\\detectforge_run_keys.reg /y ",
+      7
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn DetectForgeAdminCheck /tr \"C:\\Windows\\System32\\cleanmgr.exe /sagerun:1\" /sc weekly /d SUN /st 03:00 /f ",
+      5
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run ",
+      3
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run ",
+      3
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" add HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /v Start /t REG_DWORD /d 4 /f ",
+      3
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\rundll32.exe\" shell32.dll,Control_RunDLL desk.cpl ",
+      3
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" delete HKLM\\SYSTEM\\CurrentControlSet\\Services\\DetectForgeAdminCheck /f ",
+      2
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SAM\\SAM\\Domains\\Account ",
+      2
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SECURITY\\Policy ",
+      2
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa ",
+      1
+    ],
+    [
+      "\"C:\\WINDOWS\\system32\\reg.exe\" query HKLM\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\Security /v MaxSize ",
+      1
+    ]
+  ]
+}
