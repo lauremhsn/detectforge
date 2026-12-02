@@ -163,7 +163,7 @@ Each decision with its evidence and what would change our mind: [decisions.md](d
 
 ## 7. Inputs and integration
 
-The questions an operator asks first. A security practitioner asked exactly these when we walked him
+The questions an operator asks first. Ali Al Azwar, a security practitioner who teaches AUB's security labs, asked exactly these when we walked him
 through the system ([system-design.md](report/system-design.md#what-a-practitioner-told-us)).
 
 **What goes in?**

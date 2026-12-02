@@ -17,7 +17,7 @@ Those tell a team it missed; DetectForge also proposes the fix, proves it on dis
 routes it to a person. We're an application project: the value is automating that patching loop safely.
 
 **0b. Did you check the idea with anyone who does this job?**
-Yes: a security practitioner who also teaches the lab sections of AUB's security courses. He said
+Yes: Ali Al Azwar, a security practitioner who also teaches the lab sections of AUB's security courses. He said
 community rules are what teams run, are weak especially on Windows, and writing rules by hand is slow
 and painful. He expected hardening to beat writing from scratch, and said he would use it, with a person
 approving, once it exports to more SIEM formats. He also pointed us to a need we don't cover yet: rules

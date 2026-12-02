@@ -27,7 +27,7 @@ for the request; decisions happen in a review queue with evidence.
 
 ### What a practitioner told us
 
-We walked a security practitioner through the system: he works in the field and teaches the lab
+We walked Ali Al Azwar through the system: he works in the field and teaches the lab
 sections of AUB's security courses (interview on Dec 2, 2026). The notes below are paraphrased, and they
 are his view, not our measurements.
 
@@ -185,7 +185,7 @@ case-insensitive regexes).
 
 **Yes, as a proposal tool in a detection team's rule-maintenance workflow; no, not as something that
 deploys rules on its own.** That is how it is built: it can't deploy anything, and every rule needs a
-person's approval. The practitioner we interviewed gave the same answer for his own setup: yes, as a
+person's approval. Ali Al Azwar gave the same answer for his own setup: yes, as a
 baseline a person approves, once it exports to more SIEM formats.
 
 Why we'd trust it in that role:

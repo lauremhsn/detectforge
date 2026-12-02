@@ -21,7 +21,7 @@ blue), so the slides and the live demo look like one product.
 - Number: 129 of 292 widely used Sigma rules beaten by five simple tricks (Uetz et al., USENIX Security 2024).
 - Number: in our library, community rules as published catch **82%** of disguised attacks they were
   never tested on; 10 of 24 measured rules can be slipped past.
-- Expert view: a security practitioner (AUB security lab instructor) confirmed community rules are what
+- Expert view: Ali Al Azwar (security practitioner, AUB security lab instructor) confirmed community rules are what
   teams run, are weakest on Windows, and that writing rules by hand is slow and painful.
 
 ## 3. Who it's for and their workflow
