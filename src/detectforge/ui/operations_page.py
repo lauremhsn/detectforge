@@ -19,7 +19,7 @@ from detectforge.review import calls_today, list_runs, load_run
 from detectforge.ui.bench import bench_settings
 from detectforge.ui.components import md, pct, table
 from detectforge.ui.navigation import header
-from detectforge.ui.results import headline
+from detectforge.ui.results import beyond_dataset, headline
 
 
 def operations_page(runs_dir: Path, data_dir: Path | None = None) -> None:
@@ -156,8 +156,14 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
         st.markdown("**Arm 1 · community rules as published**")
         st.metric("Unseen variations caught", pct(h.community_unseen))
         st.caption(
-            f"Mean over the {h.community_scored} of {h.community_rules} test rules that have unseen variations "
-            '(the others are n/a, not 0% or 100%). The "before" everything is compared with.'
+            (
+                f"Every unseen disguised attack on the {h.community_rules} test rules, counted once "
+                "(the official runner, `eval compare --split test`)."
+                if h.per_attack
+                else f"Mean over the {h.community_scored} of {h.community_rules} test rules that have unseen "
+                "variations (the others are n/a, not 0% or 100%)."
+            )
+            + ' The "before" everything is compared with.'
         )
     with c2.container(border=True):
         hd = h.hardened
@@ -181,6 +187,7 @@ def _evaluation(data_dir: Path, runs_dir: Path) -> None:
         "Arms 2 and 3 are on different rules, so they are not a ranking: hardening improves a rule that "
         "exists, writing covers a technique from nothing. Full tables: docs/report/results.md."
     )
+    _beyond_dataset(data_dir)
 
     metrics = _json(data_dir / "eval" / "results" / "agent_metrics_test.json")
     if metrics:
@@ -295,3 +302,46 @@ def _reason_kind(reason: str) -> str:
         if needle in text:
             return kind
     return reason[:80]
+
+
+def _beyond_dataset(data_dir: Path) -> None:
+    """The checks outside our own events: the Windows VM, real Sysmon logs, stacked disguises."""
+    b = beyond_dataset(data_dir)
+    if b is None:
+        return
+    st.markdown("#### Beyond our test data")
+    st.caption(
+        "Post-hoc checks with no new model calls: do the disguises really work, do the numbers hold on "
+        "Windows's own logs, and what happens when an attacker stacks tricks. Details: results.md."
+    )
+    c1, c2, c3 = st.columns(3)
+    with c1.container(border=True):
+        st.markdown("**Windows 11 VM: do the disguises work?**")
+        st.metric("Disguises that still did the attack", b.vm_kept)
+        st.caption(
+            f"Each run next to its original with the exact command line, the attack's effect checked. "
+            f"{b.vm_broken} found broken (curl rejects `/k` and Unicode dashes; inserted characters break "
+            "a base64 payload) and left out; no unseen number changes without them."
+        )
+    with c2.container(border=True):
+        st.markdown("**Real Sysmon logs from that VM**")
+        st.metric(
+            "Unseen caught, community → hardened",
+            f"{pct(b.real_before)} → {pct(b.real_after)}",
+        )
+        st.caption(
+            f"Every disguised command that started ({b.logged_exactly}) was logged exactly as our data "
+            f"assumes. On the rules the agent changed: {pct(b.real_changed_before)} → "
+            f"{pct(b.real_changed_after)}. Of {b.benign_records:,} normal records, no rule fired on Windows or "
+            f"app activity; {b.approved_firing} approved agent rules fire on any of it."
+        )
+    with c3.container(border=True):
+        st.markdown("**Several tricks at once**")
+        st.metric(
+            "Rules the agent changed, community → agent",
+            f"{pct(b.stacked_before)} → {pct(b.stacked_after)}",
+        )
+        st.caption(
+            f"Two or three tricks combined on the same command. A script with SigmaHQ's own two fixes "
+            f"reaches {pct(b.stacked_script)}: the agent's fixes carry over to combinations it never saw."
+        )

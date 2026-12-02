@@ -147,14 +147,28 @@ def review_tab(runs_dir: Path) -> None:
     firsts = [g[0].trace_id for g in groups.values()]
     group_of = {g[0].trace_id: g for g in groups.values()}
     titles = {r.trace_id: _title_of(r, outcomes[r.trace_id]) for r in runs}
-    if st.session_state.get("review_pick") not in firsts:
-        st.session_state["review_pick"] = firsts[0]
     st.caption(
         f"{len(runs)} proposals for {len(groups)} rules. Repeated attempts at the same rule are grouped; "
         "open a rule to see each attempt."
     )
     inbox, detail = st.columns([1, 2.6], gap="large")
-    with inbox, st.container(key="inbox"):
+    find = inbox.text_input(
+        "Find a rule",
+        key="review_find",
+        placeholder="Find a rule or technique (e.g. schtasks, T1053)",
+        label_visibility="collapsed",
+    )
+    if words := find.lower().split():
+        haystack = {
+            i: f"{titles[i]} {group_of[i][0].technique} {_line(group_of[i][0])}".lower() for i in firsts
+        }
+        firsts = [i for i in firsts if all(w in haystack[i] for w in words)]
+        if not firsts:
+            inbox.info("No rule matches. Try a technique ID like T1053, or clear the search.")
+            return
+    if st.session_state.get("review_pick") not in firsts:
+        st.session_state["review_pick"] = firsts[0]
+    with inbox, st.container(key="inbox", height=620):
         chosen_group = st.radio(
             "Proposals",
             firsts,
@@ -179,10 +193,7 @@ def review_tab(runs_dir: Path) -> None:
             )
         outcome = outcomes[chosen]
         history = decisions(runs_dir, chosen)
-        run_detail(outcome, titles[chosen], history[-1] if history else None)
-        decision_form(runs_dir, outcome, history)
-        if outcome.run.final_rule_yaml:
-            export_view(outcome.run.final_rule_yaml, f"proposal-{outcome.run.trace_id[:8]}")
+        run_detail(outcome, titles[chosen], history, runs_dir)
 
 
 def _rule_key(r: RunSummary, outcome: HardeningOutcome) -> str:
@@ -219,7 +230,9 @@ def _line(r: RunSummary, attempts: int = 1) -> str:
     return f"{tx.label(r.technique, with_id=False)} · {path} · {unseen} · {state}{more}"
 
 
-def run_detail(outcome: HardeningOutcome, title: str, decision: ReviewDecision | None) -> None:
+def run_detail(outcome: HardeningOutcome, title: str, history: list[ReviewDecision], runs_dir: Path) -> None:
+    """The verdict and four numbers on top, then tabs: decide first, the details one click away."""
+    decision = history[-1] if history else None
     run, heldout = outcome.run, outcome.heldout_evaluation
     st.markdown(f"### {md(title)}")
     st.html(
@@ -268,101 +281,113 @@ def run_detail(outcome: HardeningOutcome, title: str, decision: ReviewDecision |
         "no lost attacks, no new false alarms on the tuning set).",
     )
 
-    story(outcome)
-    if run.mode == "write":
-        st.markdown(
-            "**Written by the agent.** Community rules for this technique were hidden from it (it may "
-            "only look at other techniques' rules for Sigma style), so the detection logic is its own. "
-            'This is the path when no usable community rule exists, and the evaluation\'s "written" arm.'
-        )
-        if run.final_rule_yaml:
-            st.code(run.final_rule_yaml, language="yaml")
-        else:
-            st.info("The agent produced no valid rule. Nothing to approve.")
-    else:
-        _hardening_diff(run)
-
-    if heldout and (chart := variation_chart(heldout)):
-        st.markdown("**Unseen variations, by disguise type**")
-        st.vega_lite_chart(chart, width="stretch")
-    if heldout:
-        with st.expander("Every variation, by type"):
-            st.caption(
-                "Variation types the agent never saw (evaluation only). Rows with no attacks are left out."
+    decide, changed, evidence, work = st.tabs(
+        ["Decide", "What changed", "Evidence and checks", "How the agent worked · export"]
+    )
+    with decide:
+        story(outcome)
+        decision_form(runs_dir, outcome, history)
+    with changed:
+        if run.mode == "write":
+            st.markdown(
+                "**Written by the agent.** Community rules for this technique were hidden from it (it may "
+                "only look at other techniques' rules for Sigma style), so the detection logic is its own. "
+                'This is the path when no usable community rule exists, and the evaluation\'s "written" arm.'
             )
+            if run.final_rule_yaml:
+                st.code(run.final_rule_yaml, language="yaml")
+            else:
+                st.info("The agent produced no valid rule. Nothing to approve.")
+        else:
+            _hardening_diff(run)
+    with evidence:
+        if heldout and (chart := variation_chart(heldout)):
+            st.markdown("**Unseen variations, by disguise type**")
+            st.vega_lite_chart(chart, width="stretch")
+        if heldout:
+            st.markdown("**Every variation, by type**")
+            with st.container():
+                st.caption(
+                    "Variation types the agent never saw (evaluation only). Rows with no attacks are left out."
+                )
+                table(
+                    [
+                        {
+                            "variation type": t,
+                            "attacks": d.attacks,
+                            "caught before": pct(d.resistance_before),
+                            "caught after": pct(d.resistance_after),
+                        }
+                        for t, d in heldout.per_transform.items()
+                        if d.attacks
+                    ]
+                )
+                if new_alarms:
+                    st.markdown("New false alarms: " + md(", ".join(new_alarms)))
+        st.markdown("**Quality checks**")
+        st.html(check_chips(run.gate.checks))
+        with st.container():
             table(
                 [
                     {
-                        "variation type": t,
-                        "attacks": d.attacks,
-                        "caught before": pct(d.resistance_before),
-                        "caught after": pct(d.resistance_after),
+                        "check": c.name.replace("_", " "),
+                        "result": "pass" if c.passed else ("FAIL" if c.blocking else "warning"),
+                        "detail": c.detail,
                     }
-                    for t, d in heldout.per_transform.items()
-                    if d.attacks
+                    for c in run.gate.checks
                 ]
             )
-            if new_alarms:
-                st.markdown("New false alarms: " + md(", ".join(new_alarms)))
-    st.markdown("**Quality checks**")
-    st.html(check_chips(run.gate.checks))
-    with st.expander(f"Quality checks in detail ({sum(c.passed for c in blocking)}/{len(blocking)} passed)"):
-        table(
-            [
-                {
-                    "check": c.name.replace("_", " "),
-                    "result": "pass" if c.passed else ("FAIL" if c.blocking else "warning"),
-                    "detail": c.detail,
-                }
-                for c in run.gate.checks
-            ]
+    with work:
+        st.markdown(
+            f"**What the agent did:** {len(run.model_calls)} model calls, {len(run.tool_calls)} tool calls, "
+            f"{run.prompt_tokens + run.completion_tokens:,} tokens, {run.duration_s:.0f}s"
         )
-    with st.expander(
-        f"What the agent did: {len(run.model_calls)} model calls, {len(run.tool_calls)} tool calls, "
-        f"{run.prompt_tokens + run.completion_tokens:,} tokens, {run.duration_s:.0f}s"
-    ):
-        table(
-            [
-                {
-                    "#": i,
-                    "model": c.model,
-                    "ok": "yes" if c.ok else f"NO: {c.error}",
-                    "seconds": round(c.latency_ms / 1000, 1),
-                    "tokens in/out": f"{c.prompt_tokens}/{c.completion_tokens}",
-                    "fallback": "yes" if c.used_fallback else "",
-                    "cut off": "yes (output limit)" if c.finish_reason == "length" else "",
-                }
-                for i, c in enumerate(run.model_calls, start=1)
-            ]
-        )
-        table(
-            [
-                {"#": i, "tool": c.tool, "ok": "yes" if c.ok else f"NO: {c.error}", "ms": c.latency_ms}
-                for i, c in enumerate(run.tool_calls, start=1)
-            ]
-        )
-        if outcome.trace_url:
-            st.markdown(f"[Open the full trace in Langfuse]({outcome.trace_url})")
-        if run.transcript:
-            if st.toggle("Show the agent's conversation", key=f"transcript_{run.trace_id}"):
-                conversation_view(run.transcript)
-        else:
-            st.caption("This run was saved before conversations were recorded.")
-    with st.expander("Audit trail"):
-        st.caption(
-            f"Run `{run.trace_id}` · model `{run.model}` · prompt `{run.prompt_version}` · "
-            f"result `{run.status}` ({run.final_source.replace('_', ' ')})"
-        )
-        if run.reasons:
-            st.caption("Why it needed review: " + md("; ".join(run.reasons)))
-        if p := outcome.provenance:
-            commit = p.git_commit or "unknown"
-            if p.git_dirty:
-                commit += " + uncommitted changes"
-            st.caption(
-                f"Setup `{p.setup_key}` · code `{p.code_sha}` (commit {commit}) · {p.event_count} events "
-                f"`{p.events_sha}` · budgets {p.budgets}"
+        with st.container():
+            table(
+                [
+                    {
+                        "#": i,
+                        "model": c.model,
+                        "ok": "yes" if c.ok else f"NO: {c.error}",
+                        "seconds": round(c.latency_ms / 1000, 1),
+                        "tokens in/out": f"{c.prompt_tokens}/{c.completion_tokens}",
+                        "fallback": "yes" if c.used_fallback else "",
+                        "cut off": "yes (output limit)" if c.finish_reason == "length" else "",
+                    }
+                    for i, c in enumerate(run.model_calls, start=1)
+                ]
             )
+            table(
+                [
+                    {"#": i, "tool": c.tool, "ok": "yes" if c.ok else f"NO: {c.error}", "ms": c.latency_ms}
+                    for i, c in enumerate(run.tool_calls, start=1)
+                ]
+            )
+            if outcome.trace_url:
+                st.markdown(f"[Open the full trace in Langfuse]({outcome.trace_url})")
+            if run.transcript:
+                if st.toggle("Show the agent's conversation", key=f"transcript_{run.trace_id}"):
+                    conversation_view(run.transcript)
+            else:
+                st.caption("This run was saved before conversations were recorded.")
+        st.markdown("**Audit trail**")
+        with st.container():
+            st.caption(
+                f"Run `{run.trace_id}` · model `{run.model}` · prompt `{run.prompt_version}` · "
+                f"result `{run.status}` ({run.final_source.replace('_', ' ')})"
+            )
+            if run.reasons:
+                st.caption("Why it needed review: " + md("; ".join(run.reasons)))
+            if p := outcome.provenance:
+                commit = p.git_commit or "unknown"
+                if p.git_dirty:
+                    commit += " + uncommitted changes"
+                st.caption(
+                    f"Setup `{p.setup_key}` · code `{p.code_sha}` (commit {commit}) · {p.event_count} events "
+                    f"`{p.events_sha}` · budgets {p.budgets}"
+                )
+        if run.final_rule_yaml:
+            export_view(run.final_rule_yaml, f"proposal-{run.trace_id[:8]}")
 
 
 def _hardening_diff(run) -> None:
@@ -381,10 +406,10 @@ def _hardening_diff(run) -> None:
     else:
         st.info("No change: the proposal is the original rule.")
     left, right = st.columns(2)
-    with left.expander("Original rule"):
-        st.code(run.original_rule_yaml, language="yaml")
-    with right.expander("Proposed rule"):
-        st.code(run.final_rule_yaml, language="yaml")
+    left.markdown("**Original rule**")
+    left.code(run.original_rule_yaml, language="yaml")
+    right.markdown("**Proposed rule**")
+    right.code(run.final_rule_yaml, language="yaml")
 
 
 MAX_SHOWN = 3000

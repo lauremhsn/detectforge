@@ -1,0 +1,154 @@
+{
+  "community": {
+    "unseen_caught": {
+      "single": 0.8125,
+      "stacked": 0.6808510638297872,
+      "single, changed": 0.125,
+      "stacked, changed": 0.0
+    },
+    "unseen_total": {
+      "stacked": 235,
+      "stacked, changed": 22,
+      "single": 64,
+      "single, changed": 8
+    },
+    "rules_firing_on_benign": [
+      "cc36992a-4671-4f21-a91d-6c2b72a2edf5"
+    ],
+    "benign_commands_alerted": [
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl Microsoft-Windows-Sysmon/Operational",
+        "times": 1
+      },
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" sl Microsoft-Windows-IKE/Operational /e:true",
+        "times": 12
+      }
+    ]
+  },
+  "script": {
+    "unseen_caught": {
+      "single": 0.8125,
+      "stacked": 0.6978723404255319,
+      "single, changed": 0.125,
+      "stacked, changed": 0.18181818181818182
+    },
+    "unseen_total": {
+      "stacked": 235,
+      "stacked, changed": 22,
+      "single": 64,
+      "single, changed": 8
+    },
+    "rules_firing_on_benign": [
+      "cc36992a-4671-4f21-a91d-6c2b72a2edf5"
+    ],
+    "benign_commands_alerted": [
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl Microsoft-Windows-Sysmon/Operational",
+        "times": 1
+      },
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" sl Microsoft-Windows-IKE/Operational /e:true",
+        "times": 12
+      }
+    ]
+  },
+  "agent": {
+    "unseen_caught": {
+      "single": 0.875,
+      "stacked": 0.7319148936170212,
+      "single, changed": 0.625,
+      "stacked, changed": 0.5454545454545454
+    },
+    "unseen_total": {
+      "stacked": 705,
+      "stacked, changed": 66,
+      "single": 192,
+      "single, changed": 24
+    },
+    "rules_firing_on_benign": [
+      "cc36992a-4671-4f21-a91d-6c2b72a2edf5"
+    ],
+    "benign_commands_alerted": [
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl Microsoft-Windows-Sysmon/Operational",
+        "times": 1
+      },
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" sl Microsoft-Windows-IKE/Operational /e:true",
+        "times": 12
+      }
+    ]
+  },
+  "written": {
+    "unseen_caught": {
+      "single": 0.7447916666666666,
+      "stacked": 0.5886524822695035,
+      "single, changed": 0.875,
+      "stacked, changed": 0.7878787878787878
+    },
+    "unseen_total": {
+      "stacked": 705,
+      "stacked, changed": 66,
+      "single": 192,
+      "single, changed": 24
+    },
+    "rules_firing_on_benign": [
+      "cc36992a-4671-4f21-a91d-6c2b72a2edf5"
+    ],
+    "benign_commands_alerted": [
+      {
+        "category": "admin (PowerShell/cmd children)",
+        "command_line": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl Microsoft-Windows-Sysmon/Operational",
+        "times": 1
+      }
+    ]
+  },
+  "fidelity": {
+    "ran": 303,
+    "logged_exactly": 287
+  },
+  "left_out_broken": [
+    "T1059.001-b02-xins-omi-rec1",
+    "T1059.001-b02-xins-rec-omi1",
+    "T1059.001-b02-xins-rec-omi2",
+    "T1059.001-b02-xins-rec-sub1",
+    "T1059.001-b02-xins-rec-sub2",
+    "T1059.001-b02-xins-rec1",
+    "T1059.001-b02-xomi-ins-rec1",
+    "T1059.001-b02-xsub-ins-rec1",
+    "T1105-b01-sub1",
+    "T1105-b01-sub2",
+    "T1105-b01-sub3",
+    "T1105-b01-sub4",
+    "T1105-b03-sub1",
+    "T1105-b03-sub2",
+    "T1105-b03-sub3",
+    "T1105-b03-sub4",
+    "T1105-b04-sub1",
+    "T1105-b04-sub2",
+    "T1105-b04-sub3",
+    "T1105-b04-sub4",
+    "T1105-b05-sub1",
+    "T1105-b05-sub2",
+    "T1105-b05-sub3",
+    "T1105-b05-sub4",
+    "T1218.011-b07-omi1"
+  ],
+  "rules_changed": [
+    "526be59f-a573-4eea-b5f7-f0973207634d",
+    "fb843269-508c-4b76-8b8d-88679db22ce7",
+    "fd877b94-9bb5-4191-bb25-d79cbd93c167"
+  ],
+  "benign_records": {
+    "admin (PowerShell/cmd children)": 757,
+    "Windows and apps": 676
+  },
+  "approved_rules_firing_on_benign": {}
+}

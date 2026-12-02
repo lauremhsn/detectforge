@@ -1,0 +1,21 @@
+{
+  "stacked": 262,
+  "by_depth": {
+    "2": 141,
+    "3": 121
+  },
+  "unseen_caught": {
+    "community, all test rules": 0.6613545816733067,
+    "script, all test rules": 0.6772908366533864,
+    "agent (system view), all test rules": 0.7171314741035856,
+    "written from scratch, all test rules": 0.5830013280212484,
+    "community, the 3 hardened rules": 0.14285714285714285,
+    "script, the 3 hardened rules": 0.2857142857142857,
+    "agent, the 3 hardened rules": 0.6428571428571429
+  },
+  "false_alarm_rate": {
+    "community": 0.0016339869281045752,
+    "agent": 0.0016339869281045752,
+    "written": 0.002178649237472767
+  }
+}
