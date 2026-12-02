@@ -17,6 +17,12 @@ approve?", answered with evidence on disguises the fix was never tuned on, inste
 **A wrong answer costs** a missed attack (a rule that looks fine but is evaded) or alert fatigue (a fix
 so broad it fires on everyday admin commands). The system reports both, and a person decides.
 
+**Checked with a practitioner:** Ali Al Azwar (security practitioner, AUB security lab instructor) said
+community rules are what teams run and are weakest on Windows, that writing rules by hand is slow, and
+that he would use DetectForge with a person approving, once it exports to more SIEM formats. His view and
+his questions (input, SIEM integration, validation): [system-design.md](docs/report/system-design.md#what-a-practitioner-told-us),
+[architecture.md §7](docs/architecture.md#7-inputs-and-integration).
+
 ## 2. Try one case (10 min, no install)
 
 Live: **https://isdfkjndsfsd.streamlit.app** (it sleeps when idle; the first load takes about a minute).
@@ -64,6 +70,14 @@ mismatch (failure matrix D32). Test rules, disguise types the agent never saw:
 | Same 3 rules, fixed by a script applying SigmaHQ's own two standard fixes (no agent) | 36% → 36% |
 | New false alarms, on held-out look-alikes and on 29 everyday commands outside the data | 0 |
 
+**The same result outside our dataset** (post hoc, no model calls; [results.md](docs/report/results.md)):
+
+| Check | Result |
+|---|---|
+| Every disguise run in an offline Windows 11 VM next to its original | Every one with a checkable effect still does the attack; 16 curl and 8 stacked base64 disguises don't, and leaving them out changes no unseen number |
+| Real Sysmon logs from that VM (`scripts/real_logs_eval.py`) | 287 of 287 disguised commands logged exactly as our data assumes; unseen caught 81% → 88% (12% → 62% on the changed rules); no rule fired on normal Windows or app activity |
+| Stacked disguises, several tricks at once (`scripts/combined_disguises.py`) | The 3 changed rules: 14% community, 29% script, **64% agent** |
+
 Re-running the *agent* (needs a free OpenRouter key) gives a different rule each time. That's why every
 test rule was run 3 times and we report the spread.
 
@@ -90,8 +104,8 @@ and a regression test.
   agent rules whose regex Elastic can't express; the export refuses them instead of shipping a rule
   that would never fire. Before we fixed the export, 21 of 26 agent regex rules failed there. Only
   Elastic was tested.
-- The benign data is scripted look-alikes, not a real network's traffic. We'd shadow-deploy before
-  trusting the alert volume.
+- The benign data is scripted look-alikes plus an hour of real Sysmon logs from one VM, not a company
+  network's traffic. We'd shadow-deploy before trusting the alert volume.
 - Recoding (`127.0.0.1` → `2130706433`) has a single mutation in the test split, so we make no claim on it.
 - Free models vary from run to run; one rule scored 100%, 100% and 0% across its three runs.
 
@@ -104,14 +118,15 @@ and a regression test.
 | **The agent** | Agent loop, typed tools, prompts (v1–v7, write-v2), budgets, retries and fallback model, tracing | |
 | **Quality and safety** | Quality gate and overfitting checks, failure matrix and regression tests, threat model, security tests, prompt-injection evaluation, reviewer keys and approval | DevSecOps: Dependabot, CodeQL, pip-audit |
 | **Product** | The UI (posture, threats, rules, review, reports), demo scenarios, Docker, deployment | |
-| **Real-world checks** | Elastic parity, everyday look-alike check, no-agent baseline, VM behavior check | |
+| **Real-world checks** | Elastic parity, everyday look-alike check, no-agent baseline, VM behavior check, real Sysmon logs, stacked disguises, practitioner interview | |
 | **Runs and write-up** | Agent runs and reviews, report and documentation | |
 
 ## 6. Where things are
 
 | What | Where |
 |---|---|
-| Design, why an agent, would we deploy it | [docs/report/system-design.md](docs/report/system-design.md) |
+| Design, why an agent, would we deploy it, the practitioner's view | [docs/report/system-design.md](docs/report/system-design.md) |
+| What we'd build next (rules fitted to a company's policy) | [docs/next-context-rules.md](docs/next-context-rules.md) |
 | Results, baseline, simpler design | [docs/report/results.md](docs/report/results.md) |
 | Evaluation method (splits, freeze, leak scan) | [docs/report/evaluation.md](docs/report/evaluation.md) |
 | Failures, security, limitations | [docs/failure-matrix.md](docs/failure-matrix.md), [docs/threat-model.md](docs/threat-model.md), [docs/report/security-failures-limitations.md](docs/report/security-failures-limitations.md) |
