@@ -25,7 +25,7 @@ def agent_panel(before_yaml: str, events: list[Event], index: ReferenceIndex | N
     st.caption(
         f"Costs up to {settings.max_model_calls} model calls (usually about 8) of the provider's "
         f"{settings.daily_request_limit} a day, and takes 2 to 6 minutes on the free tier. It only sees the "
-        "tuning variations; the result waits for a reviewer."
+        "practice disguises; the result waits for a reviewer."
     )
     if blocked:
         st.button(label, disabled=True, help=blocked)

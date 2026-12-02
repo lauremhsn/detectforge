@@ -99,13 +99,14 @@ def verdict(
 def _gain(heldout) -> str:
     if heldout is None or heldout.mutated_attacks == 0:
         return (
-            "There are no attacker variations the agent never saw for this technique, so the improvement "
+            "There are no disguised attacks the agent never saw for this technique, so the improvement "
             "can't be measured on unseen ones. No new false alarms."
         )
-    before, after = heldout.evasion_resistance_before, heldout.evasion_resistance_after
+    before, after = heldout.evasion_resistance_before or 0.0, heldout.evasion_resistance_after or 0.0
+    better = "more" if after > before else "no more"
     return (
-        f"It catches {pct(after)} of the attacker variations the agent never saw (the rule before: "
-        f"{pct(before)}), with no new false alarms on legitimate commands."
+        f"It catches {better} of the disguised attacks it never saw than the rule before, with no new "
+        "false alarms on legitimate commands."
     )
 
 
@@ -125,8 +126,8 @@ def review_tab(runs_dir: Path) -> None:
     runs = [r for r in runs if r.prompt_version in latest]  # older prompt versions: history, in the Lab
     counts = {k: sum(_state(r) == k for r in runs) for k in FILTERS if k != "all"}
     counts["all"] = len(runs)
-    # Open on what's waiting; when nothing is, on every decision (an empty page tells a visitor nothing).
-    st.session_state.setdefault("review_show", "pending review" if counts["pending review"] else "all")
+    # Open on what's waiting; when nothing is, on the approved work (an empty page tells a visitor nothing).
+    st.session_state.setdefault("review_show", "pending review" if counts["pending review"] else "approved")
     show = st.radio(
         "Show",
         list(FILTERS),
@@ -146,16 +147,20 @@ def review_tab(runs_dir: Path) -> None:
         groups.setdefault(_rule_key(r, outcomes[r.trace_id]), []).append(r)
     firsts = [g[0].trace_id for g in groups.values()]
     group_of = {g[0].trace_id: g for g in groups.values()}
+    if show != "pending review":  # decided work: measured improvements first, unmeasured (n/a) last
+        newest = {i: group_of[i][0] for i in firsts}
+        firsts.sort(
+            key=lambda i: (
+                not newest[i].heldout_mutations,
+                -((newest[i].heldout_after or 0) - (newest[i].heldout_before or 0)),
+            )
+        )
     titles = {r.trace_id: _title_of(r, outcomes[r.trace_id]) for r in runs}
-    st.caption(
-        f"{len(runs)} proposals for {len(groups)} rules. Repeated attempts at the same rule are grouped; "
-        "open a rule to see each attempt."
-    )
     inbox, detail = st.columns([1, 2.6], gap="large")
     find = inbox.text_input(
         "Find a rule",
         key="review_find",
-        placeholder="Find a rule or technique (e.g. schtasks, T1053)",
+        placeholder="Find a rule (schtasks, passwords, T1053…)",
         label_visibility="collapsed",
     )
     if words := find.lower().split():
@@ -180,20 +185,18 @@ def review_tab(runs_dir: Path) -> None:
     with detail:
         attempts = group_of[chosen_group]
         chosen = chosen_group
+        top = st.container()  # the title and status go above the attempt picker
         if len(attempts) > 1:
-            chosen = (
-                st.pills(
-                    "Attempts at this rule",
-                    [a.trace_id for a in attempts],
-                    format_func=lambda i: _attempt_label(i, attempts),
-                    default=chosen_group,
-                    key=f"attempt_{chosen_group}",
-                )
-                or chosen_group
+            chosen = st.selectbox(
+                "Attempt",
+                [a.trace_id for a in attempts],
+                format_func=lambda i: _attempt_label(i, attempts),
+                key=f"attempt_{chosen_group}",
+                help="The agent tried this rule more than once; the newest attempt is shown first.",
             )
         outcome = outcomes[chosen]
         history = decisions(runs_dir, chosen)
-        run_detail(outcome, titles[chosen], history, runs_dir)
+        run_detail(outcome, titles[chosen], history, runs_dir, top=top)
 
 
 def _rule_key(r: RunSummary, outcome: HardeningOutcome) -> str:
@@ -210,9 +213,9 @@ def _title_of(r: RunSummary, outcome: HardeningOutcome) -> str:
 
 def _attempt_label(trace_id: str, attempts: list[RunSummary]) -> str:
     i, r = next((n, a) for n, a in enumerate(attempts, 1) if a.trace_id == trace_id)
-    state = {"approved": "✓", "rejected": "✗"}.get(_state(r), "⏳")
-    unseen = pct(r.heldout_after) if r.heldout_mutations else "n/a"
-    return f"#{len(attempts) - i + 1} {state} unseen {unseen}"
+    state = {"approved": "approved", "rejected": "rejected"}.get(_state(r), "waiting")
+    newest = " (newest)" if i == 1 else ""
+    return f"Attempt {len(attempts) - i + 1} of {len(attempts)}{newest} · {state}"
 
 
 def _state(r: RunSummary) -> str:
@@ -220,24 +223,29 @@ def _state(r: RunSummary) -> str:
 
 
 def _line(r: RunSummary, attempts: int = 1) -> str:
-    """The inbox row's second line: technique, path, unseen variations before → after, state."""
-    path = "written" if r.mode == "write" else "hardened"
-    unseen = (
-        f"unseen {pct(r.heldout_before)} → {pct(r.heldout_after)}" if r.heldout_mutations else "unseen n/a"
-    )
-    state = {"approved": "✓ approved", "rejected": "✗ rejected"}.get(_state(r), "waiting")
-    more = f" · {attempts} attempts" if attempts > 1 else ""
-    return f"{tx.label(r.technique, with_id=False)} · {path} · {unseen} · {state}{more}"
+    """The inbox row's second line: the attack in plain words and the state. Numbers live in the detail."""
+    state = {"approved": "✓ approved", "rejected": "✗ rejected"}.get(_state(r), "● waiting")
+    path = "new rule" if r.mode == "write" else "fix"
+    return f"{tx.technique(r.technique).name} · {path} · {state}"
 
 
-def run_detail(outcome: HardeningOutcome, title: str, history: list[ReviewDecision], runs_dir: Path) -> None:
-    """The verdict and four numbers on top, then tabs: decide first, the details one click away."""
+def run_detail(
+    outcome: HardeningOutcome, title: str, history: list[ReviewDecision], runs_dir: Path, top=None
+) -> None:
+    """Title and status, the verdict and three numbers, then tabs: decide first, details one click away."""
     decision = history[-1] if history else None
     run, heldout = outcome.run, outcome.heldout_evaluation
-    st.markdown(f"### {md(title)}")
-    st.html(
-        route_badge(run.mode, run.technique, len(run.model_calls), run.prompt_tokens + run.completion_tokens)
-    )
+    with top if top is not None else st.container():
+        st.markdown(f"### {md(title)}")
+        st.html(
+            route_badge(
+                run.mode,
+                run.technique,
+                len(run.model_calls),
+                run.prompt_tokens + run.completion_tokens,
+                decision.decision if decision else "pending review",
+            )
+        )
 
     extra_hits = firing_lookalikes(run.final_rule_yaml, load_lookalikes(get_settings().data_dir))
     v = verdict(outcome, decision, extra_hits)
@@ -251,32 +259,25 @@ def run_detail(outcome: HardeningOutcome, title: str, history: list[ReviewDecisi
 
     blocking = [c for c in run.gate.checks if c.blocking]
     new_alarms = heldout.new_false_alarm_event_ids if heldout else []
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
     c1.metric(
-        "Unseen variations",
-        pct(heldout.evasion_resistance_after if heldout else None),
+        "Unseen disguises caught",
+        pct(heldout.evasion_resistance_after if heldout and heldout.mutated_attacks else None),
         delta=delta_pct(heldout.evasion_resistance_before, heldout.evasion_resistance_after)
-        if heldout
+        if heldout and heldout.mutated_attacks
         else None,
-        help="Share caught of attacker variations of types the agent never saw while working "
-        "(the held-out set), "
-        "measured after the run without the agent. The fair test.",
+        help="Share caught of disguised attacks of kinds the agent never saw while working (the held-out "
+        "set), measured afterwards without the agent. The arrow is the change from the rule before. "
+        "The fair test.",
     )
     c2.metric(
-        "Tuning variations",
-        pct(run.tuning_evasion_resistance_after),
-        delta=delta_pct(run.tuning_evasion_resistance_before, run.tuning_evasion_resistance_after),
-        help="Share caught of the attacker variations the agent was allowed to test against "
-        "(the tuning set).",
-    )
-    c3.metric(
         "New false alarms",
         len(new_alarms) if heldout else "n/a",
         help="Legitimate look-alike commands the rule now fires on, among ones the agent never saw.",
     )
-    c4.metric(
-        "Quality checks",
-        f"{sum(c.passed for c in blocking)}/{len(blocking)}",
+    c3.metric(
+        "Quality checks passed",
+        f"{sum(c.passed for c in blocking)} of {len(blocking)}",
         help="Deterministic checks every proposal must pass (validity, deployability, overfitting, "
         "no lost attacks, no new false alarms on the tuning set).",
     )
@@ -301,19 +302,20 @@ def run_detail(outcome: HardeningOutcome, title: str, history: list[ReviewDecisi
         else:
             _hardening_diff(run)
     with evidence:
-        if heldout and (chart := variation_chart(heldout)):
-            st.markdown("**Unseen variations, by disguise type**")
-            st.vega_lite_chart(chart, width="stretch")
-        if heldout:
-            st.markdown("**Every variation, by type**")
-            with st.container():
-                st.caption(
-                    "Variation types the agent never saw (evaluation only). Rows with no attacks are left out."
-                )
+        st.caption(
+            f"On the disguises the agent could practise on: {pct(run.tuning_evasion_resistance_before)} → "
+            f"{pct(run.tuning_evasion_resistance_after)} caught."
+        )
+        unseen, checks = st.columns(2, gap="large")
+        with unseen:
+            st.markdown("**Unseen disguises, by type**", help="Disguise types the agent never saw.")
+            if heldout and (chart := variation_chart(heldout)):
+                st.vega_lite_chart(chart, width="stretch")
+            elif heldout:  # the chart needs data; the table says the same in words
                 table(
                     [
                         {
-                            "variation type": t,
+                            "disguise type": t,
                             "attacks": d.attacks,
                             "caught before": pct(d.resistance_before),
                             "caught after": pct(d.resistance_after),
@@ -322,10 +324,13 @@ def run_detail(outcome: HardeningOutcome, title: str, history: list[ReviewDecisi
                         if d.attacks
                     ]
                 )
-                if new_alarms:
-                    st.markdown("New false alarms: " + md(", ".join(new_alarms)))
-        st.markdown("**Quality checks**")
-        st.html(check_chips(run.gate.checks))
+            else:
+                st.caption("No unseen disguises for this technique.")
+            if new_alarms:
+                st.markdown("New false alarms: " + md(", ".join(new_alarms)))
+        with checks:
+            st.markdown("**Quality checks**")
+            st.html(check_chips(run.gate.checks))
         with st.container():
             table(
                 [

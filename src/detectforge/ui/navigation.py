@@ -4,7 +4,7 @@ Product areas, organised around what people come to do:
 - Home: what DetectForge is, for whom, and where to start
 - Posture: a SOC lead's "where are we weak, and can we prove it?"
 - Threats: a detection engineer's "a new threat came in: are we covered?"
-- Rules: "test a rule against attacker variations, see exactly what it catches, then harden it"
+- Rules: "test a rule against disguised attacks, see exactly what it catches, then harden it"
 - Review: an approver's "what's waiting for me, and is it safe to ship?"
 - Reports: "give me something to send my manager (or my engineers)"
 Then, set apart: the Lab (how the system itself is evaluated: arms, agent metrics, prompt versions,
@@ -31,7 +31,7 @@ SECTIONS = [
     Section("home", "Home", "What DetectForge does, and where to start"),
     Section("coverage", "Posture", "Where are we weak, and can we prove it?"),
     Section("request", "Threats", "A new threat came in: are we covered?"),
-    Section("rules", "Rules", "Test a rule against attacker variations, then harden it"),
+    Section("rules", "Rules", "Test a rule against disguised attacks, then harden it"),
     Section("review", "Review", "What's waiting for a decision, and is it safe to ship?"),
     Section("reports", "Reports", "A summary to share with a manager or an engineer"),
     Section("operations", "Lab", "How the agent is evaluated, what it costs, and where it fails"),

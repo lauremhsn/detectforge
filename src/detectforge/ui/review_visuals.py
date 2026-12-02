@@ -13,29 +13,28 @@ import yaml
 from detectforge.agent.runner import HardeningOutcome
 from detectforge.harness.compare import HardeningReport
 from detectforge.ui import techniques as tx
-from detectforge.ui.components import md, pct
+from detectforge.ui.components import md
 
-_BADGE = (
-    "<div style='display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:-.2rem 0 .6rem 0'>"
-    "<span style='background:{bg};color:#fff;border-radius:999px;padding:.3rem .8rem;font-weight:600;"
-    "font-size:.88rem'>{route}</span>"
-    "<span style='background:#F6E4D8;color:#2A2622;border-radius:999px;padding:.3rem .8rem;font-size:.85rem'>"
-    "{technique}</span>"
-    "<span style='color:#5B5348;font-size:.8rem'>agent cost: {calls} model calls · {tokens} tokens</span></div>"
-)
+_STATUS = {
+    "approved": ("Approved", "#E9F2EC", "#1F5B38"),
+    "rejected": ("Rejected", "#F4E6E3", "#8A2B1F"),
+    "pending review": ("Waiting for review", "#FBF0DC", "#7A4B0A"),
+}
 
 
-def route_badge(mode: str, technique: str, calls: int, tokens: int) -> str:
-    if mode == "write":
-        route, bg = "✍️ Written from scratch: community rules hidden", "#7C3AED"
-    else:
-        route, bg = "🛠️ Hardened an existing community rule", "#2563EB"
-    return _BADGE.format(
-        bg=bg,
-        route=route,
-        technique=html.escape(tx.label(technique)),
-        calls=calls,
-        tokens=f"{tokens / 1000:.0f}k" if tokens >= 1000 else tokens,
+def route_badge(mode: str, technique: str, calls: int, tokens: int, state: str = "pending review") -> str:
+    """One quiet line under the title: status, what the agent did, the attack, and what it cost."""
+    label, bg, fg = _STATUS.get(state, _STATUS["pending review"])
+    route = "New rule (community rules hidden)" if mode == "write" else "Hardened community rule"
+    t = tx.technique(technique)
+    cost = f"{tokens / 1000:.0f}k tokens" if tokens >= 1000 else f"{tokens} tokens"
+    parts = [route, f"{html.escape(t.name)} ({html.escape(technique)})", f"{calls} model calls · {cost}"]
+    meta = "<span style='color:#B5ACA0'>·</span>".join(f"<span>{p}</span>" for p in parts)
+    return (
+        "<div style='display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:-.3rem 0 .7rem 0;"
+        "font-size:.86rem;color:#5B5348'>"
+        f"<span style='background:{bg};color:{fg};border-radius:999px;padding:.2rem .75rem;font-weight:600;"
+        f"font-size:.8rem'>{label}</span>{meta}</div>"
     )
 
 
@@ -48,48 +47,23 @@ def _detection_lines(rule_yaml: str) -> list[str]:
 
 
 def story(outcome: HardeningOutcome) -> None:
-    """Found → changed → result, from recorded numbers; then the agent's own explanation."""
-    run, heldout = outcome.run, outcome.heldout_evaluation
-    c1, c2, c3 = st.columns(3)
-    with c1.container(border=True):
-        st.markdown("**1 · What it found**")
-        if run.mode == "write":
-            st.caption("No rule to start from (community rules for this technique were hidden).")
-        elif run.tuning_evasion_resistance_before is None:
-            st.caption("The community rule had no variations it could be tested on.")
-        else:
-            st.caption(
-                f"The community rule caught **{pct(run.tuning_evasion_resistance_before)}** of the disguised "
-                f"attacks the agent could test, with {run.tuning_false_alarms_before} false alarm(s)."
-            )
-    with c2.container(border=True):
-        st.markdown("**2 · What it changed**")
-        if run.mode == "write":
-            lines = _detection_lines(run.final_rule_yaml)
-            st.caption(f"Wrote a new rule: {len(lines)} lines of detection logic.")
-        else:
-            diff = list(
-                difflib.unified_diff(
-                    _detection_lines(run.original_rule_yaml),
-                    _detection_lines(run.final_rule_yaml),
-                    lineterm="",
-                )
-            )
-            added = sum(d.startswith("+") and not d.startswith("+++") for d in diff)
-            removed = sum(d.startswith("-") and not d.startswith("---") for d in diff)
-            st.caption(f"Edited the detection logic: **+{added}** lines added, **{removed}** removed.")
-    with c3.container(border=True):
-        st.markdown("**3 · What that did**")
-        unseen = (
-            f"{pct(heldout.evasion_resistance_before)} → **{pct(heldout.evasion_resistance_after)}**"
-            if heldout and heldout.mutated_attacks
-            else "n/a (no unseen variations)"
+    """What the agent did, in one line (the numbers are in the tiles above), then its own explanation."""
+    run = outcome.run
+    if run.mode == "write":
+        done = (
+            f"Wrote a new rule ({len(_detection_lines(run.final_rule_yaml))} lines of detection logic); "
+            "community rules for this technique were hidden from it."
         )
-        st.caption(
-            f"Tested variations: **{pct(run.tuning_evasion_resistance_after)}** caught. Unseen variations: "
-            f"{unseen}. New false alarms on unseen look-alikes: "
-            f"{len(heldout.new_false_alarm_event_ids) if heldout else 'n/a'}."
+    else:
+        diff = list(
+            difflib.unified_diff(
+                _detection_lines(run.original_rule_yaml), _detection_lines(run.final_rule_yaml), lineterm=""
+            )
         )
+        added = sum(d.startswith("+") and not d.startswith("+++") for d in diff)
+        removed = sum(d.startswith("-") and not d.startswith("---") for d in diff)
+        done = f"Edited the community rule: {added} lines added, {removed} removed (see What changed)."
+    st.caption(f"**What the agent did:** {done}")
     if run.rationale:
         with st.expander("Why the agent changed it, in its own words"):
             st.markdown("\n".join(f"- {point}" for point in rationale_points(run.rationale)))

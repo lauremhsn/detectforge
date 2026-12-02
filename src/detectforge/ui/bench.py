@@ -19,9 +19,9 @@ LIBRARY = "Attack library (evaluation set)"
 FIXTURES = "Small sample (fixtures)"
 ALL = "(all)"
 SPLITS = {
-    ALL: "every variation",
-    "tune": "only variations the agent may see",
-    "heldout": "only unseen variations",
+    ALL: "every disguise",
+    "tune": "only disguises the agent may see",
+    "heldout": "only unseen disguises",
 }
 
 
@@ -88,7 +88,7 @@ def bench_settings() -> None:
         key="w_bench_source",
         on_change=keep,
         args=("w_bench_source", "bench_source"),
-        help="The attack library is the evaluation set: base attacks, their variations, and legitimate "
+        help="The attack library is the evaluation set: base attacks, their disguised versions, and legitimate "
         "look-alike commands. The sample is a tiny synthetic set for trying the app without data.",
     )
     techniques = [ALL, *st.session_state.get("available_techniques", [])]
@@ -105,7 +105,7 @@ def bench_settings() -> None:
     splits = list(SPLITS)
     split = st.session_state.get("bench_split", ALL)
     st.radio(
-        "Variations",
+        "Disguised versions",
         splits,
         index=splits.index(split) if split in splits else 0,
         format_func=SPLITS.get,
@@ -113,6 +113,6 @@ def bench_settings() -> None:
         on_change=keep,
         args=("w_bench_split", "bench_split"),
         horizontal=True,
-        help="The agent may only ever see the tuning variations; unseen (held-out) ones are how it is "
-        "judged. A product user always sees every variation.",
+        help="The agent may only ever see the practice disguises; unseen (held-out) ones are how it is "
+        "judged. A product user always sees every disguise.",
     )
