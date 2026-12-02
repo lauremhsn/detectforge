@@ -175,5 +175,8 @@ dev only and reported next to, not instead of, the test result.
 **28. How do you know the reviewer's rejections were right?**
 We scored every rule that reached a reviewer on the real Windows logs from the VM (1,433 normal process
 starts): none of the 50 approved rules fires on normal activity; rejected rules do (e.g. on an everyday
-`reg query` of the Run key). Review isn't perfect, which is why we'd shadow-deploy before enabling.
+`reg query` of the Run key). Then we ran 34 routine admin commands in the VM, including the registry
+reads behind the rejections: 13 of 54 rejected rules fired (30 alerts), and 2 of 50 approved rules
+fired once each. Review cut false alarms from 30 to 2, not to zero, which is why we'd shadow-deploy
+before enabling.
 *Evidence:* scripts/reviewer_check.py, results.md "Were the reviewer's decisions right?".
