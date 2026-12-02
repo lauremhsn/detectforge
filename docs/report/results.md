@@ -278,6 +278,29 @@ Run key written, a service created, audit policy or boot settings changed, a pro
 - **What we'd change:** the disguise engine should only give an option prefix to programs that accept it.
   The data stays frozen for this evaluation; the finding is reported, not patched in.
 
+## Stacked disguises (several tricks at once)
+
+Every disguise in the dataset uses one trick; real attackers combine them. `scripts/combined_disguises.py`
+runs the same disguise engine again on an already-disguised test command, stacking two or three different
+tricks (262 commands: 141 with two, 121 with three; curl's option-prefix substitution left out, per the VM
+check). A stack counts as unseen if it contains any trick the agent never tuned on. The saved runs are
+scored as they are, with no new model calls; post hoc, and not part of the frozen dataset.
+
+| Unseen stacked disguises caught | All 18 test rules | The 3 rules the agent hardened |
+|---|---|---|
+| Community rules as published | 66% | 14% |
+| The no-agent script | 68% | 29% |
+| **Agent-hardened** | **72%** | **64%** |
+| Written from scratch | 58% | |
+
+- **The hardening carries over to combinations it never saw:** on the rules it changed, 14% → 64%, a
+  lift close to the single-trick one (36% → 73%), and more than twice the script's.
+- **Stacking hurts everyone:** each arm catches less than on single tricks; a rule has to survive every
+  trick in the stack.
+- **No extra false alarms:** held-out false-alarm rate 0.16% for community and agent rules alike (0.22%
+  for written rules).
+- **Limit:** these are stacks of the same five tricks, not new kinds of trick.
+
 ## Not yet measured **[pending]**
 
 - **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.
