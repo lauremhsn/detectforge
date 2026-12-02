@@ -275,6 +275,10 @@ Run key written, a service created, audit policy or boot settings changed, a pro
   without them (`scripts/vm_rescore.py`), every unseen number is unchanged: community 83%, system view
   88%, written 76%, and 36% → 73% on the rules the agent hardened. Only tuning scores move (community 82%
   → 76%, written 90% → 96%), so the agent was asked to catch a few "attacks" that weren't real.
+- **Reproduced:** a second run on a fresh snapshot (with Sysmon recording) gave the same answer: every
+  disguise with an effect check that could run kept the attack (64 of 64; `wmic` wasn't installed that
+  time, so its 9 were inconclusive), and the same 16 curl disguises failed. Stacked disguises: 81 of 81
+  kept the attack where checkable; 8 broke a base64 payload (see Stacked disguises).
 - **What we'd change:** the disguise engine should only give an option prefix to programs that accept it.
   The data stays frozen for this evaluation; the finding is reported, not patched in.
 
@@ -300,6 +304,44 @@ scored as they are, with no new model calls; post hoc, and not part of the froze
 - **No extra false alarms:** held-out false-alarm rate 0.16% for community and agent rules alike (0.22%
   for written rules).
 - **Limit:** these are stacks of the same five tricks, not new kinds of trick.
+- **The VM check (below) found 8 stacks that don't work:** inserting characters inside a PowerShell
+  `-EncodedCommand` payload breaks the base64, so PowerShell refuses it. The other 81 stacks with an effect
+  check kept the attack. The table above still counts the 8; the real-logs scoring leaves them out.
+
+## On real Windows logs (Sysmon in the VM)
+
+So far every score came from events we wrote down as JSON. Here the events come from Windows itself. In
+the offline Windows 11 VM, with Sysmon installed, we ran the behavior check on the single disguises and
+on the stacked ones, then used the VM for a while (Explorer, Notepad, Settings, Edge, and admin commands
+such as `systeminfo`, `schtasks /query`, `reg query`, `bcdedit /enum`). `scripts/vm/export_sysmon.ps1`
+exported every process start (2,269 records), and `scripts/real_logs_eval.py` scored the saved rules on
+them: an attack is a record whose command line exactly matches one of ours; everything else is normal
+activity. Disguises the VM showed don't do the attack (16 curl, 8 broken base64, 1 that timed out) are
+left out. No model calls; post hoc.
+
+**Our events match what Windows logs.** Every disguised command that started (287 of 287) appears in
+Sysmon with exactly the command line our data assumes, quotes, carets and look-alike letters included.
+The 16 that never started are `wmic` (not installed in that VM snapshot) and `MpCmdRun` (not on the path).
+
+| Unseen disguises caught, on real Sysmon records | Single tricks | Stacked tricks | Single, the 3 rules the agent changed | Stacked, those 3 rules |
+|---|---|---|---|---|
+| Community rules as published | 81% | 68% | 12% | 0% |
+| The no-agent script | 81% | 70% | 12% | 18% |
+| **Agent-hardened** | **88%** | **73%** | **62%** | **55%** |
+| Written from scratch | 74% | 59% | | |
+
+- **The headline holds on real logs:** 81% → 88% across the test rules (83% → 88% on our events), and on
+  the rules the agent changed, 12% → 62% for single tricks and 0% → 55% for stacked ones. Fewer of the
+  changed rules' attacks ran here (no `wmic`), so those percentages rest on fewer commands than the main
+  result.
+- **Normal activity: no rule fired on Windows or on any application** (676 records). Every alert on the
+  757 commands started from PowerShell or cmd came from one community rule, *Suspicious Eventlog Clearing
+  or Configuration Change*, on 13 `wevtutil cl` / `wevtutil sl` commands that really do clear or change an
+  event log (12 were the check's own clean-up); flagging those is what the rule is for. The agent's
+  hardened and written rules added no alert of their own.
+- **All 50 approved agent rules** (dev and test) fire on nothing in the 1,433 normal records.
+- **Limit:** one VM and about an hour of activity, not a production network: it shows the rules don't
+  misfire on ordinary Windows, not what alert volume a real team would see.
 
 ## Not yet measured **[pending]**
 

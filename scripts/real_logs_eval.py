@@ -6,11 +6,14 @@ those records into events (attacks = a command line that exactly matches one in 
 else = benign) and scores the community rules, the no-agent script, the agent's hardened rules and its
 written rules on them:
 - fidelity: how many of the commands we ran Sysmon logged with exactly the command line our data assumes;
-- detection on the real attack records, unseen disguise types only;
+- detection on the real attack records, unseen disguise types only, single tricks and stacked tricks
+  apart, on all test rules and on the rules the agent changed; disguises the VM check showed don't do
+  the attack (curl option prefixes, broken base64) are left out;
 - false alarms on real benign activity, split into PowerShell children (admin commands) and the rest
   (Windows and apps), with the commands that fired.
 
     df scripts/real_logs_eval.py --sysmon data/eval/results/sysmon_events.jsonl --runs data/snapshot/runs
+    (defaults: the VM check's vm_results_sysmon.jsonl and vm_results_stacked.jsonl for --vm)
 """
 
 import argparse
@@ -31,11 +34,25 @@ from detectforge.reference.index import ReferenceIndex
 from detectforge.schemas import Event
 
 SHELLS = ("\\powershell.exe", "\\pwsh.exe", "\\cmd.exe")
+BROKEN = {"outcome-differs", "effect-lost"}  # the VM check: the disguise doesn't do what the original does
 
 
-def captured_events(sysmon: Path, known: dict[str, Event]) -> tuple[list[Event], dict[str, str]]:
-    """Sysmon records as events, and each benign event's category."""
-    events, category = [], {}
+def broken_disguises(vm_files: list[Path]) -> set[str]:
+    """Event ids of disguises the VM check found don't perform the attack."""
+    out = set()
+    for f in vm_files:
+        if f.exists():
+            for line in f.read_text(encoding="utf-8-sig").splitlines():
+                if line.strip() and (r := json.loads(line))["verdict"] in BROKEN:
+                    out.add(r["event_id"])
+    return out
+
+
+def captured_events(
+    sysmon: Path, known: dict[str, Event], skip: set[str]
+) -> tuple[list[Event], dict[str, str], dict[str, str]]:
+    """Sysmon records as events, each benign event's category, and each attack's source event id."""
+    events, category, source = [], {}, {}
     for i, line in enumerate(sysmon.read_text(encoding="utf-8-sig").splitlines()):
         if not line.strip():
             continue
@@ -49,8 +66,11 @@ def captured_events(sysmon: Path, known: dict[str, Event]) -> tuple[list[Event],
             "original_file_name": r.get("original_file_name") or None,
             "parent_command_line": r.get("parent_command_line") or None,
         }
+        if cmd in skip:
+            continue  # a disguise that doesn't do the attack: neither an attack nor normal activity
         if cmd in known:
             k = known[cmd]
+            source[common["event_id"]] = k.event_id
             # An unmutated original keeps its own id as base_id (schema rule); only disguises are scored.
             base_id = common["event_id"] if k.transform == "none" else k.base_id
             events.append(
@@ -78,7 +98,7 @@ def captured_events(sysmon: Path, known: dict[str, Event]) -> tuple[list[Event],
             category[eid] = (
                 "admin (PowerShell/cmd children)" if parent.lower().endswith(SHELLS) else "Windows and apps"
             )
-    return events, category
+    return events, category, source
 
 
 def rule_sets(selection, index, original, runs_dir, model) -> dict[str, list[tuple[str, str]]]:
@@ -106,6 +126,16 @@ def main() -> None:
     ap.add_argument("--sysmon", type=Path, default=Path("data/eval/results/sysmon_events.jsonl"))
     ap.add_argument("--stacked", type=Path, default=Path("data/eval/results/stacked_events.jsonl"))
     ap.add_argument("--runs", type=Path, default=Path("data/snapshot/runs"))
+    ap.add_argument(
+        "--vm",
+        type=Path,
+        nargs="*",
+        default=[
+            Path("data/eval/results/vm_results_sysmon.jsonl"),
+            Path("data/eval/results/vm_results_stacked.jsonl"),
+        ],
+        help="VM check results: disguises found not to do the attack are left out",
+    )
     ap.add_argument("--out", type=Path, default=Path("data/eval/results/real_logs_eval.json"))
     args = ap.parse_args()
 
@@ -119,12 +149,16 @@ def main() -> None:
     original = base + mutations + load_events(data / "eval" / "benign_events.jsonl")
     stacked = load_events(args.stacked) if args.stacked.exists() else []
     known = {e.command_line: e for e in base + mutations + stacked if e.label == "attack"}
+    broken = broken_disguises(args.vm)
+    skip = {e.command_line for e in mutations + stacked if e.event_id in broken}
+    stacked_ids = {e.event_id for e in stacked}
 
-    events, category = captured_events(args.sysmon, known)
+    events, category, source = captured_events(args.sysmon, known, skip)
     attacks = [e for e in events if e.label == "attack"]
     benign = [e for e in events if e.label == "benign"]
     seen_cmds = {e.command_line for e in attacks}
-    ran = {e.command_line for e in mutations + stacked if e.label == "attack"}
+    ran = {e.command_line for e in mutations + stacked if e.label == "attack"} - skip
+    print(f"left out: {len(broken)} disguises the VM check found don't do the attack")
     print(f"Sysmon records: {len(events)} ({len(attacks)} our attacks, {len(benign)} benign)")
     print(
         f"fidelity: {len(seen_cmds & ran)} of {len(ran)} disguised commands we ran appear in Sysmon "
@@ -136,12 +170,16 @@ def main() -> None:
     print("benign records:", dict(per_cat))
 
     report = {}
-    print(
-        f"\n{'arm':10} {'unseen caught':>14} {'rules firing on benign':>23} {'benign commands alerted':>24}"
-    )
-    for arm, pairs in rule_sets(selection, index, original, args.runs, settings.model).items():
-        tech_of = {r["id"]: (r["technique"], set(r["base_attacks"])) for r in selection["rules"]}
-        hits = total = 0
+    sets = rule_sets(selection, index, original, args.runs, settings.model)
+    community_yaml = dict(sets["community"])
+    touched = {rid for rid, y in sets["agent"] if y != community_yaml.get(rid)}
+    print(f"rules the agent changed: {len(touched)}")
+    cols = ["single", "stacked", "single, changed", "stacked, changed"]
+    print(f"\n{'unseen caught':10} " + " ".join(f"{c:>17}" for c in cols) + f" {'benign alerted':>15}")
+    tech_of = {r["id"]: (r["technique"], set(r["base_attacks"])) for r in selection["rules"]}
+    for arm, pairs in sets.items():
+        hits: dict[str, int] = defaultdict(int)
+        total: dict[str, int] = defaultdict(int)
         fired: dict[str, set[str]] = defaultdict(set)
         for rule_id, rule_yaml in pairs:
             technique, bases = tech_of[rule_id]
@@ -151,8 +189,11 @@ def main() -> None:
             unseen = [
                 e for e in scoped if e.label == "attack" and e.split == "heldout" and e.transform != "none"
             ]
-            hits += sum(e.event_id in matched for e in unseen)
-            total += len(unseen)
+            for e in unseen:
+                kind = "stacked" if source[e.event_id] in stacked_ids else "single"
+                for col in (kind, f"{kind}, changed") if rule_id in touched else (kind,):
+                    hits[col] += e.event_id in matched
+                    total[col] += 1
             for e in scoped:
                 if e.label == "benign" and e.event_id in matched:
                     fired[rule_id].add(e.event_id)
@@ -161,13 +202,14 @@ def main() -> None:
         for e in benign:
             if e.event_id in alerted:
                 by_cmd[(category[e.event_id], e.command_line)].add(e.event_id)
-        caught = hits / total if total else None
-        print(
-            f"{arm:10} {'n/a' if caught is None else f'{caught:.0%}':>14} {len(fired):>28} {len(by_cmd):>24}"
+        caught = {c: (hits[c] / total[c] if total[c] else None) for c in cols}
+        shown = " ".join(
+            f"{('n/a' if caught[c] is None else f'{caught[c]:.0%} of {total[c]}'):>17}" for c in cols
         )
+        print(f"{arm:10} {shown} {len(by_cmd):>15}")
         report[arm] = {
             "unseen_caught": caught,
-            "unseen_total": total,
+            "unseen_total": dict(total),
             "rules_firing_on_benign": sorted(fired),
             "benign_commands_alerted": [
                 {"category": c, "command_line": cmd, "times": len(ids)}
@@ -191,6 +233,8 @@ def main() -> None:
         print(f"    {rid}: {cmds[:3]}")
 
     report["fidelity"] = {"ran": len(ran), "logged_exactly": len(seen_cmds & ran)}
+    report["left_out_broken"] = sorted(broken)
+    report["rules_changed"] = sorted(touched)
     report["benign_records"] = dict(per_cat)
     report["approved_rules_firing_on_benign"] = noisy
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
