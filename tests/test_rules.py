@@ -48,7 +48,23 @@ def test_convert_to_lucene_uses_ecs_fields(load_rule_text):
 
 def test_convert_rejects_unknown_target(load_rule_text):
     with pytest.raises(ValueError, match="unknown target"):
-        convert_rule(load_rule_text("certutil_download_literal.yml"), "splunk")
+        convert_rule(load_rule_text("certutil_download_literal.yml"), "qradar")
+
+
+def test_convert_to_splunk_uses_sysmon_fields(load_rule_text):
+    [query] = convert_rule(load_rule_text("certutil_download_literal.yml"), "splunk")
+    assert 'CommandLine="* -urlcache *"' in query and "Image=" in query
+
+
+def test_convert_to_kql_queries_device_process_events(load_rule_text):
+    [query] = convert_rule(load_rule_text("certutil_download_literal.yml"), "kql")
+    assert query.startswith("DeviceProcessEvents") and "ProcessCommandLine contains" in query
+
+
+def test_convert_regex_rule_to_splunk_and_kql():
+    text = make_rule("  sel:\n    CommandLine|re: '(?i)schtasks.+/create'\n  condition: sel")
+    assert "regex" in convert_rule(text, "splunk")[0]
+    assert "matches regex" in convert_rule(text, "kql")[0]
 
 
 def test_convert_rejects_invalid_rule():

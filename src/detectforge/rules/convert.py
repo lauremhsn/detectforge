@@ -13,18 +13,32 @@ rule, and replaced afterwards by our own translation, quoted correctly:
   at the end;
 - anything else Lucene can't do makes the conversion fail with the reason, so a rule that would never
   fire is never exported.
+
+Splunk (SPL, Windows/Sysmon field names) and Microsoft Defender XDR / Sentinel (KQL on DeviceProcessEvents)
+come straight from the official pySigma converters. Unlike EQL, they have not been run in a live Splunk
+or Sentinel: their regex engines (PCRE, RE2) search anywhere in the value as Sigma does, so no translation
+is applied.
 """
 
 import re
 
 import yaml
 from sigma.backends.elasticsearch import EqlBackend, LuceneBackend
+from sigma.backends.kusto import KustoBackend
+from sigma.backends.splunk import SplunkBackend
 from sigma.exceptions import SigmaError
 from sigma.pipelines.elasticsearch import ecs_windows
+from sigma.pipelines.microsoftxdr import microsoft_xdr_pipeline
+from sigma.pipelines.splunk import splunk_windows_pipeline
 
 from detectforge.rules.parse import RuleError, load_rule
 
-TARGETS = {"lucene": LuceneBackend, "eql": EqlBackend}
+TARGETS = {
+    "lucene": lambda: LuceneBackend(processing_pipeline=ecs_windows()),
+    "eql": lambda: EqlBackend(processing_pipeline=ecs_windows()),
+    "splunk": lambda: SplunkBackend(processing_pipeline=splunk_windows_pipeline()),
+    "kql": lambda: KustoBackend(processing_pipeline=microsoft_xdr_pipeline()),
+}
 
 _PLACEHOLDER = "DFREGEXSLOT{}X"
 _UNSUPPORTED_ESCAPE = re.compile(r"\\([bBAZzGxupPk1-9])")
@@ -187,7 +201,7 @@ def _with_placeholders(rule_yaml: str) -> tuple[str, dict[str, str]]:
 
 
 def convert_rule(rule_yaml: str, target: str = "lucene") -> list[str]:
-    """Return the backend queries for the rule (Elastic Common Schema field names)."""
+    """Return the backend queries for the rule, in the target SIEM's own field names."""
     if target not in TARGETS:
         raise ValueError(f"unknown target {target!r}; choose from {sorted(TARGETS)}")
     slots: dict[str, str] = {}
@@ -196,7 +210,7 @@ def convert_rule(rule_yaml: str, target: str = "lucene") -> list[str]:
         rule_yaml, slots = _with_placeholders(rule_yaml)
         translated = {k: _eql_string(translate_regex(v)) for k, v in slots.items()}
     rule = load_rule(rule_yaml)
-    backend = TARGETS[target](processing_pipeline=ecs_windows())
+    backend = TARGETS[target]()
     try:
         queries = backend.convert_rule(rule)
     except SigmaError as e:
