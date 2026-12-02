@@ -249,6 +249,9 @@ def posture_summary(rows: list[CoverageRow]) -> PostureSummary:
         by_technique.setdefault(r.technique, []).append(r)
     scored = [r for r in rows if r.community is not None]
     today = {id(r): effective([r]) or 0.0 for r in scored}
+    # The catch rate is over the rules that needed work: rules already at 100% can't move, and
+    # averaging them in would hide what hardening changed.
+    weak = [r for r in scored if (r.community or 0) < 1]
 
     def full(score: float | None) -> bool:
         return score is not None and score >= 1
@@ -263,8 +266,8 @@ def posture_summary(rows: list[CoverageRow]) -> PostureSummary:
         rules_scored=len(scored),
         slip_before=sum(1 for r in scored if (r.community or 0) < 1),
         slip_today=sum(1 for r in scored if today[id(r)] < 1),
-        caught_before=mean([r.community or 0.0 for r in scored]),
-        caught_today=mean(list(today.values())),
+        caught_before=mean([r.community or 0.0 for r in weak]),
+        caught_today=mean([today[id(r)] for r in weak]),
         approved=sum(
             1 for r in rows for c in (r.hardened, r.written) if c is not None and c.decision == "approved"
         ),
@@ -287,16 +290,17 @@ def posture_hero(s: PostureSummary) -> str:
 
     before = round((s.caught_before or 0) * 100)
     after = round((s.caught_today or 0) * 100)
+    fixed = s.slip_before - s.slip_today
     tiles = [
+        tile(
+            "On the rules that needed work",
+            f"{before}% → {after}%",
+            f"of disguised attacks caught · {change(after, before, True, ' pts')}",
+        ),
         tile(
             "Techniques fully covered",
             f"{s.full_today} <small>of {s.techniques}</small>",
             f"{change(s.full_today, s.full_before, True)} from {s.full_before} as published",
-        ),
-        tile(
-            "Rules attackers slip past",
-            f"{s.slip_today} <small>of {s.rules_scored}</small>",
-            f"{change(s.slip_today, s.slip_before, False)} from {s.slip_before} as published",
         ),
         tile("Fixes approved", str(s.approved), "each one signed by a reviewer"),
         tile("Deployed without approval", "0", "the agent can only propose"),
@@ -314,10 +318,11 @@ def posture_hero(s: PostureSummary) -> str:
         "color:#8A8178}.pt .n{font-size:.85rem;color:#6B635B}.good{color:#2F7D4F;font-weight:700}.bad{"
         "color:#B42318;font-weight:700}.flat{color:#8A8178}@media(max-width:800px){.ph{grid-template-"
         "columns:1fr}}</style>"
-        "<div class='ph'><div class='ph-m'><div class='k'>Disguised attacks caught</div>"
-        f"<div class='v'>{after}%</div><div class='n'>{change(after, before, True, ' pts')} from "
-        f"{before}% as published, across your measured rules, with the fixes your reviewers approved."
-        f"</div></div><div class='ph-g'>{''.join(tiles)}</div></div>"
+        "<div class='ph'><div class='ph-m'><div class='k'>Weak rules fixed</div>"
+        f"<div class='v'>{fixed} <span style='font-size:1.4rem;font-weight:600;color:#AFC3D1'>of "
+        f"{s.slip_before}</span></div><div class='n'>Rules attackers could slip past: "
+        f"<b>{s.slip_before}</b> as published, <span class='good'>{s.slip_today} today</span>, with the "
+        f"fixes your reviewers approved.</div></div><div class='ph-g'>{''.join(tiles)}</div></div>"
     )
 
 

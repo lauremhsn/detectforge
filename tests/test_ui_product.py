@@ -157,7 +157,7 @@ def test_posture_summary_counts_published_versus_today(evaded_rows):
     assert (s.rules_scored, s.slip_before, s.techniques) == (1, 1, 1)
     assert s.caught_before is not None and s.caught_today is not None
     assert s.caught_today >= s.caught_before  # an approved fix only counts if it catches more
-    assert "Deployed without approval" in posture_hero(s)
+    assert "Deployed without approval" in posture_hero(s) and "Weak rules fixed" in posture_hero(s)
 
 
 def test_home_guides_people_to_each_job(evaluated, with_index):
