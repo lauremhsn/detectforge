@@ -55,71 +55,76 @@ def rules_page(events: list[Event], all_events: list[Event], index: ReferenceInd
 
 
 def pick_step(index: ReferenceIndex | str) -> None:
-    if isinstance(index, str):
-        st.info(index)
-    else:
-        st.caption(
-            f"Community rules: SigmaHQ {index.release}, {len(index.rules)} Windows process-creation rules"
-        )
-        st.session_state.setdefault("find_technique", "T1053.005")
-        c1, c2, c3 = st.columns([1, 2, 1])
-        options = list(tx.TECHNIQUES)
-        technique = c1.selectbox(
-            "Attacker technique", options, format_func=tx.label, key="find_technique",
-            help="What the attacker does. The ATT&CK id is in brackets for experts.",
-        )  # fmt: skip
-        query = c2.text_input("Keywords (optional)", "", placeholder="e.g. schtasks create")
-        limit = c3.slider("Max results", 1, 20, 8)
-        exclude = st.checkbox(
-            "Hide this technique's rules (as the agent sees it when writing a new rule)",
-            help="For evaluating agent-written rules: the agent learns Sigma style from other rules only.",
-        )
-        try:
-            hits = index.search(
-                technique=None if exclude else (technique or None),
-                query=query or None,
-                limit=limit,
-                exclude_technique=technique if exclude else None,
+    # The three ways to start sit side by side as tabs, so none is buried below the search results.
+    search, own, sample = st.tabs(
+        ["Search community rules (SigmaHQ)", "Import your own rules (Sigma YAML)", "Sample rule"]
+    )
+    with search:
+        if isinstance(index, str):
+            st.info(index)
+        else:
+            st.caption(
+                f"Community rules: SigmaHQ {index.release}, {len(index.rules)} Windows process-creation rules"
             )
-        except ValueError as e:
-            st.error(md(e))
-            hits = []
-        if not any(h.rule.usable for h in hits):
-            st.warning(
-                "No usable community rule here. DetectForge would write a new one: use **Threats** "
-                "for this technique."
+            st.session_state.setdefault("find_technique", "T1053.005")
+            c1, c2, c3 = st.columns([1, 2, 1])
+            options = list(tx.TECHNIQUES)
+            technique = c1.selectbox(
+                "Attacker technique", options, format_func=tx.label, key="find_technique",
+                help="What the attacker does. The ATT&CK id is in brackets for experts.",
+            )  # fmt: skip
+            query = c2.text_input("Keywords (optional)", "", placeholder="e.g. schtasks create")
+            limit = c3.slider("Max results", 1, 20, 8)
+            exclude = st.checkbox(
+                "Hide this technique's rules (as the agent sees it when writing a new rule)",
+                help="For evaluating agent-written rules: the agent learns Sigma style from other rules only.",
             )
-        if hits:
-            table(
-                [
-                    {
-                        "title": h.rule.title,
-                        "match": h.match,
-                        "status": h.rule.status,
-                        "level": h.rule.level,
-                        "techniques": ", ".join(h.rule.techniques),
-                        "usable": "yes" if h.rule.usable else "NO (can never fire)",
-                        "fields missing from events": ", ".join(h.rule.unmapped_fields),
-                    }
-                    for h in hits
-                ],
-            )
-            choice = st.selectbox("Rule", range(len(hits)), format_func=lambda i: hits[i].rule.title)
-            rule = hits[choice].rule
-            with st.expander("Rule details (SigmaHQ text is untrusted input)"):
-                st.markdown(f"`{rule.path}` · id `{rule.id}`")
-                st.markdown(md(rule.description))
-                if rule.falsepositives:
-                    st.markdown("**Documented false positives:** " + md("; ".join(rule.falsepositives)))
-                st.code(rule.rule_yaml, language="yaml")
-            st.button(
-                "Test this rule →",
-                type="primary",
-                on_click=open_rule,
-                args=(rule.rule_yaml, f"SigmaHQ: {rule.title}", rule.techniques),
-            )
+            try:
+                hits = index.search(
+                    technique=None if exclude else (technique or None),
+                    query=query or None,
+                    limit=limit,
+                    exclude_technique=technique if exclude else None,
+                )
+            except ValueError as e:
+                st.error(md(e))
+                hits = []
+            if not any(h.rule.usable for h in hits):
+                st.warning(
+                    "No usable community rule here. DetectForge would write a new one: use **Threats** "
+                    "for this technique."
+                )
+            if hits:
+                table(
+                    [
+                        {
+                            "title": h.rule.title,
+                            "match": h.match,
+                            "status": h.rule.status,
+                            "level": h.rule.level,
+                            "techniques": ", ".join(h.rule.techniques),
+                            "usable": "yes" if h.rule.usable else "NO (can never fire)",
+                            "fields missing from events": ", ".join(h.rule.unmapped_fields),
+                        }
+                        for h in hits
+                    ],
+                )
+                choice = st.selectbox("Rule", range(len(hits)), format_func=lambda i: hits[i].rule.title)
+                rule = hits[choice].rule
+                with st.expander("Rule details (SigmaHQ text is untrusted input)"):
+                    st.markdown(f"`{rule.path}` · id `{rule.id}`")
+                    st.markdown(md(rule.description))
+                    if rule.falsepositives:
+                        st.markdown("**Documented false positives:** " + md("; ".join(rule.falsepositives)))
+                    st.code(rule.rule_yaml, language="yaml")
+                st.button(
+                    "Test this rule →",
+                    type="primary",
+                    on_click=open_rule,
+                    args=(rule.rule_yaml, f"SigmaHQ: {rule.title}", rule.techniques),
+                )
 
-    with st.expander("Import your own rules (Sigma YAML)"):
+    with own:
         st.caption(
             "Already have rules in your SIEM? Export them as Sigma (most SIEM vendors and sigma-cli can) "
             "and drop the files here: each is validated and can be tested like a community rule. Rules in "
@@ -141,7 +146,8 @@ def pick_step(index: ReferenceIndex | str) -> None:
                 on_click=open_rule, args=(text, f"imported: {upload.name}", techniques_from_tags(tags)),
             )  # fmt: skip
 
-    with st.expander("Or start from a sample rule (works without the SigmaHQ index)"):
+    with sample:
+        st.caption("A small built-in rule to try the workflow; works without the SigmaHQ index.")
         fixtures = sorted((get_settings().data_dir / "fixtures" / "rules").glob("*.yml"))
         if fixtures:
             c1, c2 = st.columns([3, 1])

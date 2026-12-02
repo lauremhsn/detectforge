@@ -228,39 +228,43 @@ def coverage_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str], pe
     c4.metric("Approved changes", approved)
     c4.caption("Improvements a person signed off, ready to deploy.")
 
-    st.subheader("Your coverage, by what the attacker is trying to do")
-    st.caption(
-        "Each tile is an attacker technique, grouped by goal. Colour = how much of the disguised versions "
-        "your rules catch today (with an approved fix counted). Green: all · amber: some slip past · red: "
-        "most slip past · grey: no variations to test yet."
+    # Everything below sits in tabs whose names are always visible: nothing hidden in a collapsed
+    # section, and no long scroll to reach the table or the chart.
+    nxt, cover, techs, before_after, every = st.tabs(
+        ["What to work on next", "Coverage map", "By technique", "Before and after", "Every rule · download"]
     )
-    st.html(goal_map(by_technique))
+    with nxt:
+        st.caption(
+            "Ranked automatically by risk: how much slips past, times how severe the rule says the "
+            "behaviour is, lower when an approved fix exists. You don't have to choose; start at the top."
+        )
+        _priority_queue(rows, rule_texts)
 
-    st.subheader("What to work on next")
-    st.caption(
-        "Ranked automatically by risk: how much slips past, times how severe the rule says the behaviour is, "
-        "lower when an approved fix exists. You don't have to choose; start at the top."
-    )
-    _priority_queue(rows, rule_texts)
+    with cover:
+        st.caption(
+            "Each tile is an attacker technique, grouped by what the attacker is trying to do. Colour = how "
+            "much of the disguised versions your rules catch today (with an approved fix counted). Green: "
+            "all · amber: some slip past · red: most slip past · grey: no variations to test yet."
+        )
+        st.html(goal_map(by_technique))
 
-    head, choice = st.columns([3, 1], vertical_alignment="bottom")
-    head.subheader("Techniques")
-    show_all = choice.toggle("Show every technique", key="posture_all")
-    ordered = sorted(by_technique.items(), key=lambda kv: _worst(kv[1]))
-    shown = [(t, rs) for t, rs in ordered if show_all or _needs_attention(rs)]
-    st.caption(
-        "Weakest first. 🟩 every variation caught · 🟧 some slip past · 🟥 most slip past · "
-        "⬜ not measured. Each card opens its weakest rule to test or harden."
-        + ("" if show_all else f" {len(ordered) - len(shown)} fully covered techniques hidden.")
-    )
-    for start in range(0, len(shown), 3):
-        columns = st.columns(3)
-        for column, (technique, rs) in zip(columns, shown[start : start + 3], strict=False):
-            with column:
-                _technique_card(technique, rs, rule_texts)
+    with techs:
+        ordered = sorted(by_technique.items(), key=lambda kv: _worst(kv[1]))
+        show_all = st.toggle("Show every technique", key="posture_all")
+        shown = [(t, rs) for t, rs in ordered if show_all or _needs_attention(rs)]
+        st.caption(
+            "Weakest first. 🟩 every variation caught · 🟧 some slip past · 🟥 most slip past · "
+            "⬜ not measured. Each card opens its weakest rule to test or harden."
+            + ("" if show_all else f" {len(ordered) - len(shown)} fully covered techniques not shown.")
+        )
+        for start in range(0, len(shown), 3):
+            columns = st.columns(3)
+            for column, (technique, rs) in zip(columns, shown[start : start + 3], strict=False):
+                with column:
+                    _technique_card(technique, rs, rule_texts)
 
-    summary = heldout_mean(rows)
-    with st.expander("Before and after hardening (chart)", expanded=bool(summary.with_heldout)):
+    with before_after:
+        summary = heldout_mean(rows)
         if chart := resistance_chart(by_technique):
             st.vega_lite_chart(chart, width="stretch")
             st.caption(
@@ -273,7 +277,7 @@ def coverage_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str], pe
         else:
             st.caption("No hardened rule with unseen variations to compare yet.")
 
-    with st.expander("Every rule (table, report download)"):
+    with every:
         _rules_table(rows, rule_texts)
 
 

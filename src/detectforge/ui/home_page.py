@@ -17,7 +17,7 @@ from pathlib import Path
 import streamlit as st
 
 from detectforge.ui.components import pct
-from detectforge.ui.results import headline
+from detectforge.ui.results import beyond_dataset, headline
 
 INK, STONE, CARD, LINE = "#1F2328", "#F3F0EB", "#FBF9F6", "#D8D1C6"
 EMBER, EMBER_DARK, STEEL, GREEN, AMBER = "#C2551F", "#A8461A", "#3D5A73", "#2F7D4F", "#B7791F"
@@ -79,7 +79,10 @@ _CSS = f"""
  display:flex;align-items:center;justify-content:center;font-weight:800;color:{STEEL};position:relative;z-index:1}}
 .lp-st.h .dot{{border-color:{EMBER};color:{EMBER};background:#FBEDE4}}
 .lp-st b{{display:block;margin-bottom:.3rem}}.lp-st span{{color:#5B5348;font-size:.86rem;line-height:1.45}}
-.lp-ev{{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}}
+.lp-ev{{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}}.lp-ev.three{{grid-template-columns:repeat(3,1fr)}}
+.lp-sub{{font-size:1.05rem;margin:1.8rem 0 .8rem;color:#3F3A33}}.lp-card code{{font-size:.8em;background:#EFEAE2;padding:0 .25rem;border-radius:.25rem}}
+.lp-quote{{margin:0 0 1.2rem;padding:1rem 1.3rem;border-left:4px solid {EMBER};background:{CARD};border-radius:0 .6rem .6rem 0;font-size:1.02rem;line-height:1.55;color:#2B2722;max-width:62rem}}
+.lp-quote cite{{display:block;margin-top:.5rem;font-style:normal;font-size:.8rem;color:#6B6257}}
 .lp-card{{background:{CARD};border:1px solid {LINE};border-radius:.8rem;padding:1.15rem 1.2rem}}
 .lp-card .k{{font-size:.76rem;letter-spacing:.08em;font-weight:700;color:#6B6257;text-transform:uppercase}}
 .lp-card .v{{font-size:1.9rem;font-weight:800;margin:.25rem 0 .5rem}}
@@ -97,7 +100,7 @@ _CSS = f"""
 @keyframes lpGlow{{0%,100%{{opacity:.35}}50%{{opacity:1}}}}
 @keyframes lpRun{{0%{{left:6%}}85%{{left:calc(94% - .75rem)}}100%{{left:calc(94% - .75rem);opacity:0}}}}
 @media (prefers-reduced-motion: reduce){{.lp-ln{{animation:none;opacity:1}}.lp-spark,.lp-matrix i{{animation:none}}}}
-@media (max-width:900px){{.lp-hero .in,.lp-scope{{grid-template-columns:1fr}}.lp-tricks,.lp-ev,.lp-roles{{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){{.lp-hero .in,.lp-scope{{grid-template-columns:1fr}}.lp-tricks,.lp-ev,.lp-ev.three,.lp-roles{{grid-template-columns:1fr 1fr}}
  .lp-loop{{grid-template-columns:1fr 1fr 1fr}}.lp-loop:before,.lp-spark{{display:none}}.lp-hero h1{{font-size:2.4rem!important}}
  .lp-nav .links a.hide{{display:none}}}}
 </style>
@@ -203,6 +206,36 @@ def _parity(data_dir: Path) -> str:
     return f"{same} / {len(rows)}"
 
 
+def _beyond(data_dir: Path) -> str:
+    """The checks outside our own test data, as a row under the evidence cards (empty if never run)."""
+    b = beyond_dataset(data_dir)
+    if b is None:
+        return ""
+    cards = []
+    if b.vm_kept:
+        cards.append(
+            f"<div class='lp-card'><div class='k'>The disguises really work</div><div class='v'>{b.vm_kept}</div>"
+            f"<p>disguised attacks run in a Windows 11 VM still did the attack. {b.vm_broken} that didn't "
+            "(curl rejects <code>/k</code>, broken base64) were found and left out.</p></div>"
+        )
+    if b.real_after is not None:
+        cards.append(
+            f"<div class='lp-card'><div class='k'>On real Windows logs</div>"
+            f"<div class='v'>{pct(b.real_before)} → {pct(b.real_after)}</div>{_bars(b.real_before, b.real_after)}"
+            f"<p>unseen disguises caught on Sysmon's own records ({pct(b.real_changed_before)} → "
+            f"{pct(b.real_changed_after)} on the rules the agent changed). No rule fired on normal Windows "
+            f"activity; {b.approved_firing} approved agent rules fire on any of it.</p></div>"
+        )
+    if b.stacked_after is not None:
+        cards.append(
+            f"<div class='lp-card'><div class='k'>Tricks stacked together</div>"
+            f"<div class='v'>{pct(b.stacked_before)} → {pct(b.stacked_after)}</div>"
+            f"{_bars(b.stacked_before, b.stacked_after)}<p>on the rules the agent changed, with two or three "
+            f"tricks combined. A script with SigmaHQ's own fixes: {pct(b.stacked_script)}.</p></div>"
+        )
+    return f"<h3 class='lp-sub'>Beyond our test data</h3><div class='lp-ev three'>{''.join(cards)}</div>"
+
+
 def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
     h = headline(data_dir, runs_dir)
     hd, wr = h.hardened, h.written
@@ -283,11 +316,15 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
     as in DetectForge's tests; the rest are refused at export, never shipped broken. And: 0 changes
     deployed without a person.</p></div>
   </div>
+  {_beyond(data_dir)}
  </div>
 
  <div class="lp-sec">
   <h2>Who it's for</h2>
   <p class="lead">One workspace, four jobs. Start where yours is.</p>
+  <blockquote class="lp-quote">Community rules are what teams run, and they're weakest on Windows. Writing rules by
+  hand takes a long time; this gives a baseline a person checks before it's used.
+  <cite>Ali Al Azwar, security practitioner and AUB security lab instructor (interview, paraphrased)</cite></blockquote>
   <div class="lp-roles">
    <div class="lp-card"><b>📊 SOC lead</b><p>Where are we exposed, and what do we fix first?</p>
     <div class="go">{_link("coverage", "Coverage map →", "line small")}</div></div>
@@ -311,7 +348,8 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
    <div class="lp-card"><b>What it doesn't (yet)</b><ul>
     <li>It isn't a SIEM and doesn't watch live logs; it improves the rules a SIEM runs</li>
     <li>Not connected to your SIEM: approved queries are exported</li>
-    <li>Attack variations are generated from Atomic Red Team, not captured from a breach</li>
+    <li>Attack variations are generated from Atomic Red Team, not captured from a breach (checked on real
+    Windows logs in a VM, not on a company network)</li>
     <li>No rule is evasion-proof; it raises and measures resistance to known tricks</li></ul></div>
   </div>
  </div>

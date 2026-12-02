@@ -91,7 +91,7 @@ def story(outcome: HardeningOutcome) -> None:
             f"{len(heldout.new_false_alarm_event_ids) if heldout else 'n/a'}."
         )
     if run.rationale:
-        with st.expander("Why the agent changed it, in its own words", expanded=True):
+        with st.expander("Why the agent changed it, in its own words"):
             st.markdown("\n".join(f"- {point}" for point in rationale_points(run.rationale)))
             st.caption("The agent's explanation is a claim; the numbers above are measured.")
 
