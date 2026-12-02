@@ -21,6 +21,8 @@ blue), so the slides and the live demo look like one product.
 - Number: 129 of 292 widely used Sigma rules beaten by five simple tricks (Uetz et al., USENIX Security 2024).
 - Number: in our library, community rules as published catch **82%** of disguised attacks they were
   never tested on; 10 of 24 measured rules can be slipped past.
+- Expert view: a security practitioner (AUB security lab instructor) confirmed community rules are what
+  teams run, are weakest on Windows, and that writing rules by hand is slow and painful.
 
 ## 3. Who it's for and their workflow
 **SOC lead, detection engineer, approver, manager.**
@@ -120,8 +122,8 @@ Backup: the deployed snapshot site, and screenshots on the next slide in case th
 **"DetectForge doesn't claim rules are evasion-proof. It measures how well each rule holds up, raises
 it where it can, proves it on variations the agent never saw, and leaves every decision to a person."**
 - Visual: the live link and a QR code to the deployed app.
-- Next steps: SIEM integration, scheduled re-validation (built,
-  nightly), Linux.
+- Next steps, the ones the practitioner asked for: rules adapted to a company's own policy (e.g. RDP
+  outside working hours), more SIEM formats, giving hardened rules back to SigmaHQ; then Linux.
 
 ---
 

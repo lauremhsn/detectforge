@@ -25,6 +25,34 @@ The workflow mirrors how a detection engineer already works, with the slow parts
 is usable, write one) → human approval**. The interface is not a chatbot: chat-like input is used only
 for the request; decisions happen in a review queue with evidence.
 
+### What a practitioner told us
+
+We walked a security practitioner through the system: he works in the field and teaches the lab
+sections of AUB's security courses (interview on Dec 2, 2026). The notes below are paraphrased, and they
+are his view, not our measurements.
+
+- **The problem is real.** Community rules are what teams generally run, but they are weak in places,
+  especially on Windows (he finds them stronger on Linux). Writing rules by hand takes a long time, and
+  "those of us who work in this field know how much it hurts".
+- **Hardening first is the right order.** He expected improving a community rule to beat writing one
+  from scratch, which is what our results show (Arm 2 vs Arm 3).
+- **He would use it, with a person approving.** He would trust it as part of his own setup, because it
+  gives a baseline that someone reviews before use, and because someone finally checks a team's
+  existing rules and decides whether to change them.
+- **Before using it in production** he would want more output formats than Elastic (other SIEMs use
+  their own query languages, which pySigma can map to).
+- **Two directions he sees beyond our scope:**
+  - giving hardened rules back to SigmaHQ;
+  - adapting rules to one company's own situation, for example "RDP reaching a server outside working
+    hours", where the community rule exists but without the time window, and the need can be business
+    policy rather than security.
+
+  Both are listed as next steps; the second needs event fields (time, user, logon type) we don't model
+  today.
+- He also asked the questions an operator would ask: what goes in, where the VM fits, how it sits next
+  to a SIEM, how we validated it, and whether it learns over time. The answers are in
+  [architecture.md §7](../architecture.md#7-inputs-and-integration).
+
 ## When is a result acceptable?
 
 **The acceptance test for one proposal.** A hardened or written rule is ready for a decision when the
@@ -157,7 +185,8 @@ case-insensitive regexes).
 
 **Yes, as a proposal tool in a detection team's rule-maintenance workflow; no, not as something that
 deploys rules on its own.** That is how it is built: it can't deploy anything, and every rule needs a
-person's approval.
+person's approval. The practitioner we interviewed gave the same answer for his own setup: yes, as a
+baseline a person approves, once it exports to more SIEM formats.
 
 Why we'd trust it in that role:
 - It never makes coverage worse without a person seeing it. Every proposal shows before/after on
@@ -171,6 +200,7 @@ Why a person has to stay in the loop, and what we'd do first in a real team:
   fired on everyday `reg query` commands. The look-alike set can't cover a real network's traffic, so
   we'd shadow-deploy approved rules for a week to measure real alert volume before enabling them.
 - **Portability.** Checked in Elastic only: 46 of 50 approved agent rules fire on exactly the same events
-  there, and the other 4 are refused at export. Any other SIEM would need the same parity test first.
+  there, and the other 4 are refused at export. Any other SIEM would need the same parity test first,
+  and the practitioner named more formats as his first requirement.
 - **Scope.** Only Windows process-creation rules and the five Uetz tricks are covered. A clean score
   means "resists these five tricks", not "evasion-proof".

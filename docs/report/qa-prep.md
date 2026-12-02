@@ -16,6 +16,14 @@ practitioner research on command-line obfuscation, and "detection validation" is
 Those tell a team it missed; DetectForge also proposes the fix, proves it on disguises it never saw, and
 routes it to a person. We're an application project: the value is automating that patching loop safely.
 
+**0b. Did you check the idea with anyone who does this job?**
+Yes: a security practitioner who also teaches the lab sections of AUB's security courses. He said
+community rules are what teams run, are weak especially on Windows, and writing rules by hand is slow
+and painful. He expected hardening to beat writing from scratch, and said he would use it, with a person
+approving, once it exports to more SIEM formats. He also pointed us to a need we don't cover yet: rules
+adapted to one company's policy (RDP to a server outside working hours). *Evidence:* system-design.md,
+"What a practitioner told us".
+
 **1. Isn't this just testing rules? Why is it a research contribution?**
 Testing rules against evasions exists (Uetz et al. measure it; AMIDES detects evasions with ML). To our
 knowledge, nobody *repairs* existing community rules with an agent, judges the repair on evasion types
@@ -110,10 +118,32 @@ rules, and results are reported separately for memorised and clean techniques. *
 
 ## Real world
 
-**18. Are you integrated with a SIEM?**
-Not live: approved rules are exported. But we checked the export in a real Elasticsearch: every one of
-the 27 community rules as EQL fires on exactly the same events as our tests. Lucene export is
-case-sensitive and misses some, so the app exports EQL. *Evidence:* scripts/elastic_parity.py, nightly CI.
+**18. Are you integrated with a SIEM? How would it sit on top of one?**
+Beside it, not inside it: rules go in, scorecards and approved rules come out, and nothing is deployed
+without a person. We checked the export in a real Elasticsearch: 73 of 77 rules (all 27 community rules
+and 46 of 50 approved agent rules) as EQL fire on exactly the same events as our tests; the other 4 are
+refused at export with the reason. Other SIEMs have pySigma backends but would need the same check.
+*Evidence:* architecture.md §7, scripts/elastic_parity.py.
+
+**18b. What is the input? Do you read event logs?**
+A request (technique or threat report), the community Sigma rules, and process-creation events as
+JSON lines with Sysmon Event 1 fields. We read event records, not raw `.evtx` files; anything that can
+export those fields works (Sysmon, a SIEM or EDR export). *Evidence:* architecture.md §7.
+
+**18c. Where does the Windows VM fit?**
+It validates the dataset, not the running system: we ran every disguise next to its original in an
+offline VM and checked the attack still happened (69 of 69 checkable). A team using DetectForge doesn't
+need it. *Evidence:* results.md, VM check.
+
+**18d. Does it learn over time from what it sees?**
+Not the model. Approved rules persist, and every failure we found became a check or a prompt change
+with a regression test. Feeding production false alarms and reviewer rejections back in as test data is
+the next step.
+
+**18e. Can it adapt a rule to our own policy, e.g. RDP outside working hours?**
+Not today: our events are process starts, with no time window, user or logon type, and Sigma has no
+time-of-day condition. It fits the same loop (adjust a community rule, test on matching and
+non-matching examples, a person approves), and it's the first next step the practitioner asked for.
 
 **19. Your data is synthetic. Would this hold on real logs?**
 The attack commands are real (Atomic Red Team), the disguises are generated from a published taxonomy,

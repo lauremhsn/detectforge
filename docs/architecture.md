@@ -160,3 +160,61 @@ base URL and a model name.
 | Everything saved in the run file, tracing optional | Evidence survives without the tracing backend | Tracing backend as the only record |
 
 Each decision with its evidence and what would change our mind: [decisions.md](decisions.md).
+
+## 7. Inputs and integration
+
+The questions an operator asks first. A security practitioner asked exactly these when we walked him
+through the system ([system-design.md](report/system-design.md#what-a-practitioner-told-us)).
+
+**What goes in?**
+- A request: a technique or a plain-language need ("detect scheduled-task persistence"), or a threat
+  report. Both are untrusted text.
+- Rules: the community Sigma rules from a pinned SigmaHQ release, or a rule pasted in.
+- Events: process-creation records as JSON lines, with Sysmon Event ID 1 fields (`Image`,
+  `CommandLine`, `ParentImage`, optionally `OriginalFileName`, `ParentCommandLine`), plus labels for
+  scoring. We read event records, not raw `.evtx` files or a live log stream. Any source that can export
+  those fields works (Sysmon via `Get-WinEvent`, a SIEM export, an EDR export).
+
+**What comes out?**
+- A scorecard per rule: attacks caught, missed, and false alarms, by disguise type.
+- For a weak rule, a proposed hardened rule with its evidence, waiting for a person.
+- After approval, the rule as Sigma YAML and as an Elastic query (EQL, or Lucene):
+  `detectforge convert --target eql`.
+
+**Where does the Windows VM fit?**
+It is the ground truth for the dataset, not part of the running system. In an isolated, offline
+Windows 11 VM we ran every disguised attack next to its original, with the exact command line, and
+checked the attack's effect (task created, hive saved, Run key written…): 69 of 69 checkable disguises
+still do the attack, and 16 curl disguises turned out not to (reported, not used for the headline). The
+same VM, with Sysmon installed, records real logs to check that our event format matches what
+Windows actually writes (results pending). A team would not need the VM to use DetectForge; they need it only to
+re-validate a new dataset.
+
+**How would it sit next to a SIEM?**
+Beside it, not inside it. DetectForge never deploys anything and has no write access to the SIEM:
+
+```
+SIEM rule set (Sigma) ──▶ DetectForge: measure ─▶ harden ─▶ person approves ─▶ export ──▶ SIEM
+        ▲                                                                                │
+        └──────────────── alerts and false alarms (future: fed back as test data) ◀──────┘
+```
+
+Today the export is Elastic (EQL and Lucene), checked in a real Elasticsearch: 73 of 77 rules
+(community and approved agent rules) fire on exactly the same events there as in our tests, and the
+other 4 are refused at export with the reason rather than shipped broken. Other SIEMs (Splunk,
+Sentinel, QRadar) have pySigma backends; each would need the same parity check before use.
+
+**How was it validated?**
+- Rules are matched against the exact command line as Windows logs it, with Sigma's own semantics
+  (pySigma parses every rule).
+- Every disguise was run in the VM to confirm it still performs the attack.
+- Scores that count are on disguise types the agent never tuned on, and on test techniques run once after
+  the prompts were frozen.
+- Our matcher and a real Elasticsearch fire on the same events for 73 of 77 exported rules (`scripts/elastic_parity.py`); the other 4 are refused at export.
+- A person reviewed every agent proposal; 2 of 9 hardened rules that passed every check were rejected
+  for over-breadth.
+
+**Does it learn over time?**
+Not in the model. Each run starts from the rule and the test data; what persists is the approved rules
+and the failure matrix (each failure found became a check or a prompt change, with a regression test).
+Feeding production false alarms and reviewer rejections back as test data is the natural next step.
