@@ -167,23 +167,23 @@ paired across arms, 20,000 resamples. Source: `analysis/significance.py` on `com
 
 | Comparison (unseen, paired over rules) | n | Mean diff [95% CI] | one-sided p |
 |---|---|---|---|
-| adapted − community | 15 | +6.7% [0.0, 20.0] | 0.35 |
-| adapted − community (all variations) | 16 | **+11.5% [0.0, 27.1]** | **0.035** |
+| hardened − community | 15 | +6.7% [0.0, 20.0] | 0.35 |
+| hardened − community (all variations) | 16 | **+11.5% [0.0, 27.1]** | **0.035** |
 | written − community (all variations) | 16 | +4.8% [−11.6, 23.5] | 0.30 |
-| adapted − written (all variations) | 16 | +6.6% [−0.9, 16.7] | 0.054 |
+| hardened − written (all variations) | 16 | +6.6% [−0.9, 16.7] | 0.054 |
 
 Overfit gap (tune − held-out, per arm):
 
 | Arm | n | Mean gap [95% CI] |
 |---|---|---|
 | community | 11 | +0.0% [−15.2, 15.2] — clean control |
-| adapted | 11 | +12.1% [0.0, 25.8] — borderline |
+| hardened | 11 | +12.1% [0.0, 25.8] — borderline |
 | **written** | 11 | **+25.3% [4.1, 50.0]** — significant overfit |
 
 **Honest reading.** The defensible claims are: adapting **reliably improves** community rules
 (p = 0.035, CI excludes 0); writing from scratch **does not** reliably beat the community baseline
 (p = 0.30); and writing **significantly overfits** the tuning variations while the community baseline
-does not. Adapted trends above written but at n ≈ 15 rules we **cannot** call it significant (p = 0.054)
+does not. Hardened trends above written but at n ≈ 15 rules we **cannot** call it significant (p = 0.054)
 — report it as a trend, not a win. n is small throughout; the CIs are wide on purpose.
 
 ## Could a simple script do it? (a simpler design on the same cases)
@@ -223,7 +223,7 @@ then match the unchanged community rule. Source: `analysis/normalize_baseline.py
 |---|---|---|---|---|---|
 | community | 82% | 70% | 80% | 83% | 0.0016 |
 | **normalized** | **87%** | 86% | 85% | 87% | 0.0016 |
-| adapted | 94% | 81% | 100% | 88% | 0.0016 |
+| hardened | 94% | 81% | 100% | 88% | 0.0016 |
 | written | 83% | 62% | 89% | 76% | 0.0022 |
 
 **Honest reading.** Normalization recovers a lot for free — insertion 70% → 86% — at **no added
@@ -345,9 +345,10 @@ The VM behavior-check verdicts (`vm_results.jsonl`) are recorded as a per-event 
 | **Not verified — disguise broke the attack** | **20** |
 | Inconclusive | 37 |
 
-**Honest reading.** 20 mutations do not actually carry out the attack, so counting them as evasions would
-overstate evasion resistance; they are flagged for exclusion from scoring. This is the behavior control the
-whole evaluation rests on — a "disguise" that breaks the attack is not an evasion.
+**Honest reading.** 20 mutations do not actually carry out the attack: a "disguise" that breaks the
+attack is not an evasion. They are flagged, but **every score in this document still includes them**
+(the events and runs are frozen). They can move a score either way: a broken disguise a rule misses lowers
+its evasion resistance, one it catches raises it. Re-scoring with them excluded is future work.
 
 ## Stacked disguises (several tricks at once)
 
@@ -382,7 +383,7 @@ binary or its path, none of them a Uetz transform (caret/escape already count as
 binary (OriginalFileName kept), the same binary from an alternate path, and a path written with an
 environment variable. Source: `scripts/beyond_five.py` → `beyond_five.json`. Caught, all 18 test rules:
 
-| Family | community | normalized | simple-hardener | adapted | written |
+| Family | community | normalized | simple-hardener | hardened | written |
 |---|---|---|---|---|---|
 | renamed_binary | 82% | 76% | 82% | **84%** | 79% |
 | alt_path | 100% | 94% | 100% | 100% | 97% |
@@ -502,7 +503,7 @@ correct rule would contain). Source: `scripts/memorization_probe.py` on `compari
 | Arm | Generalisation gap (tune − held-out) | Source-rule leakage |
 |---|---|---|
 | community | −1% (clean control) | — |
-| adapted | +12% | **0%** |
+| hardened | +12% | **0%** |
 | written | +14% | **0%** |
 
 **Honest reading.** Leakage is **0% across all 13 rules** — the agent writes regex-style conditions and
