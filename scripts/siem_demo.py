@@ -41,6 +41,13 @@ ALERTS = ".alerts-security.alerts-default"
 SEVERITY = {"informational": ("low", 21), "low": ("low", 21), "medium": ("medium", 47),
             "high": ("high", 73), "critical": ("critical", 99)}  # fmt: skip
 LOGS = ["results/sysmon_events.jsonl", "results/admin_session.jsonl"]
+# Also written to event.dataset, a field Kibana indexes in alerts, so an analyst can filter on it there,
+# e.g. event.dataset : "detectforge.normal_activity" shows only the false alarms on real activity.
+DATASET = {
+    "attack": "detectforge.attack",
+    "lookalike": "detectforge.lookalike",
+    "normal": "detectforge.normal_activity",
+}
 
 
 class Client:
@@ -111,7 +118,7 @@ def documents(data_dir: Path) -> list[dict]:
             docs.append({
                 "@timestamp": now,
                 "event_id": f"{source}-{n}" if vm_log else e["event_id"],
-                "event": {"category": "process", "type": "start", "code": "1"},
+                "event": {"category": "process", "type": "start", "code": "1", "dataset": DATASET[kind]},
                 "process": process,
                 "labels": {"detectforge_label": kind, "detectforge_source": source},
             })  # fmt: skip
@@ -123,7 +130,7 @@ def load(client: Client, docs: list[dict], fields: set[str]) -> None:
         client.call(f"{client.es}/{INDEX}", "DELETE")
     mapping = json.loads(json.dumps(MAPPING))
     props = mapping["mappings"]["properties"]
-    props["event"] = {"properties": {k: {"type": "keyword"} for k in ("category", "type", "code")}}
+    props["event"] = {"properties": {k: {"type": "keyword"} for k in ("category", "type", "code", "dataset")}}
     props["labels"] = {
         "properties": {k: {"type": "keyword"} for k in ("detectforge_label", "detectforge_source")}
     }

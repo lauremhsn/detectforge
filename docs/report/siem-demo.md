@@ -10,6 +10,16 @@ df scripts/siem_demo.py --json data/eval/results/siem_demo.json
 # then http://localhost:5601 → Security → Alerts (user elastic)
 ```
 
+Every event carries what it really is in `event.dataset`, so the split can be filtered in Kibana's alert
+search bar:
+
+| Filter (KQL) | Shows |
+|---|---|
+| `event.dataset : "detectforge.normal_activity"` | false alarms on real normal activity |
+| `event.dataset : "detectforge.attack"` | attacks caught |
+| `event.dataset : "detectforge.lookalike"` | alerts on synthetic look-alikes |
+| add `and kibana.alert.rule.tags : "approved"` (or `"rejected"`) | one rule set only |
+
 **Data loaded** (2,624 process starts): the attack library and its disguises (1,078 attack events,
 including the VM's own runs of those attacks), 58 synthetic look-alikes, and **1,488 real normal process
 starts** recorded by Sysmon on the evaluation VM, including an admin session. In the VM records, a
