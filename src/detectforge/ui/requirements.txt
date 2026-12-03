@@ -11,3 +11,4 @@ openai>=1.60,<3
 langfuse>=3,<5
 regex>=2024.11.6
 streamlit>=1.40
+fpdf2>=2.8

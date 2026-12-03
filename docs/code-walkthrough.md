@@ -45,7 +45,7 @@ src/detectforge/
   reference/
     sigmahq.py        Download the pinned SigmaHQ release and build our index of rules
     index.py          Search that index by technique / keywords
-  ui/app.py           The Streamlit UI (Find → Validate → Harden → Review tabs)
+  ui/app.py           The Streamlit UI (Home, Posture, Threats, Rules, Review, Reports, Lab, Settings)
   review.py           Human review: list runs, open one, record approve/reject
   intake.py           Plain-language request → ATT&CK techniques (model, checked; keyword fallback)
   provenance.py       Which prompt, model, budgets, code and data produced a run (setup key)
@@ -309,7 +309,7 @@ Each section opens with its name and one line on what it's for; buttons jump bet
 |---|---|---|
 | Product page | `home_page.py` | The landing page in front of the app (no app tabs): the problem, a real before/after case (community rule, the agent's fix, the reviewer's rejection), how it works, why it's agentic, who it's for, scope. Its numbers come from `results.py`, which computes the frozen test-split results from the saved runs exactly as the report does. Written as fixed HTML; the network background is an SVG data URI because Streamlit strips inline SVG. |
 | Navigation | `navigation.py`, `app.py` | The top bar (Posture, Threats, Rules, Review with the number waiting, Reports, Lab, Settings). The page is also in the URL (`?page=...`), so links can be shared and the product page can link into the app. |
-| Test bench | `bench.py` | Which events rules are replayed on. Product pages never ask: a rule is tested on every attack and look-alike of its own technique (opening a rule sets it). The Lab's Test bench tab narrows it (one technique, tuning or held-out only, another file). Kept in plain session keys so it survives moving between areas. |
+| Test bench | `bench.py` | Which events rules are replayed on. Product pages never ask: a rule is tested on every attack and look-alike of its own technique (opening a rule sets it). The Rules page also keeps a rule to its own technique's attacks. Kept in plain session keys so it survives moving between areas. |
 | Technique names | `techniques.py` | Plain names, attacker goals and icons for ATT&CK ids ("📌 Persistence with scheduled tasks (T1053.005)"), used everywhere a technique is shown. |
 | Posture | `coverage_page.py` | Headline numbers, each with what it means; a coverage map grouped by attacker goal, coloured by what the rules catch today (an approved fix counted at what it really catches); **What to work on next**, ranked by risk (share that slips past × severity); technique cards; the before/after chart of the versions in use (approved first, never simply the newest run); every rule. |
 | Threats | `request_page.py`, `intake_panel.py` | Examples and threat-report templates run in one click (including an injected report); one card per technique with a verdict computed by the harness, never by the model. |

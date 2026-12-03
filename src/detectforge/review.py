@@ -10,6 +10,7 @@ belongs to (DETECTFORGE_REVIEWER_KEYS), and records that name. Typing a name pro
 does. Repeated wrong keys lock decisions for a while, so keys can't be guessed by trying many.
 """
 
+import hashlib
 import hmac
 import json
 import logging
@@ -231,9 +232,11 @@ def authenticate(keys: dict[str, str], presented: str, now: float | None = None)
     if _failed.locked(now):
         raise ReviewAuthError("too many wrong reviewer keys; wait a minute and try again")
     candidate = presented.strip().encode()
+    # Keys added in the app are stored as hashes ("sha256:..."); the server's own keys as given.
+    hashed = ("sha256:" + hashlib.sha256(candidate).hexdigest()).encode()
     match = None
     for key, name in keys.items():  # check every key, so timing doesn't reveal which one was close
-        if hmac.compare_digest(key.encode(), candidate):
+        if hmac.compare_digest(key.encode(), hashed if key.startswith("sha256:") else candidate):
             match = name
     if match is None:
         _failed.add(now)
@@ -269,6 +272,21 @@ def resolve_trace_id(runs_dir: Path, prefix: str) -> str:
     if len(matches) > 1:
         raise ValueError(f"{prefix} matches {len(matches)} runs; give more characters")
     return matches[0]
+
+
+def discard_run(runs_dir: Path, trace_id: str, who: str) -> Path:
+    """Take an undecided proposal out of the queue, reversibly: its files move to runs/discarded/."""
+    if decisions(runs_dir, trace_id):
+        raise ValueError("a decided proposal stays in the record; reject it instead")
+    target = runs_dir / "discarded"
+    target.mkdir(exist_ok=True)
+    for suffix in (".json", ".yml"):
+        src = _path(runs_dir, trace_id, suffix)
+        if src.exists():
+            src.replace(target / src.name)
+    with (target / "discarded.log").open("a", encoding="utf-8") as f:
+        f.write(f"{datetime.now(UTC).isoformat()} {trace_id} by {who}\n")
+    return target
 
 
 def _path(runs_dir: Path, trace_id: str, suffix: str) -> Path:

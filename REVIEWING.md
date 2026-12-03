@@ -27,16 +27,16 @@ his questions (input, SIEM integration, validation): [system-design.md](docs/rep
 
 Live: **https://isdfkjndsfsd.streamlit.app** (it sleeps when idle; the first load takes about a minute).
 
-1. **Rules** → technique *Scheduled task persistence* (T1053.005) → the community rule
-   *Schtasks Creation Or Modification With SYSTEM Privileges*.
+1. **Rules** → filter the technique *Persistence with scheduled tasks* (T1053.005) → click the community
+   rule *Schtasks Creation Or Modification With SYSTEM Privileges* to test it.
    **Baseline:** under *What slipped past*, `schtasks /"create" …` and `schtasks -create …` are missed. The
    highlight shows where the disguise breaks the text the rule looks for.
 2. **Review** → the approved T1053.005 hardening (run `1045b6d8`, a development rule; the frozen test
    results are in step 3).
    **Expected final state:** status *approved*; unseen disguises 50% → 100%; 0 false alarms on
    legitimate look-alikes, including a legitimate company scheduled task; the agent's steps and the
-   reviewer's reason in the history.
-3. **Try your own:** *Rules → Import your own Sigma rule*, paste any Windows process-creation rule. It's
+   reviewer's reason in the history (the agent's steps are behind the trace icon).
+3. **Try your own:** *Rules → Import* (top left), upload any Windows process-creation Sigma rule. It's
    scored at once on every attack and disguise of its technique.
 
 Locally, with no API key (setup in [README.md](README.md#setup)):

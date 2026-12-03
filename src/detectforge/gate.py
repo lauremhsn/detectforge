@@ -7,6 +7,7 @@ reviewer as "passed", or goes to review as "needs human review" with the failed 
 import yaml
 from pydantic import BaseModel, Field
 
+from detectforge.config import get_settings
 from detectforge.harness.compare import compare, evasion_resistance
 from detectforge.harness.matcher import required_fields
 from detectforge.harness.run import run
@@ -27,8 +28,11 @@ from detectforge.schemas import SIGMA_FIELD_MAP, Event
 
 
 class GateConfig(BaseModel):
-    min_evasion_resistance: float = Field(default=0.8, ge=0, le=1)
-    max_false_alarms: int = Field(default=0, ge=0)
+    # Defaults come from the settings (0.8 and 0 unless an admin changed them).
+    min_evasion_resistance: float = Field(
+        default_factory=lambda: get_settings().gate_min_evasion_resistance, ge=0, le=1
+    )
+    max_false_alarms: int = Field(default_factory=lambda: get_settings().gate_max_false_alarms, ge=0)
     # The rule must convert to each of these SIEM query languages (pySigma Elastic backends).
     # EQL is what the UI exports; its regex translation refuses patterns Elastic would run wrongly.
     deploy_targets: list[str] = Field(default_factory=lambda: ["lucene", "eql"])

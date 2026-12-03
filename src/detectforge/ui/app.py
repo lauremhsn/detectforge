@@ -19,11 +19,13 @@ except ModuleNotFoundError:  # a plain checkout without the package installed (S
 
 import streamlit as st
 
+from detectforge import workspace_config
 from detectforge.config import get_settings
 from detectforge.reference import sigmahq
 from detectforge.reference.index import ReferenceIndex
 from detectforge.review import latest_prompt_versions, list_runs
 from detectforge.ui import workspace
+from detectforge.ui.agent_panel import background_status
 from detectforge.ui.bench import bench_events
 from detectforge.ui.components import apply_style
 from detectforge.ui.coverage_page import coverage_page
@@ -35,18 +37,6 @@ from detectforge.ui.request_page import request_page
 from detectforge.ui.review_tab import review_tab
 from detectforge.ui.rules_page import rules_page
 from detectforge.ui.settings_page import settings_page
-
-PIPELINE = [
-    ("Request (plain words → techniques)", True),
-    ("Find existing rules", True),
-    ("Adversarially validate", True),
-    ("Harden by hand", True),
-    ("Harden with the agent", True),
-    ("Re-validate (before/after)", True),
-    ("Write new rule (fallback)", True),
-    ("Review and approve", True),
-    ("Tune false alarms", False),
-]
 
 
 @st.cache_resource(show_spinner="Downloading and indexing SigmaHQ (first launch only, ~20 s)…")
@@ -65,29 +55,19 @@ def load_index(index_dir: str, auto_fetch: bool) -> ReferenceIndex | str:
         return f"Could not build the SigmaHQ index: {e}"
 
 
-def about() -> None:
-    """What DetectForge is and what's built, shown in the Lab."""
-    with st.expander("About DetectForge"):
-        st.caption(
-            "Finds existing community Sigma rules, measures how they hold up against command-line "
-            "evasion (Uetz et al., USENIX Security 2024), hardens them with an LLM agent, and routes "
-            "every change to a human. The agent proposes; it never deploys."
-        )
-        for step, done in PIPELINE:
-            st.markdown(f"✅ **{step}**" if done else f"⏳ **{step}** — pending")
-
-
 def main() -> None:
     st.set_page_config(
         page_title="DetectForge", page_icon="🛡️", layout="wide", initial_sidebar_state="collapsed"
     )
     apply_style()
+    workspace_config.apply()  # an admin's changes from the Settings page
     settings = get_settings()
     runs_dir = workspace.runs_dir()
     runs = list_runs(runs_dir)
     current = latest_prompt_versions(runs)
     pending = sum(r.decision is None and r.prompt_version in current for r in runs)
     page = menu(pending)
+    background_status()  # this session's agent run, on every page
     if workspace.using_snapshot() and page != "home":
         st.caption(
             f"Showing a read-only snapshot of the evaluation's runs and decisions ({workspace.snapshot_date()}). "
@@ -114,7 +94,6 @@ def main() -> None:
         settings_page(settings.data_dir, runs_dir)
     else:
         operations_page(runs_dir, settings.data_dir)
-        about()
 
 
 main()

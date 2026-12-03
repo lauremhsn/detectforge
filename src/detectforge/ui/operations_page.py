@@ -7,7 +7,6 @@ matters is the provider's daily request limit, shown next to today's usage.
 
 import json
 from collections import Counter
-from datetime import UTC, datetime
 from pathlib import Path
 
 import streamlit as st
@@ -16,8 +15,7 @@ from pydantic import ValidationError
 from detectforge.config import get_settings
 from detectforge.eval.arms import ArmResult
 from detectforge.review import calls_today, list_runs, load_run
-from detectforge.ui.bench import bench_settings
-from detectforge.ui.components import md, pct, table
+from detectforge.ui.components import md, paginate, pct, table
 from detectforge.ui.navigation import header
 from detectforge.ui.results import beyond_dataset, headline
 
@@ -30,15 +28,9 @@ def operations_page(runs_dir: Path, data_dir: Path | None = None) -> None:
     )
     summaries = list_runs(runs_dir)
     runs = [load_run(runs_dir, s.trace_id).run for s in summaries]
-    evaluation, overview, versions, failures, all_runs, bench = st.tabs(
-        ["Evaluation", "Agent activity", "Prompt versions", "Failures", "All runs", "Test bench"]
+    evaluation, overview, versions, failures, all_runs = st.tabs(
+        ["Evaluation", "Agent activity", "Prompt versions", "Failures", "All runs"]
     )
-    with bench:
-        st.caption(
-            "Which events rules are replayed on, everywhere in the app. Product users never need to change "
-            "this: a rule is tested on every attack and look-alike of its own technique."
-        )
-        bench_settings()
     with evaluation:
         _evaluation(data_dir or get_settings().data_dir, runs_dir)
     if not runs:
@@ -51,6 +43,7 @@ def operations_page(runs_dir: Path, data_dir: Path | None = None) -> None:
     with failures:
         _failures(runs)
     with all_runs:
+        shown = paginate(list(zip(summaries, runs, strict=True)), "lab_runs")
         table(
             [
                 {
@@ -64,12 +57,8 @@ def operations_page(runs_dir: Path, data_dir: Path | None = None) -> None:
                     "tokens": r.prompt_tokens + r.completion_tokens,
                     "seconds": round(r.duration_s),
                 }
-                for s, r in zip(summaries, runs, strict=True)
+                for s, r in shown
             ]
-        )
-        st.caption(
-            f"Read from {runs_dir} at {datetime.now(UTC):%H:%M} UTC. `detectforge export` writes every run, "
-            "model call and tool call as CSV, with mean and spread per configuration."
         )
 
 
@@ -84,8 +73,6 @@ def _overview(runs_dir: Path, runs: list) -> None:
     tokens = sum(r.prompt_tokens + r.completion_tokens for r in runs)
     c4.metric("Tokens", _compact(tokens), help=f"{tokens:,} tokens in and out.")
     c5.metric("Calls today (UTC)", f"{today}/{limit}", help="The provider's daily limit for free models.")
-    if today >= limit * 0.8:
-        st.warning("Close to today's free request limit; it resets at midnight UTC.")
 
 
 def _versions(runs: list) -> None:

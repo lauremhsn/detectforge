@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     # asks for the key and records the matching name, so typing someone's name isn't enough.
     # Unset = approving is off.
     reviewer_keys: SecretStr | None = None
+    # UI: the key that unlocks editing on the Settings page (approvers, agent runs, model, budgets,
+    # quality checks). Unset = the page is read-only, as on a public deployment.
+    ui_admin_key: SecretStr | None = None
+    # Quality gate thresholds (defaults are the evaluated setup).
+    gate_min_evasion_resistance: float = Field(default=0.8, ge=0, le=1)
+    gate_max_false_alarms: int = Field(default=0, ge=0)
 
     def model_call_budget(self, mode: str) -> int:
         """LLM requests allowed for one run: hardening ("harden") or writing ("write")."""

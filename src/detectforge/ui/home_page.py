@@ -337,16 +337,17 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
   <h2>Scope, honestly</h2>
   <div class="lp-scope">
    <div class="lp-card"><b>What it does</b><ul>
-    <li>Sigma rules for Windows process creation (Sysmon event 1)</li>
-    <li>The five published evasion tricks, across 19 attacker techniques</li>
-    <li>Hardens rules, writes missing ones, checks for false alarms</li>
-    <li>Exports to Elastic (EQL recommended), with an audit trail of every step</li></ul></div>
-   <div class="lp-card"><b>What it doesn't (yet)</b><ul>
-    <li>It isn't a SIEM and doesn't watch live logs; it improves the rules a SIEM runs</li>
-    <li>Not connected to your SIEM: approved queries are exported</li>
-    <li>Attack variations are generated from Atomic Red Team, not captured from a breach (checked on real
-    Windows logs in a VM, not on a company network)</li>
-    <li>No rule is evasion-proof; it raises and measures resistance to known tricks</li></ul></div>
+    <li>Sigma rules for Windows process creation (Sysmon event 1), 19 attacker techniques</li>
+    <li>Tests each rule against the five published evasion tricks, and stacked tricks</li>
+    <li>Hardens weak rules, writes missing ones, checks every change for false alarms</li>
+    <li>Checked on real Windows logs (Sysmon in a VM), not only generated attacks</li>
+    <li>Exports to Elastic (EQL, proven identical in a real Elasticsearch), Splunk and Microsoft KQL</li>
+    <li>Packages an approved fix as a SigmaHQ pull request, for a person to submit</li></ul></div>
+   <div class="lp-card"><b>What it will do next</b><ul>
+    <li>Push approved rules straight into your SIEM and read its alerts back</li>
+    <li>Fit a rule to your company's policy (hours, users, hosts) and to your own log samples</li>
+    <li>Learn from reviewer rejections and SIEM false alarms</li>
+    <li>Audit the rules your SIEM already runs; Linux coverage; tricks beyond the five</li></ul></div>
   </div>
  </div>
 

@@ -37,6 +37,7 @@ dev = [
     "ruff>=0.17.2",
 ]
 ui = [
+    "fpdf2>=2.8",
     "streamlit>=1.40",
 ]
 

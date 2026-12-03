@@ -52,13 +52,10 @@ def _client() -> OpenAICompatibleClient | None:
 
 
 def _show(result: IntakeResult) -> None:
-    how = "the model" if result.source == "model" else "keyword search of SigmaHQ"
-    if result.note:
-        st.caption(f"Used {how}: {md(result.note)}")
+    if result.note and result.note != "no model configured":  # the AI reader failed: say how we degraded
+        st.caption("The AI reader was unavailable, so the request was matched by keywords instead.")
     if result.status == "needs_clarification":
         st.warning(md(result.clarification or "Please describe the attacker behaviour to cover."))
         return
-    if result.rationale:
-        st.caption(f"Interpreted by {how}. {md(result.rationale)}")
     if result.rejected:
-        st.caption("Ignored (not in the SigmaHQ index): " + md(", ".join(result.rejected)))
+        st.caption("Ignored (no such technique in the rule library): " + md(", ".join(result.rejected)))

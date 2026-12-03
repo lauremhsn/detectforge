@@ -17,9 +17,8 @@ from pydantic import BaseModel, ValidationError
 from detectforge.eval.arms import ArmResult
 from detectforge.review import list_runs, load_run
 from detectforge.ui import techniques as tx
-from detectforge.ui.components import md, pct, table
+from detectforge.ui.components import md, pct
 from detectforge.ui.navigation import go, go_button, header, open_rule
-from detectforge.ui.results import beyond_dataset
 
 _TACTIC = re.compile(r"^attack\.([a-z][a-z_-]+)$")  # attack.persistence, not attack.t1053 / attack.g0016
 
@@ -204,29 +203,29 @@ def coverage_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str], pe
     summary = posture_summary(rows)
 
     # What the platform achieved comes first; the open gaps follow further down, in full.
-    st.html(posture_hero(summary) + trust_strip(beyond_dataset(data_dir) is not None))
-    _actions(pending)
+    st.html(posture_hero(summary))
+    _actions(pending, rows)
 
-    st.markdown("### Coverage by attacker goal")
-    st.html(goal_map(by_technique))
+    st.subheader(
+        "Coverage by attacker goal",
+        help="Each tile is an attack technique, coloured by how many disguised versions of it its rules "
+        "catch today (approved fixes counted). Hover a tile for its exact score.",
+    )
+    st.html(legend() + goal_map(by_technique))
 
-    st.markdown("### How hardening changed coverage")
+    st.subheader(
+        "How hardening changed coverage",
+        help="Techniques per colour, as the community rules were published and today with the fixes your "
+        "reviewers approved. The before/after on disguises the agent never saw is in the Lab.",
+    )
     published = {t: _worst_or_none(rs) for t, rs in by_technique.items()}
     today = {t: effective(rs) for t, rs in by_technique.items()}
     st.html(coverage_bars(published, today))
-    st.caption(
-        "Techniques by how many disguised attacks their rules catch. The study's before/after comparison, on disguises the agent never saw, is in the Lab."
+
+    st.subheader(
+        "Open gaps", help="Where disguised attacks still get past, ranked by risk. Start at the top."
     )
-
-    st.markdown("### Open gaps")
-    st.caption("Where disguised attacks still get past, ranked by risk. Start at the top.")
     _priority_queue(rows, rule_texts, top=3)
-    untested = sorted(tx.technique(t).name for t, rs in by_technique.items() if effective(rs) is None)
-    if untested:
-        st.caption(f"No disguised versions to test yet: {', '.join(untested)}.")
-
-    st.markdown("### All rules")
-    _rules_table(rows, rule_texts)
 
 
 class PostureSummary(BaseModel):
@@ -364,11 +363,21 @@ def _worst_or_none(rows: list[CoverageRow]) -> float | None:
 
 
 TIERS = [
-    ("full", "every disguise caught", "#2F7D4F"),
-    ("some", "some slip past", "#B45309"),
-    ("most", "most slip past", "#B42318"),
-    ("none", "not tested yet", "#8A8178"),
+    ("full", "All caught", "#2F7D4F"),
+    ("some", "Mostly caught", "#B45309"),
+    ("most", "Mostly missed", "#B42318"),
+    ("none", "Not tested", "#8A8178"),
 ]
+
+
+def legend() -> str:
+    """The colour key, shown once for the page (fixed text only)."""
+    keys = " ".join(f"<span><i style='background:{colour}'></i>{name}</span>" for _, name, colour in TIERS)
+    return (
+        "<style>.lg{display:flex;flex-wrap:wrap;gap:1rem;font-size:.8rem;color:#6B635B;margin:-.3rem 0 .7rem}"
+        ".lg i{display:inline-block;width:.7rem;height:.7rem;border-radius:.15rem;margin-right:.35rem;"
+        f"vertical-align:-1px}}</style><div class='lg'>{keys}</div>"
+    )
 
 
 def tier(score: float | None) -> str:
@@ -400,32 +409,12 @@ def coverage_bars(published: dict[str, float | None], today: dict[str, float | N
             + f"'>{''.join(parts)}</div>"
         )
 
-    legend = " ".join(f"<span><i style='background:{colour}'></i>{name}</span>" for _, name, colour in TIERS)
     return (
         "<style>.cb{display:grid;grid-template-columns:auto 1fr;gap:.45rem .9rem;align-items:center;"
         "max-width:900px}.cb-l{font-size:.85rem;color:#6B635B}.cb-b{display:flex;height:30px;"
         "border-radius:.45rem;overflow:hidden}.cb-b div{display:flex;align-items:center;justify-content:"
-        "center;color:#fff;font-weight:600;font-size:.85rem}.cb-k{display:flex;flex-wrap:wrap;gap:1rem;"
-        "font-size:.8rem;color:#6B635B;margin-top:.5rem}.cb-k i{display:inline-block;width:.7rem;height:"
-        ".7rem;border-radius:.15rem;margin-right:.35rem;vertical-align:-1px}</style>"
+        "center;color:#fff;font-weight:600;font-size:.85rem}</style>"
         f"<div class='cb'>{bar('As published', published)}{bar('Today, with approved fixes', today)}</div>"
-        f"<div class='cb-k'>{legend}</div>"
-    )
-
-
-def trust_strip(real_logs: bool) -> str:
-    """Why these numbers can be trusted, in three short marks (all fixed text, no data)."""
-    marks = [
-        "Measured by replaying real attacks, not judged by the AI",
-        "Nothing is deployed without a person's approval",
-    ]
-    if real_logs:
-        marks.append("Checked on real Windows logs in a VM")
-    chips = "".join(f"<span>✓ {m}</span>" for m in marks)
-    return (
-        "<style>.ts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}.ts span{background:#E9F2EC;"
-        "color:#1F5B38;border-radius:999px;padding:.2rem .7rem;font-size:.8rem}</style>"
-        f"<div class='ts'>{chips}</div>"
     )
 
 
@@ -435,21 +424,21 @@ def goal_map(by_technique: dict[str, list[CoverageRow]]) -> str:
     for tid in by_technique:
         groups.setdefault(tx.goal(tid).label, []).append(tid)
     parts = [
-        "<style>.gm{display:flex;flex-direction:column;gap:.55rem}.gr{display:flex;gap:.5rem;align-items:"
-        "stretch;flex-wrap:wrap}.gl{flex:0 0 190px;color:#2A2622;font-weight:600;font-size:.9rem;padding-top"
-        ":.45rem}.tl{flex:0 1 170px;border-radius:.55rem;padding:.45rem .6rem;color:#fff;font-size:.8rem;"
-        "line-height:1.25}.tl b{display:block;font-size:.95rem}.tl small{opacity:.8}</style><div class='gm'>"
+        "<style>.gm{display:flex;flex-direction:column;gap:.9rem}"
+        ".gl{color:#2A2622;font-weight:600;font-size:.85rem;margin-bottom:.35rem}.gt{display:flex;"
+        "flex-wrap:wrap;gap:.35rem}.tl{border-radius:.45rem;padding:.35rem .7rem;color:#fff;"
+        "font-size:.82rem;line-height:1.25}</style><div class='gm'>"
     ]
     for label, tids in sorted(groups.items()):
         tiles = []
         for tid in sorted(tids, key=lambda t: effective(by_technique[t]) or 2):
             score = effective(by_technique[tid])
-            shown = "not tested" if score is None else f"{score:.0%} caught"
+            shown = "not tested" if score is None else f"{score:.0%} of disguises caught"
             tiles.append(
-                f"<div class='tl' title='{tid}' style='background:{_tile_color(score)}'><b>{shown}</b>"
+                f"<div class='tl' title='{tid} · {shown}' style='background:{_tile_color(score)}'>"
                 f"{tx.technique(tid).name}</div>"
             )
-        parts.append(f"<div class='gr'><div class='gl'>{label}</div>{''.join(tiles)}</div>")
+        parts.append(f"<div><div class='gl'>{label}</div><div class='gt'>{''.join(tiles)}</div></div>")
     return "".join(parts) + "</div>"
 
 
@@ -513,60 +502,21 @@ def _slips(caught: float) -> str:
     return "A few disguised attacks get past it."
 
 
-def _rules_table(rows: list[CoverageRow], rule_texts: dict[str, str]) -> None:
-    st.caption(
-        "Agent columns show disguise types the agent never saw: before → after, the quality checks' "
-        "verdict, and the reviewer's decision."
-    )
-    c1, c2 = st.columns([2, 1])
-    split = c1.radio("Rules", ["all", "dev", "test"], horizontal=True, key="overview_split")
-    only_evaded = c2.toggle("Only rules evaded as published", key="overview_evaded")
-    shown = sorted(
-        [r for r in rows if (split == "all" or r.split == split) and (not only_evaded or r.evaded_by)],
-        key=lambda r: (r.community if r.community is not None else 2, r.technique),
-    )
-    table(
-        [
-            {
-                "technique": r.technique,
-                "rule": r.title,
-                "split": r.split,
-                "as published": badge(r.community),
-                "evaded by": ", ".join(r.evaded_by) or ("none" if r.community is not None else "—"),
-                "hardened (unseen)": _run_text(r.hardened),
-                "written (unseen)": _run_text(r.written),
-            }
-            for r in shown
-        ]
-    )
-    openable = [r for r in shown if r.rule_id in rule_texts]
-    if openable:
-        c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
-        pick = c1.selectbox(
-            "Open a rule to test or harden it", openable, format_func=lambda r: f"{r.technique} · {r.title}"
-        )
-        c2.button(
-            "Open in Rules →",
-            on_click=open_rule,
-            args=(rule_texts[pick.rule_id], f"SigmaHQ: {pick.title}", [pick.technique]),
-        )
-    st.download_button(
-        "Download coverage report (Markdown)",
-        coverage_report(rows),
-        file_name="detectforge-coverage-report.md",
-        help="A shareable summary: per-rule evasion resistance, agent results and review decisions.",
-    )
-
-
-def _actions(pending: int) -> None:
-    """The three jobs people come here for, one click each."""
-    c1, c2, c3, _ = st.columns([1.2, 1, 1.8, 1.5], vertical_alignment="center")
-    with c1:
-        go_button("request", "Check a new threat →", primary=True)
-    with c2:
-        go_button("rules", "Test a rule →")
-    with c3:
-        go_button("review", f"Open the review queue ({pending} waiting) →")
+def _actions(pending: int, rows: list[CoverageRow] | None = None) -> None:
+    """The jobs people come here for, side by side, plus the shareable report."""
+    with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+        go_button("request", "Check a new threat", primary=True)
+        go_button("rules", "Test a rule")
+        go_button("review", f"Review queue ({pending})" if pending else "Review queue")
+        if rows:
+            st.download_button(
+                "Report",
+                coverage_report(rows),
+                file_name="detectforge-coverage-report.md",
+                icon=":material/download:",
+                help="Download the coverage report (Markdown): every rule, its score, fixes and decisions.",
+                type="tertiary",
+            )
 
 
 def coverage_report(rows: list[CoverageRow]) -> str:

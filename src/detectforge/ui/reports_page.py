@@ -4,11 +4,14 @@ Every number comes from the same functions as the Posture page and the Lab, so t
 something the app doesn't. Rule titles are SigmaHQ or model text, escaped like everywhere else.
 """
 
+import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
 import streamlit as st
+from fpdf import FPDF
+from fpdf.fonts import FontFace
 
 from detectforge.ui.components import md, pct
 from detectforge.ui.coverage_page import CoverageRow, coverage_rows
@@ -23,10 +26,10 @@ AUDIENCES = {
 SECTIONS = {
     "summary": "Summary and key numbers",
     "goals": "Coverage by attacker goal",
-    "weakest": "Weakest techniques (where to act first)",
-    "changes": "What changed: approved and waiting changes",
-    "rules": "Every rule (engineers)",
-    "method": "How it was measured, and its limits",
+    "weakest": "Where to act first",
+    "changes": "Approved and waiting changes",
+    "rules": "Every rule",
+    "method": "Method and limits",
 }
 DEFAULTS = {"manager": ["summary", "goals", "weakest", "changes"], "engineer": list(SECTIONS)}
 
@@ -126,6 +129,82 @@ def build_report(
     return "\n".join(out)
 
 
+_PLAIN = {
+    "→": "->",
+    "·": "-",
+    "—": "-",
+    "\u2013": "-",
+    "✓": "v",
+    "✗": "x",
+    "…": "...",
+    "\u2019": "'",
+    "“": '"',
+    "”": '"',
+}
+
+
+def _latin(text: str) -> str:
+    """The PDF's built-in fonts are Latin-1: swap the few symbols the report uses, drop the rest."""
+    for a, b in _PLAIN.items():
+        text = text.replace(a, b)
+    return text.encode("latin-1", "replace").decode("latin-1")
+
+
+def report_pdf(report: str) -> bytes:
+    """The Markdown report as a PDF: headings, bullets, paragraphs and tables, in the app's colours."""
+    pdf = FPDF(format="A4")
+    pdf.set_display_mode("fullwidth")
+    pdf.set_margins(18, 16, 18)
+    pdf.set_auto_page_break(True, 16)
+    pdf.add_page()
+    lines = report.splitlines()
+    i = 0
+    while i < len(lines):
+        line = _latin(lines[i])
+        if line.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                parts = re.split(r"(?<!\\)\|", _latin(lines[i]))[1:-1]  # a cell's own "|" is escaped
+                cells = [c.strip().replace("\\|", "|") for c in parts]
+                if not all(set(c) <= {"-", ":"} for c in cells):
+                    rows.append([c.replace("**", "") for c in cells])
+                i += 1
+            pdf.set_font("Helvetica", size=8)
+            with pdf.table(headings_style=FontFace(emphasis="BOLD", fill_color=(244, 239, 231)),
+                           line_height=4.5, padding=1.2) as table:  # fmt: skip
+                for row in rows:
+                    table.row(row)
+            pdf.ln(3)
+            continue
+        if line.startswith("# "):
+            pdf.set_font("Helvetica", "B", 18)
+            pdf.set_text_color(194, 85, 31)
+            pdf.multi_cell(0, 9, line[2:], new_x="LMARGIN", new_y="NEXT")
+            pdf.set_text_color(0, 0, 0)
+        elif line.startswith("## "):
+            pdf.ln(2)
+            pdf.set_font("Helvetica", "B", 13)
+            pdf.multi_cell(0, 7, line[3:], new_x="LMARGIN", new_y="NEXT")
+        elif line.startswith("- "):
+            pdf.set_font("Helvetica", size=10)
+            pdf.multi_cell(
+                0, 5.2, "-  " + line[2:], markdown=True, padding=(0, 0, 0, 4), new_x="LMARGIN", new_y="NEXT"
+            )
+        elif line.strip():
+            pdf.set_font("Helvetica", size=10)
+            pdf.multi_cell(0, 5.2, line, markdown=True, new_x="LMARGIN", new_y="NEXT")
+        else:
+            pdf.ln(2)
+        i += 1
+    return bytes(pdf.output())
+
+
+@st.dialog("Report", width="large")
+def _view(report: str) -> None:
+    with st.container(key="report_paper"):
+        st.markdown(report)
+
+
 def reports_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str]) -> None:
     header("reports", "Build a report for its reader, choose what goes in, preview it, and download it.")
     eval_dir = data_dir / "eval"
@@ -135,20 +214,37 @@ def reports_page(data_dir: Path, runs_dir: Path, rule_texts: dict[str, str]) -> 
     if not rows:
         st.info("No evaluated rules yet, so there is nothing to report.")
         return
-    left, right = st.columns([1, 2])
+    left, right = st.columns([1, 2.2], gap="large")
     with left:
-        audience = st.radio(
-            "Who is it for?", list(AUDIENCES), format_func=AUDIENCES.get, key="report_audience"
+        choice = st.segmented_control(
+            "Who is it for?",
+            list(AUDIENCES),
+            format_func=lambda a: a.capitalize(),
+            default="manager",
+            key="report_audience",
+            help=" · ".join(AUDIENCES.values()),
         )
-        st.session_state.setdefault("report_sections", DEFAULTS[audience])
-        if st.session_state.get("report_for") != audience:
-            st.session_state["report_sections"] = DEFAULTS[audience]
+        audience = choice or "manager"
+        if st.session_state.get("report_for") != audience:  # a new reader: their default sections
+            for key in SECTIONS:
+                st.session_state[f"section_{key}"] = key in DEFAULTS[audience]
             st.session_state["report_for"] = audience
-        sections = st.multiselect("Sections", list(SECTIONS), format_func=SECTIONS.get, key="report_sections")
+        st.markdown("**What goes in**")
+        sections = [key for key, title in SECTIONS.items() if st.checkbox(title, key=f"section_{key}")]
     report = build_report(rows, data_dir, runs_dir, audience, sections)
     with right:
-        st.download_button(
-            "Download (Markdown)", report, file_name=f"detectforge-report-{audience}.md", type="primary"
-        )
-        with st.container(border=True, height=560):
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.markdown("**Preview**")
+            st.space("stretch")
+            if st.button("View", icon=":material/visibility:", help="Open the full report"):
+                _view(report)
+            st.download_button(
+                "PDF", report_pdf(report), file_name=f"detectforge-report-{audience}.pdf", type="primary",
+                icon=":material/picture_as_pdf:", mime="application/pdf",
+            )  # fmt: skip
+            st.download_button(
+                "", report, file_name=f"detectforge-report-{audience}.md", type="tertiary",
+                icon=":material/download:", help="Download as Markdown",
+            )  # fmt: skip
+        with st.container(border=True, height=600, key="report_paper"):
             st.markdown(report)
