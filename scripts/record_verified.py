@@ -1,9 +1,9 @@
 """#24: record the per-event VM verification as a side artifact.
 
-Marwa's VM run already checked whether each disguised command still carries out the attack; the verdicts
-sit in vm_results.jsonl. This records a verified flag per event from those verdicts, WITHOUT editing the
-frozen events (that would change events_sha and break the committed agent-run matching). Base attacks ran
-as the reference, so they're verified true. Deterministic, post-hoc.
+The VM behavior check already verified whether each disguised command still carries out the attack;
+the verdicts sit in vm_results.jsonl. This records a verified flag per event from those verdicts,
+WITHOUT editing the frozen events (that would change events_sha and break the committed agent-run
+matching). Base attacks ran as the reference, so they're verified true. Deterministic, post-hoc.
 
     df scripts/record_verified.py
 """

@@ -1,4 +1,4 @@
-"""4-arm figure: community / normalized / adapted / written, overall + key transforms. Poster-ready.
+"""4-arm figure: community / normalized / hardened / written, overall + key transforms. Poster-ready.
 
 Pulls the three committed arms from comparison_<split>.json and computes the normalized arm live
 (reuses normalize_baseline so the normalizer has one source of truth). Writes analysis/four_arms.png.
@@ -15,6 +15,8 @@ from normalize_baseline import _load, normalize
 
 from detectforge.eval import arms
 
+# "adapted" is the key in the committed results; the figure says "hardened", like the rest of the docs.
+LABEL = {"adapted": "hardened"}
 ARMS = {"community": "#95a5a6", "normalized": "#16a085", "adapted": "#2e86de", "written": "#e67e22"}
 CATS = ["overall", "insertion", "substitution", "held-out"]
 
@@ -47,7 +49,7 @@ def main() -> int:
     for i, (arm, color) in enumerate(ARMS.items()):
         vals = pull(arm)
         xs = [j + (i - 1.5) * w for j in x]
-        bars = ax.bar(xs, [vals[c] or 0 for c in CATS], w, label=arm, color=color)
+        bars = ax.bar(xs, [vals[c] or 0 for c in CATS], w, label=LABEL.get(arm, arm), color=color)
         for bar, c in zip(bars, CATS, strict=True):
             if vals[c] is not None:
                 ax.text(bar.get_x() + w / 2, vals[c] + 0.01, f"{vals[c]:.0%}", ha="center", fontsize=6.5)
@@ -56,7 +58,7 @@ def main() -> int:
     ax.set_xticklabels([c.capitalize() for c in CATS])
     ax.set_ylim(0, 1.1)
     ax.set_ylabel("Evasion resistance")
-    ax.set_title("Four arms: community vs normalized vs adapted vs written")
+    ax.set_title("Four arms: community vs normalized vs hardened vs written")
     ax.legend(loc="lower right", ncol=4, fontsize=8)
     fig.tight_layout()
     out = Path("analysis/four_arms.png")
