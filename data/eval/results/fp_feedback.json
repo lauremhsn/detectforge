@@ -1,0 +1,25 @@
+{
+  "rule": "Suspicious Eventlog Clearing or Configuration Change Activity",
+  "feedback": [
+    {
+      "fp": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" cl Microsoft-Windows-Sysmon/Operational",
+      "rule_fires": true,
+      "exclusion": "Microsoft-Windows-Sysmon/Operational",
+      "fp_fixed": true,
+      "attacks_kept": "2/2",
+      "anchor": "free",
+      "bypassable": true,
+      "verdict": "REFUSED -> escalate"
+    },
+    {
+      "fp": "\"C:\\WINDOWS\\system32\\wevtutil.exe\" sl Microsoft-Windows-IKE/Operational /e:true",
+      "rule_fires": true,
+      "exclusion": "/e:true",
+      "fp_fixed": true,
+      "attacks_kept": "2/2",
+      "anchor": "free",
+      "bypassable": true,
+      "verdict": "REFUSED -> escalate"
+    }
+  ]
+}
