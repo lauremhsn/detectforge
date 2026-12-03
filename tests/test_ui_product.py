@@ -78,12 +78,12 @@ def test_a_pasted_request_gets_a_verdict_and_harden_opens_the_rule(with_index):
     next(b for b in at.button if b.label == "Check coverage").click().run()
     assert not at.exception
     page = unescaped(" ".join(m.value for m in at.markdown))
-    assert "— covered, but evadable" in page and "get past it" in page
+    assert "Covered, but evadable" in page and "misses" in page
 
     next(b for b in at.button if b.label == "Harden it →").click().run()
-    assert at.session_state["page"] == "rules" and at.radio(key="rules_step").value == "harden"
+    assert at.session_state["page"] == "rules" and at.session_state["rules_step"] == "harden"
     assert any(
-        "Scheduled Task Creation Via Schtasks" in unescaped(i.value) for i in at.info
+        "Scheduled Task Creation Via Schtasks" in unescaped(m.value) for m in at.markdown
     )  # rule under test
 
 
@@ -94,10 +94,10 @@ def test_an_uncovered_technique_offers_to_write_a_rule(with_index):
     next(b for b in at.button if b.label == "Check coverage").click().run()
     assert not at.exception
     page = unescaped(" ".join(m.value for m in at.markdown))
-    assert "— not covered" in page
-    write = next(b for b in at.button if b.label == "Ask the agent to write a rule for T1490")
+    assert "Not covered" in page
+    write = next(b for b in at.button if b.key == "write_T1490")
     assert write.disabled  # agent runs are off in tests
-    assert any("detectforge write --technique T1490" in c.value for c in at.caption)
+    assert "turned off" in (write.help or "")
 
 
 # ---- coverage dashboard -----------------------------------------------------------------------
@@ -164,8 +164,8 @@ def test_home_guides_people_to_each_job(evaluated, with_index):
     at = open_app("coverage")
     assert not at.exception
     assert at.radio(key="page").options[3].endswith("(1)")  # pending count on the top bar
-    review = next(b for b in at.button if b.label.startswith("Open the review queue"))
-    assert "(1 waiting)" in review.label
+    review = next(b for b in at.button if b.label.startswith("Review queue"))
+    assert "(1)" in review.label
     review.click().run()
     assert at.session_state["page"] == "review" and not at.exception
 

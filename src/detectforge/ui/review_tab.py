@@ -20,18 +20,20 @@ from detectforge.review import (
     ReviewAuthError,
     ReviewDecision,
     RunSummary,
+    authenticate,
     decide,
     decisions,
+    discard_run,
     latest_prompt_versions,
     list_runs,
     load_run,
-    parse_reviewer_keys,
 )
 from detectforge.ui import techniques as tx
-from detectforge.ui.components import delta_pct, export_view, md, pct, rule_title, table
+from detectforge.ui.components import delta_pct, export_button, md, pct, rule_title, table
 from detectforge.ui.lookalikes import Lookalike, firing_lookalikes, load_lookalikes
 from detectforge.ui.navigation import header
-from detectforge.ui.review_visuals import check_chips, route_badge, story, variation_chart
+from detectforge.ui.review_visuals import check_chips, story, variation_chart
+from detectforge.workspace_config import approver_keys
 
 FILTERS = {"pending review": "Waiting", "approved": "Approved", "rejected": "Rejected", "all": "All"}
 
@@ -226,36 +228,44 @@ def _line(r: RunSummary, attempts: int = 1) -> str:
     """The inbox row's second line: the attack in plain words and the state. Numbers live in the detail."""
     state = {"approved": "✓ approved", "rejected": "✗ rejected"}.get(_state(r), "● waiting")
     path = "new rule" if r.mode == "write" else "fix"
-    return f"{tx.technique(r.technique).name} · {path} · {state}"
+    return f"{path} · {state}"
 
 
 def run_detail(
     outcome: HardeningOutcome, title: str, history: list[ReviewDecision], runs_dir: Path, top=None
 ) -> None:
-    """Title and status, the verdict and three numbers, then tabs: decide first, details one click away."""
+    """Title and actions, the verdict and three numbers, the checks, then the decision. The rule, the
+    agent's trace and the export sit behind icons."""
     decision = history[-1] if history else None
     run, heldout = outcome.run, outcome.heldout_evaluation
+    state = decision.decision if decision else "pending review"
     with top if top is not None else st.container():
-        st.markdown(f"### {md(title)}")
-        st.html(
-            route_badge(
-                run.mode,
-                run.technique,
-                len(run.model_calls),
-                run.prompt_tokens + run.completion_tokens,
-                decision.decision if decision else "pending review",
-            )
+        with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+            st.markdown(f"### {md(title)}")
+            st.space("stretch")
+            if st.button("", icon=":material/difference:", key=f"diff_{run.trace_id}", type="tertiary",
+                         help="What changed in the rule"):  # fmt: skip
+                _rule_dialog(run)
+            if st.button("", icon=":material/receipt_long:", key=f"trace_{run.trace_id}", type="tertiary",
+                         help="How the agent worked (trace)"):  # fmt: skip
+                _trace_dialog(outcome)
+            if run.final_rule_yaml:
+                export_button(run.final_rule_yaml, f"proposal-{run.trace_id[:8]}")
+            if decision is None and st.button("", icon=":material/delete:", key=f"discard_{run.trace_id}",
+                                              type="tertiary", help="Discard this proposal"):  # fmt: skip
+                _discard_dialog(runs_dir, run.trace_id, title)
+        colour = {"approved": "green", "rejected": "red"}.get(state, "orange")
+        words = {"approved": "Approved", "rejected": "Rejected"}.get(state, "Waiting for a decision")
+        path = "New rule" if run.mode == "write" else "Hardened community rule"
+        st.markdown(
+            f":{colour}-badge[{words}] :gray-badge[{path}] :blue-badge[{tx.technique(run.technique).name}]"
         )
 
     extra_hits = firing_lookalikes(run.final_rule_yaml, load_lookalikes(get_settings().data_dir))
     v = verdict(outcome, decision, extra_hits)
     getattr(st, v.kind)(f"**{v.headline}.** {v.text}")
     if extra_hits:
-        with st.container(border=True):
-            st.markdown("**Fires on everyday commands outside the test data**")
-            for x in extra_hits:
-                st.code(x.cmd, language=None, wrap_lines=True)
-                st.caption(f"Legitimate: {md(x.why)}.")
+        st.caption("Fires on these everyday commands: " + " · ".join(f"`{md(x.cmd)}`" for x in extra_hits))
 
     blocking = [c for c in run.gate.checks if c.blocking]
     new_alarms = heldout.new_false_alarm_event_ids if heldout else []
@@ -266,9 +276,9 @@ def run_detail(
         delta=delta_pct(heldout.evasion_resistance_before, heldout.evasion_resistance_after)
         if heldout and heldout.mutated_attacks
         else None,
-        help="Share caught of disguised attacks of kinds the agent never saw while working (the held-out "
-        "set), measured afterwards without the agent. The arrow is the change from the rule before. "
-        "The fair test.",
+        help="Disguised attacks of kinds the agent never saw while working, measured afterwards. The arrow "
+        f"is the change from the rule before. On the disguises it practised on: "
+        f"{pct(run.tuning_evasion_resistance_before)} → {pct(run.tuning_evasion_resistance_after)}.",
     )
     c2.metric(
         "New false alarms",
@@ -278,121 +288,83 @@ def run_detail(
     c3.metric(
         "Quality checks passed",
         f"{sum(c.passed for c in blocking)} of {len(blocking)}",
-        help="Deterministic checks every proposal must pass (validity, deployability, overfitting, "
-        "no lost attacks, no new false alarms on the tuning set).",
+        help="Automatic checks every proposal must pass: valid, deployable, not overfitted, no lost "
+        "attacks, no new false alarms.",
     )
-
-    decide, changed, evidence, work = st.tabs(
-        ["Decide", "What changed", "Evidence and checks", "How the agent worked · export"]
-    )
-    with decide:
-        story(outcome)
-        decision_form(runs_dir, outcome, history)
-    with changed:
-        if run.mode == "write":
-            st.markdown(
-                "**Written by the agent.** Community rules for this technique were hidden from it (it may "
-                "only look at other techniques' rules for Sigma style), so the detection logic is its own. "
-                'This is the path when no usable community rule exists, and the evaluation\'s "written" arm.'
-            )
-            if run.final_rule_yaml:
-                st.code(run.final_rule_yaml, language="yaml")
-            else:
-                st.info("The agent produced no valid rule. Nothing to approve.")
-        else:
-            _hardening_diff(run)
-    with evidence:
-        st.caption(
-            f"On the disguises the agent could practise on: {pct(run.tuning_evasion_resistance_before)} → "
-            f"{pct(run.tuning_evasion_resistance_after)} caught."
-        )
-        unseen, checks = st.columns(2, gap="large")
-        with unseen:
-            st.markdown("**Unseen disguises, by type**", help="Disguise types the agent never saw.")
-            if heldout and (chart := variation_chart(heldout)):
-                st.vega_lite_chart(chart, width="stretch")
-            elif heldout:  # the chart needs data; the table says the same in words
+    if chart := variation_chart(heldout) if heldout else None:
+        st.markdown("**Unseen disguises, by type**")
+        st.vega_lite_chart(chart, width="stretch")
+    with st.container():
+        with st.container(horizontal=True, vertical_alignment="center"):
+            st.markdown("**Quality checks**")
+            with st.popover("", icon=":material/list:", help="Every check, with its detail"):
                 table(
                     [
                         {
-                            "disguise type": t,
-                            "attacks": d.attacks,
-                            "caught before": pct(d.resistance_before),
-                            "caught after": pct(d.resistance_after),
+                            "check": c.name.replace("_", " "),
+                            "result": "pass" if c.passed else ("FAIL" if c.blocking else "warning"),
+                            "detail": c.detail,
                         }
-                        for t, d in heldout.per_transform.items()
-                        if d.attacks
+                        for c in run.gate.checks
                     ]
                 )
-            else:
-                st.caption("No unseen disguises for this technique.")
-            if new_alarms:
-                st.markdown("New false alarms: " + md(", ".join(new_alarms)))
-        with checks:
-            st.markdown("**Quality checks**")
-            st.html(check_chips(run.gate.checks))
-        with st.container():
-            table(
-                [
-                    {
-                        "check": c.name.replace("_", " "),
-                        "result": "pass" if c.passed else ("FAIL" if c.blocking else "warning"),
-                        "detail": c.detail,
-                    }
-                    for c in run.gate.checks
-                ]
-            )
-    with work:
-        st.markdown(
-            f"**What the agent did:** {len(run.model_calls)} model calls, {len(run.tool_calls)} tool calls, "
-            f"{run.prompt_tokens + run.completion_tokens:,} tokens, {run.duration_s:.0f}s"
-        )
-        with st.container():
-            table(
-                [
-                    {
-                        "#": i,
-                        "model": c.model,
-                        "ok": "yes" if c.ok else f"NO: {c.error}",
-                        "seconds": round(c.latency_ms / 1000, 1),
-                        "tokens in/out": f"{c.prompt_tokens}/{c.completion_tokens}",
-                        "fallback": "yes" if c.used_fallback else "",
-                        "cut off": "yes (output limit)" if c.finish_reason == "length" else "",
-                    }
-                    for i, c in enumerate(run.model_calls, start=1)
-                ]
-            )
-            table(
-                [
-                    {"#": i, "tool": c.tool, "ok": "yes" if c.ok else f"NO: {c.error}", "ms": c.latency_ms}
-                    for i, c in enumerate(run.tool_calls, start=1)
-                ]
-            )
-            if outcome.trace_url:
-                st.markdown(f"[Open the full trace in Langfuse]({outcome.trace_url})")
-            if run.transcript:
-                if st.toggle("Show the agent's conversation", key=f"transcript_{run.trace_id}"):
-                    conversation_view(run.transcript)
-            else:
-                st.caption("This run was saved before conversations were recorded.")
-        st.markdown("**Audit trail**")
-        with st.container():
-            st.caption(
-                f"Run `{run.trace_id}` · model `{run.model}` · prompt `{run.prompt_version}` · "
-                f"result `{run.status}` ({run.final_source.replace('_', ' ')})"
-            )
-            if run.reasons:
-                st.caption("Why it needed review: " + md("; ".join(run.reasons)))
-            if p := outcome.provenance:
-                commit = p.git_commit or "unknown"
-                if p.git_dirty:
-                    commit += " + uncommitted changes"
-                st.caption(
-                    f"Setup `{p.setup_key}` · code `{p.code_sha}` (commit {commit}) · {p.event_count} events "
-                    f"`{p.events_sha}` · budgets {p.budgets}"
-                )
+        st.html(check_chips(run.gate.checks))
+    story(outcome)
+    decision_form(runs_dir, outcome, history)
+
+
+@st.dialog("What changed", width="large")
+def _rule_dialog(run) -> None:
+    if run.mode == "write":
+        st.caption("Written by the agent; community rules for this technique were hidden from it.")
         if run.final_rule_yaml:
-            export_view(run.final_rule_yaml, f"proposal-{run.trace_id[:8]}")
+            st.code(run.final_rule_yaml, language="yaml")
+        else:
+            st.info("The agent produced no valid rule. Nothing to approve.")
+    else:
+        _hardening_diff(run)
+
+
+@st.dialog("How the agent worked", width="large")
+def _trace_dialog(outcome: HardeningOutcome) -> None:
+    run = outcome.run
+    st.markdown(
+        f"{len(run.model_calls)} model calls · {len(run.tool_calls)} tool calls · "
+        f"{run.prompt_tokens + run.completion_tokens:,} tokens · {run.duration_s:.0f}s"
+    )
+    table(
+        [
+            {
+                "#": i,
+                "model": c.model,
+                "ok": "yes" if c.ok else f"NO: {c.error}",
+                "seconds": round(c.latency_ms / 1000, 1),
+                "tokens in/out": f"{c.prompt_tokens}/{c.completion_tokens}",
+                "fallback": "yes" if c.used_fallback else "",
+            }
+            for i, c in enumerate(run.model_calls, start=1)
+        ]
+    )
+    table(
+        [
+            {"#": i, "tool": c.tool, "ok": "yes" if c.ok else f"NO: {c.error}", "ms": c.latency_ms}
+            for i, c in enumerate(run.tool_calls, start=1)
+        ]
+    )
+    if outcome.trace_url:
+        st.markdown(f"[Open the full trace in Langfuse]({outcome.trace_url})")
+    if not run.transcript:
+        st.caption("This run was saved before conversations were recorded.")
+    else:
+        with st.expander("The agent's conversation"):
+            conversation_view(run.transcript)
+    st.caption(
+        f"Run `{run.trace_id}` · model `{run.model}` · prompt `{run.prompt_version}` · result `{run.status}`"
+        + (f" · why it needed review: {md('; '.join(run.reasons))}" if run.reasons else "")
+    )
+    if p := outcome.provenance:
+        commit = (p.git_commit or "unknown") + (" + uncommitted changes" if p.git_dirty else "")
+        st.caption(f"Setup `{p.setup_key}` · code `{p.code_sha}` (commit {commit}) · {p.event_count} events")
 
 
 def _hardening_diff(run) -> None:
@@ -469,6 +441,26 @@ def _shorten(text: str) -> str:
     )
 
 
+@st.dialog("Discard this proposal?")
+def _discard_dialog(runs_dir: Path, trace_id: str, title: str) -> None:
+    st.markdown(
+        f"**{md(title)}** leaves the review queue. Nothing is deleted: the run moves to the "
+        "`discarded` folder, where an admin can restore it."
+    )
+    keys = approver_keys()
+    key = st.text_input("Reviewer key", type="password", key=f"discard_key_{trace_id}", disabled=not keys)
+    if st.button("Discard", type="primary", disabled=not keys):
+        try:
+            who = authenticate(keys, key)
+            discard_run(runs_dir, trace_id, who)
+        except (ReviewAuthError, ValueError) as e:
+            st.error(f"Not discarded: {e}.")
+            return
+        st.session_state["review_message"] = "Discarded; it is no longer in the queue."
+        st.session_state.pop("review_pick", None)
+        st.rerun()
+
+
 def decision_form(runs_dir: Path, outcome: HardeningOutcome, history: list[ReviewDecision]) -> None:
     trace_id = outcome.run.trace_id
     st.markdown("**Your decision**" if not history else "**Decision history**")
@@ -481,8 +473,8 @@ def decision_form(runs_dir: Path, outcome: HardeningOutcome, history: list[Revie
         st.caption("The quality checks did not accept this rule; approving it overrides them, so say why.")
 
     try:
-        keys = parse_reviewer_keys(get_settings().reviewer_keys)
-        off = None if keys else "no reviewer keys are set (DETECTFORGE_REVIEWER_KEYS in .env)"
+        keys = approver_keys()
+        off = None if keys else "no approvers are set up yet (Settings → Approvers)"
     except ValueError as e:
         keys, off = {}, f"the reviewer keys are misconfigured: {e}"
     if off:

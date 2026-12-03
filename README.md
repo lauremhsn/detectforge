@@ -99,13 +99,13 @@ URL (`?page=review`), so a link can be shared. The theme is light and calm, read
 
 | Area | Question it answers |
 |---|---|
-| **Posture** | Where are we weak, and can we prove it? A coverage map by attacker goal (plain technique names, coloured by what your rules catch today), **What to work on next** ranked by risk, cards per technique, the before/after chart and every rule |
-| **Threats** | A new threat came in: are we covered? One-click examples and threat-report templates (including an injected one); a verdict per technique and the next step |
-| **Rules** | Pick a rule (by technique name, SigmaHQ search, or **import your own Sigma files**) → test it: every attack and its disguises, **with the text the rule looks for highlighted**, so you see exactly why a variant slips past → harden it (the agent, with its cost shown first, or by hand) with a before/after grid on the same events; export as Sigma or a SIEM query (Elastic EQL/Lucene, Splunk, Microsoft KQL) |
-| **Review** | Is this safe to ship? One card per rule (attempts grouped); a badge for the path (hardened a community rule / written from scratch); a found → changed → result story; unseen variations as bars; checks as pass/fail chips; a check against everyday legitimate commands **outside the test data**; Approve / Reject with your reviewer key |
-| **Reports** | A report for a manager or an engineer: pick the sections, preview, download Markdown |
-| **Lab** | The research side, kept apart: the three evaluation arms with what each number means, agent metrics, the budget ablation, prompt versions, failures, every run, and the test-bench setting |
-| **Settings** | Who can approve (names only, never keys), how keys are issued and protected, what the workspace contains, the quality-check thresholds |
+| **Posture** | Where are we weak, and can we prove it? Weak rules fixed and the headline numbers, a coverage map by attacker goal (one colour key: all caught, mostly caught, mostly missed, not tested), how hardening changed coverage, and the open gaps ranked by risk; a downloadable coverage report |
+| **Threats** | A new threat came in: are we covered? One-click examples (including an injected report); techniques grouped by verdict (not covered, evadable, not measured, covered), one row each with its next step |
+| **Rules** | Three steps shown as a progress bar. 1: every SigmaHQ rule in a paginated table (filter by technique and keywords; **import your own Sigma files** or a sample); click a rule to test it, or use its row icons for details and recorded results. 2: every attack and its disguises, **with the text the rule looks for highlighted**, so you see why a variant slips past. 3: harden it with the agent (default) or edit it yourself; each tested candidate is recorded with the rule's results. YAML and export (Sigma, Elastic EQL/Lucene, Splunk, Microsoft KQL) behind icons |
+| **Review** | Is this safe to ship? An inbox of proposals (attempts grouped); for each, a verdict, three numbers, unseen disguises by type, quality checks as chips (full list behind an icon), a check against everyday commands **outside the test data**, then Approve / Reject with your reviewer key. What changed, the agent's trace and the export sit behind icons |
+| **Reports** | A report for a manager or an engineer: choose the reader and the sections, see the preview, download Markdown |
+| **Lab** | The research side, kept apart: the three evaluation arms with what each number means, agent metrics, the budget ablation, prompt versions, failures, and every run (paginated) |
+| **Settings** | Approvers (names only, never keys) and adding one (a key generated once for the admin's secret config), how approval works, roles, what the workspace contains, the quality-check thresholds |
 
 Approved rules are written to `data/runs/approved/`. A guided demo is in [demo/README.md](demo/README.md).
 

@@ -70,23 +70,24 @@ def test_every_section_renders_and_says_what_it_is_for(data_dir, page):
     assert [o.split("  (")[0] for o in menu.options] == titles
     assert menu.value == page
     assert at.query_params["page"] == page  # every area has its own shareable URL
-    assert (at.title or page == "home") and at.caption  # each area opens with its name and purpose
+    assert page == "home" or (at.title and at.title[0].proto.help)  # name, and its purpose behind (?)
 
 
-def test_pipeline_status_shows_done_or_pending_only(data_dir):
-    lab = open_app("operations")  # "About" lives in the Lab
-    text = [m.value for m in lab.markdown]
-    assert any("✅" in s for s in text) and any(s.endswith("— pending") for s in text)
+def test_lab_has_no_planning_words(data_dir):
+    lab = open_app("operations")
     page_text = " ".join(e.value for e in [*lab.markdown, *lab.caption, *lab.sidebar.markdown])
     assert not re.search(r"\bW\d\b|\bweek\b", page_text, re.IGNORECASE)
 
 
 def test_fixture_rule_flows_to_test_and_harden(data_dir):
     app = open_app("rules")
-    fixture = next(s for s in app.selectbox if s.label == "Fixture rule")
+    assert next(b for b in app.button if b.key == "step_test").disabled  # can't skip picking a rule
+    app.session_state["import_how"] = "Sample rule"
+    app.run()
+    fixture = next(s for s in app.selectbox if s.label == "Sample")
     fixture.set_value(FIXTURES / "rules" / "schtasks_create_literal.yml").run()
     next(b for b in app.button if b.label == "Use fixture").click().run()
-    assert app.radio(key="rules_step").value == "test"  # picking a rule moves on to testing it
+    assert app.session_state["rules_step"] == "test"  # picking a rule moves on to testing it
     assert app.session_state["bench_technique"] == "T1053.005"  # tested on its own technique, no setting
     assert not app.exception
 
@@ -95,10 +96,13 @@ def test_fixture_rule_flows_to_test_and_harden(data_dir):
     assert ("Disguised versions caught", "25%") in metrics
 
     next(b for b in app.button if b.label == "Harden it →").click().run()
+    next(b for b in app.button if b.label == "Edit it yourself instead").click().run()
     robust = (FIXTURES / "rules" / "schtasks_create_robust.yml").read_text(encoding="utf-8")
     app.text_area(key="after_editor").set_value(robust).run()
-    assert ("Disguised versions caught", "100%") in [(m.label, m.value) for m in app.metric]
-    assert any("Newly detected attacks" in s.value for s in app.success)
+    next(b for b in app.button if b.key == "test_candidate").click().run()
+    assert not app.exception
+    recorded = [i for items in app.session_state["rule_results"].values() for i in items]
+    assert {"what": "your candidate", "caught": "100%"}.items() <= recorded[-1].items()
 
 
 def test_cloud_requirements_match_pyproject():
@@ -145,6 +149,7 @@ def test_review_shows_a_run_and_records_approval(data_dir, load_rule_text, fixtu
     assert not at.exception
 
     assert any("Ready for your decision" in s.value for s in at.success)  # the verdict comes first
+    next(b for b in at.button if b.key.startswith("diff_")).click().run()  # the change, behind an icon
     assert any(c.language == "diff" and "+    CommandLine|contains: 'create'" in c.value for c in at.code)
     metrics = {m.label: m.value for m in at.metric}
     assert metrics["Unseen disguises caught"] == "100%" and " of " in metrics["Quality checks passed"]
@@ -221,9 +226,11 @@ def test_review_shows_a_written_rule_as_new_not_as_a_change(data_dir, fixture_ev
     at = open_app("review")
     assert not at.exception
 
-    page = " ".join(m.value for m in at.markdown)
-    assert "**Written by the agent.**" in page and "What changed" not in page
-    assert "were hidden from it" in page  # not "no community rule existed": in the write arm they're hidden
+    next(b for b in at.button if b.key.startswith("diff_")).click().run()
+    assert not any(c.language == "diff" for c in at.code)  # a new rule, not a change
+    assert any(
+        "were hidden from it" in c.value for c in at.caption
+    )  # not "no community rule existed": in the write arm they're hidden
     shown = outcome.run.final_rule_yaml.strip()  # the written rule with its metadata stamped by code
     assert any(c.language == "yaml" and c.value.strip() == shown for c in at.code)
     assert any("Wrote a new rule" in c.value for c in at.caption)  # the found → changed → result story
@@ -232,13 +239,13 @@ def test_review_shows_a_written_rule_as_new_not_as_a_change(data_dir, fixture_ev
 
 def test_agent_button_is_off_by_default(data_dir):
     app = open_app("rules")
-    fixture = next(s for s in app.selectbox if s.label == "Fixture rule")
-    fixture.set_value(fixture.options[0]).run()
+    app.session_state["import_how"] = "Sample rule"
+    app.run()
     next(b for b in app.button if b.label == "Use fixture").click().run()
-    app.radio(key="rules_step").set_value("harden").run()
-    button = next(b for b in app.button if b.label == "Ask the agent to harden this rule")
+    next(b for b in app.button if b.key == "harden_top").click().run()
+    button = next(b for b in app.button if b.label == "Harden with the agent")
     assert button.disabled
-    assert any("switched off" in c.value for c in app.caption)
+    assert any("turned off" in c.value for c in app.caption)
 
 
 def test_review_shows_the_agents_conversation(data_dir, load_rule_text, fixture_events):
@@ -247,8 +254,7 @@ def test_review_shows_the_agents_conversation(data_dir, load_rule_text, fixture_
     _saved_run(data_dir / "runs", load_rule_text, fixture_events)
     get_settings.cache_clear()
     at = open_app("review")
-    toggle = next(t for t in at.toggle if t.label == "Show the agent's conversation")
-    toggle.set_value(True).run()
+    next(b for b in at.button if b.key.startswith("trace_")).click().run()  # the trace, behind an icon
     page = " ".join(m.value for m in at.markdown)
     assert "Instructions given to the agent" in page and "Step 1: the agent" in page
     assert "calls `run_tuning_set`" in page and "calls `submit`" in page
@@ -268,6 +274,7 @@ def test_old_runs_without_a_conversation_still_open(data_dir, load_rule_text, fi
     get_settings.cache_clear()
     at = open_app("review")
     assert not at.exception
+    next(b for b in at.button if b.key.startswith("trace_")).click().run()
     assert any("saved before conversations were recorded" in c.value for c in at.caption)
 
 

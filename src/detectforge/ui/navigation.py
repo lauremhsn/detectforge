@@ -52,7 +52,7 @@ def open_rule(rule_yaml: str, label: str, techniques: list[str], step: str = "te
     available = st.session_state.get("available_techniques", [])
     if match := next((t for t in techniques if t in available), None):
         st.session_state["bench_technique"] = match
-    st.session_state["rules_step"] = step
+    st.session_state.update(rules_step=step, rules_reached=step, manual_edit=False)
     go("rules")
 
 
@@ -105,6 +105,5 @@ def menu(pending: int) -> str:
 
 
 def header(key: str, purpose: str) -> None:
-    """Every area opens with its name and what it's for, in one line, so nobody has to guess."""
-    st.title(BY_KEY[key].title)
-    st.caption(purpose)
+    """Every area opens with its name; what it's for sits behind the (?) icon, not in the page."""
+    st.title(BY_KEY[key].title, help=purpose)

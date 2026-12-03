@@ -36,6 +36,21 @@ def _cell(value: object) -> str:
     return md(str(value).replace("\n", " "))
 
 
+def paginate(items: list, key: str, sizes: tuple[int, ...] = (10, 25, 50)) -> list:
+    """Show items a page at a time, with previous/next and a rows-per-page choice (default 10)."""
+    size = st.session_state.get(f"{key}_size", sizes[0])
+    pages = max(1, -(-len(items) // size))
+    page = min(st.session_state.get(f"{key}_page", 1), pages)
+    with st.container(horizontal=True, gap="small", vertical_alignment="center"):
+        st.caption(f"{len(items)} · page {page} of {pages}")
+        st.button("", icon=":material/chevron_left:", key=f"{key}_prev", disabled=page <= 1, type="tertiary",
+                  on_click=st.session_state.update, kwargs={f"{key}_page": page - 1})  # fmt: skip
+        st.button("", icon=":material/chevron_right:", key=f"{key}_next", disabled=page >= pages,
+                  type="tertiary", on_click=st.session_state.update, kwargs={f"{key}_page": page + 1})  # fmt: skip
+        st.selectbox("Rows", sizes, key=f"{key}_size", label_visibility="collapsed", width=90)
+    return items[(page - 1) * size : page * size]
+
+
 def pct(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.0%}"
 
@@ -54,6 +69,37 @@ def delta_pct(before: float | None, after: float | None) -> str | None:
 
 
 _SIEM_LABELS = {"eql": "Elastic EQL", "lucene": "Elastic Lucene", "splunk": "Splunk", "kql": "Microsoft KQL"}
+
+
+@st.dialog("Rule (Sigma YAML)", width="large")
+def _yaml_dialog(rule_yaml: str) -> None:
+    st.code(rule_yaml, language="yaml")  # the copy icon sits on the code block
+
+
+def yaml_button(rule_yaml: str, name: str) -> None:
+    """A quiet icon that opens the rule's YAML in a dialog, with copy."""
+    if st.button(
+        "", icon=":material/code:", key=f"yaml_{name}", type="tertiary", help="View the rule (YAML)"
+    ):
+        _yaml_dialog(rule_yaml)
+
+
+def export_button(rule_yaml: str, name: str) -> None:
+    """A quiet icon with the export formats behind it."""
+    with st.popover("", icon=":material/ios_share:", help="Export to Sigma or a SIEM query"):
+        st.download_button("Sigma YAML", rule_yaml, file_name=f"{name}.yml", key=f"dlp_{name}",
+                           icon=":material/download:")  # fmt: skip
+        target = st.segmented_control(
+            "SIEM", list(_SIEM_LABELS), format_func=_SIEM_LABELS.get, default="eql", key=f"exp_{name}",
+            help="Elastic EQL is proven identical in a real Elasticsearch. Lucene is case-sensitive on "
+            "command lines. Splunk and Microsoft KQL come from the official Sigma converters and haven't "
+            "been run in a live Splunk or Sentinel.",
+        )  # fmt: skip
+        if target:
+            try:
+                st.code("\n".join(convert_rule(rule_yaml, target)), language=None, wrap_lines=True)
+            except (RuleError, ValueError) as e:
+                st.caption(f"Can't convert this rule: {md(e)}")
 
 
 def export_view(rule_yaml: str, name: str) -> None:
@@ -136,18 +182,20 @@ h1 { font-size: 1.9rem !important; padding-top: 0.4rem !important; }
   color: #1F2328; font-weight: 650;
 }
 
-.st-key-stepper label[data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {
-  display: none;
-}
-.st-key-stepper [role="radiogroup"] { gap: 0.4rem; }
-.st-key-stepper label[data-testid="stRadioOption"] {
-  padding: 0.45rem 1rem; margin: 0; border-radius: 999px; cursor: pointer; border: 1px solid #D8D1C6;
-}
-.st-key-stepper label[data-testid="stRadioOption"] p { color: #5B5348; font-weight: 500; }
-.st-key-stepper label[data-testid="stRadioOption"][data-selected="true"] {
-  background: #C2551F; border-color: #C2551F;
-}
-.st-key-stepper label[data-testid="stRadioOption"][data-selected="true"] p { color: #FFFFFF; }
+/* Report preview: a white page. */
+.st-key-report_paper { background: #FFFFFF; padding: 1rem 1.6rem; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+/* Rule table rows (Rules page): one thin line per row, title as a link-like button. */
+[class*="st-key-row_"] { border-bottom: 1px solid #E3DDD3; padding: 0.05rem 0; }
+[class*="st-key-row_"] [data-testid="stVerticalBlock"] { gap: 0; }
+[class*="st-key-pick_"] button { justify-content: flex-start; text-align: left; color: #1F2328; }
+[class*="st-key-pick_"] button:hover { color: #C2551F; }
+.st-key-stepper { padding: 0.2rem 0 0.6rem; border-bottom: 1px solid #E3DDD3; margin-bottom: 0.6rem; }
+.st-key-stepper button { border-radius: 999px; padding: 0.3rem 1rem; white-space: nowrap; }
+.st-key-stepper button:disabled { opacity: 0.5; background: #F1EEE8; }
+.st-key-stepper [class*="st-key-done_"] button { border-color: #2F7D4F; color: #2F7D4F; }
+.st-key-stepper .sl { height: 3px; border-radius: 2px; background: #E3DDD3; min-width: 2rem; }
+.st-key-stepper .sl.on { background: #2F7D4F; }
+.st-key-stepper .sl.now { background: linear-gradient(90deg, #2F7D4F, #C2551F); }
 
 .st-key-inbox [role="radiogroup"] { gap: 0; width: 100%; }
 .st-key-inbox [role="radiogroup"] > div {
