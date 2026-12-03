@@ -1,0 +1,52 @@
+# A local SIEM for the demo: Elasticsearch + Kibana (Elastic Security), on this machine only.
+#   docker compose -f docker-compose.siem.yml up -d
+#   df scripts/siem_demo.py            # push approved rules, load logs, list the alerts
+#   open http://localhost:5601  (user elastic, password below)  → Security → Alerts
+#   docker compose -f docker-compose.siem.yml down -v   # remove everything
+# Security is on (Kibana's detection engine needs it) but without TLS: local use only, ports bound to
+# 127.0.0.1. The password is a local default; set SIEM_PASSWORD to change it.
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    environment:
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=${SIEM_PASSWORD:-detectforge-local}
+      - xpack.security.enabled=true
+      - xpack.security.http.ssl.enabled=false
+      - xpack.license.self_generated.type=basic
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:${SIEM_PASSWORD:-detectforge-local} http://localhost:9200/_cluster/health | grep -qv '\"status\":\"red\"'"]
+      interval: 10s
+      retries: 30
+
+  # Kibana logs in as the built-in kibana_system user, whose password must be set once.
+  kibana-password:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    command: >
+      curl -sf -X POST -u elastic:${SIEM_PASSWORD:-detectforge-local}
+      -H "Content-Type: application/json"
+      http://elasticsearch:9200/_security/user/kibana_system/_password
+      -d '{"password":"${SIEM_PASSWORD:-detectforge-local}"}'
+    restart: "no"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.15.3
+    depends_on:
+      kibana-password:
+        condition: service_completed_successfully
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=${SIEM_PASSWORD:-detectforge-local}
+      # Needed by detection rules (alerting); local demo values, not secrets of any real system.
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=detectforge-local-demo-key-0000000001
+      - XPACK_SECURITY_ENCRYPTIONKEY=detectforge-local-demo-key-0000000002
+      - XPACK_REPORTING_ENCRYPTIONKEY=detectforge-local-demo-key-0000000003
+    ports:
+      - "127.0.0.1:5601:5601"

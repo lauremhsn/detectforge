@@ -1,0 +1,458 @@
+{
+  "events": {
+    "attack": 1078,
+    "lookalike": 58,
+    "normal": 1488
+  },
+  "summary": {
+    "approved": {
+      "kibana_rules": 46,
+      "rules_alerting": 46,
+      "rules_alerting_on_real_normal_activity": 1,
+      "alerts_on_real_normal_activity": 1,
+      "alerts_on_lookalikes": 8,
+      "alerts_on_attacks": 1143
+    },
+    "rejected": {
+      "kibana_rules": 71,
+      "rules_alerting": 71,
+      "rules_alerting_on_real_normal_activity": 19,
+      "alerts_on_real_normal_activity": 102,
+      "alerts_on_lookalikes": 70,
+      "alerts_on_attacks": 3125
+    }
+  },
+  "failed": [
+    "approved bbf37648: regex '(?i)[/-][rc]\\\\b.*<.*\\\\.(cmd|bat)(\\\\s|[\"\\']?$)' can't run in Elastic EQL: \\b inside the pattern is not supported; anchors (^, $) inside the pattern are matched as literal text",
+    "approved d63f855b: regex '(?i)[/-]v\\\\b.*[/-]d\\\\b|[/-]d\\\\b.*[/-]v\\\\b' can't run in Elastic EQL: \\b inside the pattern is not supported",
+    "approved ddcd7f49: regex '(?i)(?:^|\\\\s)[^\\\\x00-\\\\x7F]{4}(?:\\\\s|$)' can't run in Elastic EQL: \\x inside the pattern is not supported",
+    "approved eb90b8e2: regex '(?i)\\\\bconfig\\\\b.*\\\\bstart\\\\s*=\\\\s*disabled\\\\b' can't run in Elastic EQL: \\b inside the pattern is not supported",
+    "rejected 32508c45: regex '[\\\\s/\\\\\\\\\\\\u2013\\\\u2014\\\\u2212-]verifyctl\\\\b' can't run in Elastic EQL: \\u inside the pattern is not supported",
+    "rejected 6c205f55: duplicate key 'CommandLine|re' on line 23: YAML keeps only the last one, so the earlier condition would be silently dropped. Put the conditions in separate selections and combine them in the condition (e.g. 'sel_a and sel_b').",
+    "rejected e7892176: regex 'wmic\\\\.exe.*\\\\bdelete\\\\b' can't run in Elastic EQL: \\b inside the pattern is not supported",
+    "rejected fcb1efe7: regex '(?i)reg(?:\\\\.exe)?\\\\s+\\\\S+\\\\s+(?:hklm|hkey_local_machine)\\\\\\\\(?:system|sam|security)\\\\b' can't run in Elastic EQL: inline flags and lookarounds ((?...)) are matched as literal text"
+  ],
+  "per_rule": {
+    "[DetectForge rejected] Inhibit System Recovery via wbadmin Delete System State Backup (feb9e529-0)": {
+      "attack": 2
+    },
+    "[DetectForge rejected] Shadow Copies Deletion Using Operating Systems Utilities (fdc80c53-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via bcdedit (fdb2c4ba-0)": {
+      "attack": 16
+    },
+    "[DetectForge rejected] Suspicious Rundll32 Execution for Code Execution via DLL Functions (f8f9b060-0)": {
+      "normal": 1,
+      "attack": 40,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via Volume Shadow Copy and Backup Deletion (f3244942-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] PowerShell Download Cradle Execution (ebbb019c-0)": {
+      "attack": 75
+    },
+    "[DetectForge rejected] Direct Autorun Keys Modification (ea97a383-0)": {
+      "normal": 1,
+      "attack": 41,
+      "lookalike": 3
+    },
+    "[DetectForge rejected] Potential Persistence Attempt Via Run Keys Using Reg.EXE (ea91b1ce-0)": {
+      "attack": 41,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via Bcdedit Boot Configuration Modification (ea8ca35d-0)": {
+      "attack": 16
+    },
+    "[DetectForge rejected] Inhibit System Recovery via bcdedit - Debug 2 (e8f4cfda-0)": {
+      "normal": 62,
+      "attack": 20,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Windows Service Creation via sc.exe (e7c27a46-0)": {
+      "attack": 15
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (e6df4a72-0)": {
+      "attack": 12
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe with System Privileges on Startup (df881310-0)": {
+      "attack": 14
+    },
+    "[DetectForge rejected] Windows Service Creation via sc.exe (de953457-0)": {
+      "attack": 15,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Registry Run Key Persistence via reg.exe (dc9b3a31-0)": {
+      "attack": 37,
+      "lookalike": 3
+    },
+    "[DetectForge rejected] Persistence via Registry Run Keys (d8775415-0)": {
+      "attack": 35,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Potential Persistence Attempt Via Run Keys Using Reg.EXE (d1a621c3-0)": {
+      "normal": 4,
+      "attack": 41,
+      "lookalike": 4
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe for Persistence (c8983d3b-0)": {
+      "attack": 12
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (c60d61e2-0)": {
+      "normal": 1,
+      "attack": 39,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Disable Audit Policy via auditpol.exe (c24f57ee-0)": {
+      "attack": 191
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (beb5e349-0)": {
+      "normal": 1,
+      "attack": 53,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] WMI Command Line Format XSL Execution (b649deae-0)": {
+      "attack": 3
+    },
+    "[DetectForge rejected] Registry Run Key Modification via reg.exe (b155d0e0-0)": {
+      "attack": 41,
+      "lookalike": 3
+    },
+    "[DetectForge rejected] Audit Policy Modification via auditpol.exe - Disable Audit Categories (af124112-0)": {
+      "attack": 131
+    },
+    "[DetectForge rejected] PowerShell Encoded Command Execution (aeaa2273-0)": {
+      "attack": 56
+    },
+    "[DetectForge rejected] Suspicious Scheduled Task Creation via schtasks.exe (adb6111f-0)": {
+      "attack": 33
+    },
+    "[DetectForge approved] Suspicious File Download via MpCmdRun (046859df-0)": {
+      "attack": 3
+    },
+    "[DetectForge approved] Schtasks Creation Or Modification With SYSTEM Privileges (1045b6d8-0)": {
+      "attack": 16
+    },
+    "[DetectForge approved] Suspicious Cmd Input Redirection from File (16932637-0)": {
+      "attack": 1
+    },
+    "[DetectForge approved] Suspicious MSHTA Execution with Script Protocol Handler (18e48684-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Certutil Download with Verifyctl and Split (266ab3f5-0)": {
+      "attack": 66
+    },
+    "[DetectForge approved] LSASS Memory Dump via Rundll32 and Comsvcs.dll (2b1e6412-0)": {
+      "attack": 4,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Process Creation Attempt via Wmic.EXE (38b37539-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Esentutl Copying Browser Credential Databases (40952cb8-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Esentutl Extracts Browser Credential Database (44f9235d-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Suspicious Execution of Powershell with Base64 (4b540bf5-0)": {
+      "attack": 60
+    },
+    "[DetectForge approved] Suspicious Command Execution via CMD Input Redirection (4ebed38c-0)": {
+      "attack": 1
+    },
+    "[DetectForge approved] Certutil Download with VerifyCTL - Potential Obfuscation (50cbd4a8-0)": {
+      "attack": 66
+    },
+    "[DetectForge approved] Suspicious Execution of Powershell with Base64 (55d03962-0)": {
+      "attack": 60
+    },
+    "[DetectForge approved] Schtasks Creation Or Modification With SYSTEM Privileges (5e0d2c45-0)": {
+      "attack": 14
+    },
+    "[DetectForge approved] WMIC Process Call Create - Remote Process Creation (5e24a6db-0)": {
+      "attack": 9
+    },
+    "[DetectForge approved] Ingress Tool Transfer via MpCmdRun DownloadFile (5f1c1978-0)": {
+      "attack": 3
+    },
+    "[DetectForge approved] Suspicious MSI Package Installation from Remote URL via msiexec (660e4538-0)": {
+      "attack": 11
+    },
+    "[DetectForge approved] Esentutl Copying Browser Credential Databases (6b26f3aa-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Wbadmin Delete System State Backup - Inhibit System Recovery (6b8aa500-0)": {
+      "attack": 1
+    },
+    "[DetectForge approved] Registry Save or Export of Sensitive System Hives (SAM, SYSTEM, SECURITY) (70ab6ca6-0)": {
+      "normal": 1,
+      "attack": 66
+    },
+    "[DetectForge approved] Windows Defender MpCmdRun DownloadFile Ingress Tool Transfer (776fdb3b-0)": {
+      "attack": 3
+    },
+    "[DetectForge approved] Persistence via Registry Run Keys (T1547.001) (8e3abcbe-0)": {
+      "attack": 41,
+      "lookalike": 1
+    },
+    "[DetectForge approved] LSASS Memory Dump via Rundll32 and Comsvcs.dll (9069a214-0)": {
+      "attack": 4,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Regsvr32 Execution with Remote Scriptlet (91d757f1-0)": {
+      "attack": 129
+    },
+    "[DetectForge approved] Registry Hive Dump via reg.exe - SAM, SYSTEM, SECURITY (979f5cc0-0)": {
+      "attack": 66
+    },
+    "[DetectForge approved] Schtasks Creation Or Modification With SYSTEM Privileges (9841ad89-0)": {
+      "attack": 16
+    },
+    "[DetectForge approved] WMI Command Line with XSL Format for Code Execution (9ba8b68c-0)": {
+      "attack": 3
+    },
+    "[DetectForge approved] Process Creation Attempt via Wmic.EXE (9f338450-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Process Creation Attempt via Wmic.EXE (a3c55e7e-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Regsvr32 Remote Scriptlet Execution (a8c9d7c4-0)": {
+      "attack": 129
+    },
+    "[DetectForge approved] Suspicious WMIC XSL Stylesheet Execution (b70dab39-0)": {
+      "attack": 3
+    },
+    "[DetectForge approved] Wbadmin Delete System State Backup (c70bb5be-0)": {
+      "attack": 1
+    },
+    "[DetectForge approved] LSASS Memory Dump via Rundll32 and Comsvcs.dll (c770fee2-0)": {
+      "attack": 4,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Windows Service Creation via sc.exe (c932ded3-0)": {
+      "attack": 15
+    },
+    "[DetectForge approved] Suspicious Execution of Powershell with Base64 (ca669e6a-0)": {
+      "attack": 60
+    },
+    "[DetectForge approved] Suspicious MsiExec Install from HTTP URL (cc4e51b7-0)": {
+      "attack": 11
+    },
+    "[DetectForge approved] Windows Service Creation via sc.exe (cde435fe-0)": {
+      "attack": 15
+    },
+    "[DetectForge approved] Suspicious BITSAdmin Download Activity (ce280c21-0)": {
+      "attack": 47,
+      "lookalike": 1
+    },
+    "[DetectForge approved] Regsvr32 Remote Scriptlet Execution (cf342eb4-0)": {
+      "attack": 129
+    },
+    "[DetectForge approved] Esentutl Extracting Browser Credentials (dd038af3-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Suspicious MSHTA JavaScript Execution (e027787e-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Mshta Execution With JavaScript Protocol and Script Moniker (e5110bb7-0)": {
+      "attack": 4
+    },
+    "[DetectForge approved] Wbadmin Delete System State Backup (e67db2a5-0)": {
+      "attack": 1
+    },
+    "[DetectForge approved] Windows Service Creation via sc.exe (ea913440-0)": {
+      "attack": 15
+    },
+    "[DetectForge approved] Suspicious MsiExec Install from Remote URL (edfcd4fe-0)": {
+      "attack": 11
+    },
+    "[DetectForge approved] Esentutl Used to Extract Browser Credentials (fa48e01d-0)": {
+      "attack": 4
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (05bf629c-0)": {
+      "attack": 14
+    },
+    "[DetectForge rejected] Inhibit System Recovery via Bcdedit (06d6aadc-0)": {
+      "attack": 16
+    },
+    "[DetectForge rejected] Registry Run Key Persistence via reg.exe (06fb014f-0)": {
+      "attack": 33,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] PowerShell Encoded Command Execution (10fd8369-0)": {
+      "attack": 61
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (13bf08a0-0)": {
+      "normal": 1,
+      "attack": 55,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (1bd90d00-0)": {
+      "normal": 1,
+      "attack": 47,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Service Stopped or Disabled via sc.exe (25c19b94-0)": {
+      "lookalike": 1,
+      "attack": 2
+    },
+    "[DetectForge rejected] Persistence via Registry Run Keys (T1547.001) (2b87ed68-0)": {
+      "normal": 4,
+      "attack": 41,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via bcdedit (33edb231-0)": {
+      "attack": 16
+    },
+    "[DetectForge rejected] Registry Run Keys Modification via reg.exe (36e53315-0)": {
+      "attack": 37,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Suspicious BITSAdmin Usage for File Download (3b25e1e0-0)": {
+      "attack": 35,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Disable Security Service via sc.exe (3d721cbe-0)": {
+      "attack": 1
+    },
+    "[DetectForge rejected] Registry Run Keys Modification via reg.exe (40679f62-0)": {
+      "normal": 1,
+      "attack": 41,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Suspicious BITSAdmin File Download from External Source (40db7f17-0)": {
+      "attack": 39
+    },
+    "[DetectForge rejected] Registry Hive Dump via reg.exe for Credential Access (41a06a58-0)": {
+      "normal": 7,
+      "attack": 66
+    },
+    "[DetectForge rejected] Rundll32 Suspicious DLL Execution - T1218.011 (45a3df38-0)": {
+      "normal": 1,
+      "attack": 40,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery - Shadow Copy Deletion (474bd609-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] WMIC Process Call Create - Remote Process Creation (4b604590-0)": {
+      "attack": 9
+    },
+    "[DetectForge rejected] Ingress Tool Transfer - Suspicious File Download via Windows Utilities (4d31a380-0)": {
+      "attack": 326,
+      "lookalike": 4
+    },
+    "[DetectForge rejected] Disable Windows Event Logging via wevtutil (50135367-0)": {
+      "normal": 1,
+      "attack": 7,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Dumping of Sensitive Hives Via Reg.EXE (55f1a9a7-0)": {
+      "normal": 8,
+      "attack": 66
+    },
+    "[DetectForge rejected] Ingress Tool Transfer - Windows Built-in Download Utilities (5a7d3a82-0)": {
+      "attack": 170,
+      "lookalike": 4
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (5b09be0b-0)": {
+      "attack": 14
+    },
+    "[DetectForge rejected] Inhibit System Recovery via Volume Shadow Copy Deletion (5c1699e5-0)": {
+      "attack": 10,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] PowerShell Encoded Command Execution (5f46b05d-0)": {
+      "attack": 56
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (603d10de-0)": {
+      "normal": 1,
+      "attack": 47,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] PowerShell Download Cradle with AppPathBypass Execution (634e3a77-0)": {
+      "attack": 75
+    },
+    "[DetectForge rejected] WMIC Process Call Create - Remote Process Execution (642b4b10-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] PowerShell Download Cradle with Invoke-AppPathBypass Execution (650efb4c-0)": {
+      "attack": 75
+    },
+    "[DetectForge rejected] Disable Windows Audit Policy via auditpol (67c8bd27-0)": {
+      "attack": 127
+    },
+    "[DetectForge rejected] Windows Service Creation via sc.exe (69ea69a4-0)": {
+      "attack": 15,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Windows Event Log Tampering via wevtutil (6d4b0906-0)": {
+      "normal": 1,
+      "attack": 7,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Rundll32 Signed Binary Proxy Execution (6e31826e-0)": {
+      "normal": 1,
+      "attack": 40,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Event Log Tampering via wevtutil.exe (7028c71b-0)": {
+      "normal": 1,
+      "attack": 7,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery - Shadow Copy and Backup Deletion (78c04080-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via Volume Shadow Copy or Backup Deletion (8817b575-0)": {
+      "attack": 7,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Registry Run Keys Modification via Reg.exe (90763e55-0)": {
+      "attack": 35,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Credential Access via esentutl.exe Database Copy (93ec1605-0)": {
+      "attack": 4,
+      "lookalike": 2
+    },
+    "[DetectForge rejected] Ingress Tool Transfer - Suspicious File Download via System Utilities (9818cefa-0)": {
+      "attack": 301,
+      "lookalike": 4
+    },
+    "[DetectForge rejected] Shadow Copies Deletion Using Operating Systems Utilities (999f6ea6-0)": {
+      "attack": 9,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Inhibit System Recovery via bcdedit (9ff1fe18-0)": {
+      "attack": 16
+    },
+    "[DetectForge rejected] Scheduled Task Creation via schtasks.exe (a1284df7-0)": {
+      "attack": 27
+    },
+    "[DetectForge rejected] Registry Run Keys Persistence via reg.exe (a20e4f2f-0)": {
+      "attack": 31,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Registry Run/RunOnce Persistence via reg.exe (a8bb8c8c-0)": {
+      "attack": 35,
+      "lookalike": 1
+    },
+    "[DetectForge rejected] Registry Run Keys Persistence via reg.exe (ab86cfdf-0)": {
+      "normal": 4,
+      "attack": 41,
+      "lookalike": 4
+    }
+  }
+}
