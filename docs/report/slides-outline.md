@@ -2,8 +2,7 @@
 
 About 15 minutes of slides plus an 8-minute live demo, then questions. One idea per slide; the
 visual carries it and the words are the speaker notes. Numbers are from the test split, run once after
-the prompts were frozen; **[final]** marks a number to refresh from the three-arm runner after the
-corpus run. Theme: the app's "forge" palette (warm stone background, charcoal ink, ember accent, steel
+the prompts were frozen, as counted by the official three-arm runner (each disguised attack once). Theme: the app's "forge" palette (warm stone background, charcoal ink, ember accent, steel
 blue), so the slides and the live demo look like one product.
 
 ---
@@ -19,8 +18,10 @@ blue), so the slides and the live demo look like one product.
 - Visual: one command, three versions: `schtasks /create …` caught; `schtasks /"create" …` and
   `schtasks -create …` missed. Windows runs all three the same.
 - Number: 129 of 292 widely used Sigma rules beaten by five simple tricks (Uetz et al., USENIX Security 2024).
-- Number: in our library, community rules as published catch **82%** of disguised attacks they were
-  never tested on; 10 of 24 measured rules can be slipped past.
+- Number: in our library, community rules as published catch **83%** of unseen disguises; 10 of 24
+  measured rules can be slipped past.
+- Number: across the whole pinned SigmaHQ Windows set, **27 of the 45** published rules that fire on
+  our attacks can be evaded (below 80%), e.g. *Dumping of Sensitive Hives Via Reg.EXE* at 0%.
 - Expert view: Ali Al Azwar (security practitioner, AUB security lab instructor) confirmed community rules are what
   teams run, are weakest on Windows, and that writing rules by hand is slow and painful.
 
@@ -49,7 +50,7 @@ blue), so the slides and the live demo look like one product.
 - Visual: the architecture diagram (docs/architecture.md): intake → SigmaHQ index → harness (our Sigma
   matcher) → agent with 5 tools → 16-check quality gate → review queue → export; tracing and
   provenance underneath.
-- Say: everything that judges is deterministic and tested (393 tests); the model only proposes.
+- Say: everything that judges is deterministic and tested (450 tests); the model only proposes.
 
 ## 7. How we evaluate (the professor's question)
 **Judged on what the agent never saw.**
@@ -61,15 +62,20 @@ blue), so the slides and the live demo look like one product.
 ## 8. Results: hardening
 **Better where it was needed, without new false alarms.**
 - Visual: before/after bars.
-- Numbers: agent effect on the rules it worked on **50% → 72%** of unseen variations (3 rules, 9 runs,
-  0 new false alarms); system view over all 15 test rules **82% → 86%** (12 rules needed nothing).
-  **[final]**
-- Honest line: one rule gained in 2 of 3 runs and not the third; one gained only on what it saw.
+- Numbers: the rules the agent hardened go from **36% → 73%** of unseen disguises (they doubled), with
+  **0 new false alarms**; on stacked tricks **14% → 64%**. Over all test rules **83% → 88%** unseen
+  (94% on all variations), because most rules needed nothing.
+- Honest line: across all disguises the gain is statistically significant (bootstrap over rules,
+  p = 0.035); on unseen disguises alone it is a trend (p = 0.35, n = 15 rules). One rule gained in 2
+  of 3 runs and not the third.
+- Cheap baselines for contrast: normalising the input (no model) reaches 87%; hardening 94%.
 
 ## 9. Results: writing from scratch
-**0% → 78% with the community rules hidden.**
-- Visual: bars for written with variations (72%) and zero-shot (95%), with the caveat.
-- Numbers: 45 of 54 passed the checks, 27 approved by a reviewer. **[final]**
+**Nothing → 76% of unseen disguises, with the community rules hidden.**
+- Visual: bars for community (83%), hardened (88%) and written (76%), unseen disguises.
+- Numbers: 45 of 54 passed the checks, 27 approved by a reviewer. Written rules overfit the variations
+  they saw (+25% tune vs unseen gap, significant); hardened ones much less. So hardening first, writing
+  only as a fallback, is the right order.
 - Say: zero-shot looks better only because its unseen variations are mostly the easy type; the main
   weakness of writing is generalising to disguises it never saw (16 of the failures).
 
@@ -80,13 +86,18 @@ blue), so the slides and the live demo look like one product.
   submissions fixed and passed; pass@3 94% vs all-3 72% (honest spread); 0 rationales claiming more
   than their own test showed.
 
-## 11. Does it hold in the real world?
-**Same answer in a real SIEM, and a look beyond the dataset.**
-- Visual: two panels.
-- SIEM parity: in a real Elasticsearch, all **27/27** community rules exported as EQL fire on exactly
-  the same events as our tests; Lucene export loses matches (case-sensitive), so we export EQL.
-- Beyond the data: 29 everyday admin commands not in the dataset: community rules fire on none; 3
-  agent rules on test did, and the reviewer rejected all three.
+## 11. Does it hold in a real SIEM?
+**Approved rules: 1 false alarm. Rejected rules: 102.**
+- Visual: the two Kibana screenshots side by side (docs/report/figures/siem_false_alarms_*.webp), same
+  filter: real normal activity only.
+- Say: every approved and rejected agent rule became a Kibana (Elastic Security) detection rule, run by
+  Elastic's own engine over the attacks and 1,488 real process starts from our Windows VM, including an
+  admin session. Rules the reviewer rejected raise 102 false alarms on everyday activity (19 rules);
+  approved ones raise 1 (a read-only `reg query`). The human decisions hold up in the SIEM.
+- Also: the EQL export fires on exactly the same events as our tests in Elasticsearch (27/27 community
+  rules); exports to Splunk and Microsoft KQL exist but were not run in those SIEMs.
+- Honest line: one rejected rule causes 62 of the 102; the other 18 cause 40. Local single-node Elastic
+  with replayed events, not a production SOC.
 
 ## 12. Why a human approves every change
 **The rejection that proves the point.**
@@ -107,15 +118,20 @@ blue), so the slides and the live demo look like one product.
 
 ## 14. Live demo (8 minutes)
 Follow demo/README.md: landing → Posture → Threats with the **injected report** (failure case) →
-Rules test bench (the highlighted disguise) → Review (route badge, story, the everyday-command check)
-→ **vague request** (failure case) → **API failure** on the command line (failure case) → Lab.
+Rules: pick a rule → test it (the highlighted disguise) → harden it (the agent's live steps, Cancel)
+→ Review (verdict, unseen disguises, the everyday-command check, approve with a key) → Reports (PDF)
+→ **vague request** (failure case) → **API failure** on the command line (failure case) → Kibana:
+the approved vs rejected false-alarm filter (keep `docker compose -f docker-compose.siem.yml` running).
 Backup: the deployed snapshot site, and screenshots on the next slide in case the network fails.
 
 ## 15. Limitations, honestly
 - Windows process creation only; generated variations from Atomic Red Team, not a breach.
-- 4 of 50 approved agent rules can't be exported to Elastic (regex features it lacks); they're refused
-  with the reason, not exported broken. Only Elastic was tested.
-- Few runs on a free model; memorization probe and VM check **[final]**.
+- 4 of 50 approved agent rules can't be exported to Elastic (regex features it lacks); they were
+  reviewed before the deployability check covered EQL, and it now refuses them with the reason.
+  Only Elastic was run live; Splunk and KQL exports were not.
+- Few runs on a free model; the unseen-only gain is a trend, not significant (p = 0.35).
+- 20 of 235 checked disguises broke the attack in the VM; they are flagged but still in the scores.
+- Memorization: the agent reproduces 0% of the source rules' idiosyncratic conditions (clean).
 - Only rules a team can see improving get hardened; tuning-only testing hides gaps (Certutil 50% unseen).
 
 ## 16. Closing
@@ -123,7 +139,8 @@ Backup: the deployed snapshot site, and screenshots on the next slide in case th
 it where it can, proves it on variations the agent never saw, and leaves every decision to a person."**
 - Visual: the live link and a QR code to the deployed app.
 - Next steps, the ones the practitioner asked for: rules adapted to a company's own policy (e.g. RDP
-  outside working hours), more SIEM formats, giving hardened rules back to SigmaHQ; then Linux.
+  outside working hours), learning from the SIEM's own false alarms, giving hardened rules back to
+  SigmaHQ (packaging exists); then Linux (early work shows a narrower evasion surface there).
 
 ---
 
@@ -133,5 +150,7 @@ it where it can, proves it on variations the agent never saw, and leaves every d
 - **B3. Budget ablation:** 25 calls raise the pass rate (10/18 → 17/18) but not the unseen score.
 - **B4. Label agreement:** model rater vs dataset author 91%, kappa 0.66, and the rubric ambiguity.
 - **B5. Cost table:** tokens per approved rule and the paid-model estimate.
+- **B7. Rule audit:** 1,297 SigmaHQ rules, 410 testable, 45 fire on our attacks, 27 exposed.
+- **B8. False-alarm feedback:** the gate refuses an exclusion an attacker could type (`/e:true`).
 - **B6. Prior work:** Uetz et al. (AMIDES), SIGMERGE, CTI-REALM, IntelEX: to our knowledge none repairs
   existing rules with a held-out evaluation and human approval.
