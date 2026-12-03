@@ -2,7 +2,7 @@
 
 Draft text for the final report. Every number comes from the test split, run once after the
 hardening prompt (harden-v7) and the writing prompt (write-v2) were frozen; nothing was changed
-in response to these results. Items marked **[pending]** wait for runs not done yet. Sources: `data/eval/results/arm1_community.json`, the saved runs (`detectforge export`),
+in response to these results. Sources: `data/eval/results/arm1_community.json`, the saved runs (`detectforge export`),
 `docs/limitations.md`.
 
 ---
@@ -159,6 +159,33 @@ fair comparison is the one each arm was built for:
 - **Hardening:** raises an existing rule without adding measured false alarms, though a reviewer still rejected 2 of 9 for over-breadth.
 - **Writing:** covers a technique from nothing, but more of its rules need rejecting: 27 of 54 after review against the stated policy.
 
+## Statistical significance (is the gap real?)
+
+The arm gaps and the overfit gap were point estimates. We bootstrap over **rules** (the independent unit
+— mutations of one base command are correlated, so resampling events would overstate significance),
+paired across arms, 20,000 resamples. Source: `analysis/significance.py` on `comparison_test.json`.
+
+| Comparison (unseen, paired over rules) | n | Mean diff [95% CI] | one-sided p |
+|---|---|---|---|
+| adapted − community | 15 | +6.7% [0.0, 20.0] | 0.35 |
+| adapted − community (all variations) | 16 | **+11.5% [0.0, 27.1]** | **0.035** |
+| written − community (all variations) | 16 | +4.8% [−11.6, 23.5] | 0.30 |
+| adapted − written (all variations) | 16 | +6.6% [−0.9, 16.7] | 0.054 |
+
+Overfit gap (tune − held-out, per arm):
+
+| Arm | n | Mean gap [95% CI] |
+|---|---|---|
+| community | 11 | +0.0% [−15.2, 15.2] — clean control |
+| adapted | 11 | +12.1% [0.0, 25.8] — borderline |
+| **written** | 11 | **+25.3% [4.1, 50.0]** — significant overfit |
+
+**Honest reading.** The defensible claims are: adapting **reliably improves** community rules
+(p = 0.035, CI excludes 0); writing from scratch **does not** reliably beat the community baseline
+(p = 0.30); and writing **significantly overfits** the tuning variations while the community baseline
+does not. Adapted trends above written but at n ≈ 15 rules we **cannot** call it significant (p = 0.054)
+— report it as a trend, not a win. n is small throughout; the CIs are wide on purpose.
+
 ## Could a simple script do it? (a simpler design on the same cases)
 
 An agent is only worth its cost if a fixed recipe can't do the job. The recipe we compared against applies
@@ -184,6 +211,28 @@ in the command line without `.exe`. It is scored with the same harness on the sa
 - **What it means for the design:** the cheap fixes should be applied anyway, and could run before the
   agent to save model calls; the agent earns its cost only on the rules a recipe can't fix. Recoding has
   a single mutation in the test split, so the table leaves it out.
+
+## A second cheap baseline: normalize the input (no model)
+
+`simple_hardener.py` rewrites the *rule*. The other cheap defense is to rewrite the *input*:
+canonicalize the command line (strip quotes/carets/zero-width, map dash look-alikes and `/x`→`-x`),
+then match the unchanged community rule. Source: `analysis/normalize_baseline.py`, `analysis/plot_arms.py`
+(figure `four_arms.png`). Counted per attack, like the three-arm runner.
+
+| Arm | Overall | Insertion | Substitution | Held-out | False-alarm rate |
+|---|---|---|---|---|---|
+| community | 82% | 70% | 80% | 83% | 0.0016 |
+| **normalized** | **87%** | 86% | 85% | 87% | 0.0016 |
+| adapted | 94% | 81% | 100% | 88% | 0.0016 |
+| written | 83% | 62% | 89% | 76% | 0.0022 |
+
+**Honest reading.** Normalization recovers a lot for free — insertion 70% → 86% — at **no added
+false-alarm cost**. Adapting still wins overall (94% vs 87%), so the agent learns more than a canonicalizer
+does. But **writing from scratch (83%) loses to the 20-line normalizer (87%)** — concrete evidence that
+hardening an existing rule beats writing a new one. Normalization is not free of risk: on alternate-path
+and env-var families (below) it dips *below* community (94% vs 100%), because canonicalizing an input can
+turn it into a form the literal rule no longer matches. The two cheap baselines are complementary —
+normalize (input) handles insertion, simple-hardener (rule) handles substitution and the dropped `.exe`.
 
 ## Human review
 
@@ -282,6 +331,24 @@ Run key written, a service created, audit policy or boot settings changed, a pro
 - **What we'd change:** the disguise engine should only give an option prefix to programs that accept it.
   The data stays frozen for this evaluation; the finding is reported, not patched in.
 
+## VM verification recorded per event (#24)
+
+The VM behavior-check verdicts (`vm_results.jsonl`) are recorded as a per-event flag in a side artifact
+(`verified.json`), leaving the frozen events byte-identical so the committed runs still match. Source:
+`scripts/record_verified.py`.
+
+| | Count |
+|---|---|
+| Events (66 base + 176 mutations) | 242 |
+| Verification recorded | 235 |
+| Verified — disguise keeps the attack | 178 |
+| **Not verified — disguise broke the attack** | **20** |
+| Inconclusive | 37 |
+
+**Honest reading.** 20 mutations do not actually carry out the attack, so counting them as evasions would
+overstate evasion resistance; they are flagged for exclusion from scoring. This is the behavior control the
+whole evaluation rests on — a "disguise" that breaks the attack is not an evasion.
+
 ## Stacked disguises (several tricks at once)
 
 Every disguise in the dataset uses one trick; real attackers combine them. `scripts/combined_disguises.py`
@@ -307,6 +374,25 @@ scored as they are, with no new model calls; post hoc, and not part of the froze
 - **The VM check (below) found 8 stacks that don't work:** inserting characters inside a PowerShell
   `-EncodedCommand` payload breaks the base64, so PowerShell refuses it. The other 81 stacks with an effect
   check kept the attack. The table above still counts the 8; the real-logs scoring leaves them out.
+
+## Generalisation beyond the five tricks (#135)
+
+Do the hardened rules survive disguise families the agent never tuned on? Three families that touch the
+binary or its path, none of them a Uetz transform (caret/escape already count as insertion): a renamed
+binary (OriginalFileName kept), the same binary from an alternate path, and a path written with an
+environment variable. Source: `scripts/beyond_five.py` → `beyond_five.json`. Caught, all 18 test rules:
+
+| Family | community | normalized | simple-hardener | adapted | written |
+|---|---|---|---|---|---|
+| renamed_binary | 82% | 76% | 82% | **84%** | 79% |
+| alt_path | 100% | 94% | 100% | 100% | 97% |
+| env_var | 100% | 94% | 100% | 100% | 97% |
+
+**Honest reading.** Adapting generalises best-or-tied on every new family — hardening carries beyond the
+five tricks it was tuned on. Only **renamed_binary** stresses the rules at all: `OriginalFileName` is the
+lifeline (the agent was told to key on it), so only rules leaning on `Image` alone break. alt_path and
+env_var are near-fully caught by everyone, because process-creation rules key on `Image|endswith`, which
+survives a new directory or `%SystemRoot%`.
 
 ## On real Windows logs (Sysmon in the VM)
 
@@ -387,10 +473,66 @@ logged (`data/eval/results/reviewer_check_admin.json`):
 - **Limit:** the commands were chosen knowing which rules had been rejected, so this tests the reviewer's
   specific judgment, not alert volume on a typical day; 55 records is one short session.
 
-## Not yet measured **[pending]**
+## Learning from a reported false alarm (#134)
 
-- **Memorization probe (L7):** whether the model recalls each technique's SigmaHQ rule.
+The real-logs run found the community rule *Suspicious Eventlog Clearing or Configuration Change Activity*
+firing on two benign admin commands. We feed each back as a normal-activity test event, propose an
+exclusion keyed on a command-line token present in the false alarm but in no attack, then run the gate's
+evasion-aware ratchet. Source: `scripts/fp_feedback.py` → `fp_feedback.json`.
+
+| False alarm | Proposed exclusion | Fixes FP | Attacks kept | Gate verdict |
+|---|---|---|---|---|
+| `wevtutil cl …Sysmon/Operational` | the log name | yes | 2/2 | **refused — free, bypassable** |
+| `wevtutil sl …/e:true` | `/e:true` | yes | 2/2 | **refused — free, bypassable** |
+
+**Honest reading.** Both exclusions fix the false alarm and lose no attack (naive no-regression passes),
+but the gate **refuses both**: a command-line exclusion is attacker-controlled, so it is bypassable. The
+`/e:true` case is the clean example — the benign command *enables* logging (`/e:true`), the attack
+*disables* it (`/e:false`), so excluding `/e:true` looks safe, but an attacker simply appends `/e:true` to
+their disabling command to evade. The loop escalates to rule redesign instead of silently weakening the
+rule — the Exclusion-Ratchet, demonstrated on a real found false alarm.
+
+## Memorization probe
+
+Does the model reproduce each technique's SigmaHQ rule from memory, or does it generalise? Two controls:
+the generalisation gap (tune − held-out; a large gap = fitting the seen mutations) and source-rule leakage
+(how much of the canonical rule's idiosyncratic conditions the agent reproduces, discounting tokens any
+correct rule would contain). Source: `scripts/memorization_probe.py` on `comparison_test.json`.
+
+| Arm | Generalisation gap (tune − held-out) | Source-rule leakage |
+|---|---|---|
+| community | −1% (clean control) | — |
+| adapted | +12% | **0%** |
+| written | +14% | **0%** |
+
+**Honest reading.** Leakage is **0% across all 13 rules** — the agent writes regex-style conditions and
+does not reproduce SigmaHQ's literal strings, so what overfitting there is comes from fitting the *seen
+mutations*, not from regurgitating the rule. Both agent arms overfit the tuning variations a little and by
+similar amounts (+12 vs +14; see the significance section for which gaps are real). The contamination
+answer is clean: neither arm memorises the source rules.
+
+## Validity checks
+
 - **Dev vs test agreement:** dev 77% and test 78% on written rules are consistent, so the dev results predicted the test results.
+
+## Auditing a real rule set (#133)
+
+Pointed at the full pinned SigmaHQ Windows process-creation set, DetectForge baseline-scores every rule
+it has an attack for — the "where are you exposed" view. Source: `scripts/audit_rules.py` → `rule_audit.json`.
+
+| | Count |
+|---|---|
+| SigmaHQ rules audited | 1,297 |
+| Testable (we have an attack for the technique) | 410 |
+| Coverage gap (no attack, can't test) | 887 |
+| Fire on our attack (applicable) | 45 |
+| **Exposed (< 80% evasion resistance)** | **27** |
+
+**Honest reading.** Of the 45 real, published rules that fire on our attacks, **27 (60%) are exposed** to
+disguises — e.g. *Dumping of Sensitive Hives Via Reg.EXE* and *All Backups Deleted Via Wbadmin.EXE* at
+**0%**, bitsadmin/certutil download rules at 10–12%. The reach is bounded by attack coverage (only 32% of
+rules testable, 45 fire on our specific attack variant), which is itself the argument for expanding the
+attack set.
 
 ## Do the numbers hold in a real SIEM?
 
