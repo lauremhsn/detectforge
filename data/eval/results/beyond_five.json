@@ -1,0 +1,26 @@
+{
+  "renamed_binary": {
+    "n": 49,
+    "community": 0.8163265306122449,
+    "normalized": 0.7551020408163265,
+    "simple-hardener": 0.8163265306122449,
+    "adapted": 0.6326530612244898,
+    "written": 0.7891156462585034
+  },
+  "alt_path": {
+    "n": 49,
+    "community": 1.0,
+    "normalized": 0.9387755102040817,
+    "simple-hardener": 1.0,
+    "adapted": 0.7959183673469387,
+    "written": 0.9659863945578232
+  },
+  "env_var": {
+    "n": 49,
+    "community": 1.0,
+    "normalized": 0.9387755102040817,
+    "simple-hardener": 1.0,
+    "adapted": 0.7959183673469387,
+    "written": 0.9659863945578232
+  }
+}
