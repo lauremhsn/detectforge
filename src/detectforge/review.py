@@ -224,6 +224,23 @@ class _FailedAttempts:
 _failed = _FailedAttempts()
 
 
+KEY_HASH_ITERATIONS = 200_000
+
+
+def hash_approver_key(key: str, salt: bytes) -> str:
+    """How keys added in the app are stored: salted PBKDF2-SHA256, never the key itself."""
+    digest = hashlib.pbkdf2_hmac("sha256", key.strip().encode(), salt, KEY_HASH_ITERATIONS).hex()
+    return f"pbkdf2:{salt.hex()}:{digest}"
+
+
+def _stored_form(stored: str, candidate: bytes) -> bytes:
+    """The presented key in the form `stored` is kept in: hashed with its salt, or as given."""
+    if stored.startswith("pbkdf2:"):
+        _, salt, _ = stored.split(":", 2)
+        return hash_approver_key(candidate.decode(), bytes.fromhex(salt)).encode()
+    return candidate
+
+
 def authenticate(keys: dict[str, str], presented: str, now: float | None = None) -> str:
     """The reviewer's name for this key, or ReviewAuthError. Compares in constant time."""
     now = time.monotonic() if now is None else now
@@ -232,11 +249,9 @@ def authenticate(keys: dict[str, str], presented: str, now: float | None = None)
     if _failed.locked(now):
         raise ReviewAuthError("too many wrong reviewer keys; wait a minute and try again")
     candidate = presented.strip().encode()
-    # Keys added in the app are stored as hashes ("sha256:..."); the server's own keys as given.
-    hashed = ("sha256:" + hashlib.sha256(candidate).hexdigest()).encode()
     match = None
     for key, name in keys.items():  # check every key, so timing doesn't reveal which one was close
-        if hmac.compare_digest(key.encode(), hashed if key.startswith("sha256:") else candidate):
+        if hmac.compare_digest(key.encode(), _stored_form(key, candidate)):
             match = name
     if match is None:
         _failed.add(now)

@@ -5,10 +5,9 @@ the app: approvers added or removed, agent runs on or off, the model, budgets an
 thresholds. Editing needs the admin key (DETECTFORGE_UI_ADMIN_KEY); without one the page is read-only,
 so a public copy of the app can't be reconfigured by its visitors.
 
-Approver keys added here are stored only as SHA-256 hashes: the key is shown once, to the admin.
+Approver keys added here are stored only as salted PBKDF2 hashes: the key is shown once, to the admin.
 """
 
-import hashlib
 import json
 import secrets
 from datetime import UTC, datetime
@@ -17,9 +16,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from detectforge.config import get_settings
-from detectforge.review import parse_reviewer_keys
-
-HASHED = "sha256:"
+from detectforge.review import hash_approver_key, parse_reviewer_keys
 
 
 class Editable(BaseModel):
@@ -54,11 +51,11 @@ def _save(data: dict) -> None:
 
 
 def hash_key(key: str) -> str:
-    return HASHED + hashlib.sha256(key.strip().encode()).hexdigest()
+    return hash_approver_key(key, secrets.token_bytes(16))
 
 
 def approver_keys() -> dict[str, str]:
-    """{key or sha256:hash: name}: the server's approvers (minus removed ones) plus the ones added here."""
+    """{key or pbkdf2 hash: name}: the server's approvers (minus removed ones) plus the ones added here."""
     data = load()
     removed = set(data.get("removed_approvers", []))
     keys = {k: n for k, n in parse_reviewer_keys(get_settings().reviewer_keys).items() if n not in removed}
