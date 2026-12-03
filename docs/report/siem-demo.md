@@ -33,6 +33,15 @@ everything else is real normal activity. Alerts are counted once per rule and ev
 
 Source: `data/eval/results/siem_demo.json` (per rule: attacks, look-alikes, real normal activity).
 
+In Kibana, filtered to real normal activity (`event.dataset : "detectforge.normal_activity"`):
+
+| Approved rules | Rejected rules |
+|---|---|
+| ![1 alert](figures/siem_false_alarms_approved.webp) | ![102 alerts](figures/siem_false_alarms_rejected.webp) |
+
+One rejected rule (*Inhibit System Recovery via bcdedit - Debug 2*) accounts for 62 of the 102; the other
+18 rejected rules that fire on real activity account for 40.
+
 **Honest reading.**
 - The reviewer's decisions hold in a real SIEM: rules a person rejected raise 102 false alarms on everyday
   activity, while the approved ones raise 1. That one comes from *Registry Save or Export of Sensitive System Hives*,
