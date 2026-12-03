@@ -1,0 +1,952 @@
+{
+  "source": "vm_results.jsonl",
+  "summary": {
+    "events": 242,
+    "recorded": 235,
+    "verified_true": 178,
+    "verified_false": 20,
+    "inconclusive": 37
+  },
+  "verified": {
+    "T1059.001-b01-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b01-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b01-sub2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b01-sub3": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b01-sub4": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-sub2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-sub3": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-sub4": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1059.001-b02-rec1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1047-b01-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b01-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b02-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b02-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b03-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b03-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b04-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1047-b04-sub2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1105-b01-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b01-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b01-sub1": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b01-sub2": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b01-sub3": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b01-sub4": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-sub2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-sub3": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-sub4": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b02-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b03-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b03-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b03-sub1": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b03-sub2": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b03-sub3": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b03-sub4": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b03-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b04-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b04-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b04-sub1": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b04-sub2": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b04-sub3": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b04-sub4": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b04-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b05-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b05-sub1": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b05-sub2": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b05-sub3": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b05-sub4": {
+      "verified": false,
+      "verdict": "outcome-differs"
+    },
+    "T1105-b05-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b06-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-sub2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-sub3": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-sub4": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b07-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b08-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1105-b09-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1105-b09-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-ins1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-ins2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-sub2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-sub3": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-sub4": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1027-b01-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1036.003-b01-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b01-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b02-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b02-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b02-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b03-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1036.003-b03-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1547.001-b01-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-ins3": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-sub2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-sub3": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b01-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-ins3": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-sub2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1547.001-b02-sub3": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1053.005-b01-ins1": {
+      "verified": false,
+      "verdict": "effect-lost"
+    },
+    "T1053.005-b01-ins2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b01-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b01-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b01-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b02-ins1": {
+      "verified": false,
+      "verdict": "effect-lost"
+    },
+    "T1053.005-b02-ins2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b02-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b02-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b02-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b03-ins1": {
+      "verified": false,
+      "verdict": "effect-lost"
+    },
+    "T1053.005-b03-ins2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b03-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b03-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b04-ins1": {
+      "verified": false,
+      "verdict": "effect-lost"
+    },
+    "T1053.005-b04-ins2": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b04-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b04-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1053.005-b04-reo1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1543.003-b01-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1543.003-b02-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1543.003-b02-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1543.003-b03-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b01-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b01-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b01-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b01-reo1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b02-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b02-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b02-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b02-reo1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b03-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b03-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b03-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b03-reo1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b04-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b04-ins2": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b04-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b05-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1685.001-b05-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1685.001-b05-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1685.001-b06-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1685.001-b06-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1218.011-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b02-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b03-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b04-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b05-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b06-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b07-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b08-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b09-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.011-b10-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.010-b01-ins1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.010-b01-ins2": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.010-b01-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.010-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.010-b01-reo1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.005-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.007-b01-sub1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1218.007-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1003.001-b01-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1003.002-b01-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b01-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b02-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b02-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b03-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b03-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b04-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b04-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b05-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b05-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1003.002-b06-ins1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1003.002-b06-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1555.003-b01-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1490-b01-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b01-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b01-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b02-ins1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b02-sub1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b02-omi1": {
+      "verified": true,
+      "verdict": "effect-preserved"
+    },
+    "T1490-b04-omi1": {
+      "verified": true,
+      "verdict": "same-outcome"
+    },
+    "T1490-b05-sub1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1490-b05-omi1": {
+      "verified": null,
+      "verdict": "inconclusive"
+    },
+    "T1059.001-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1059.001-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1047-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1047-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1047-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1047-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b05": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b06": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b07": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b08": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1105-b09": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1027-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1036.003-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1036.003-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1036.003-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1547.001-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1547.001-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1053.005-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1053.005-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1053.005-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1053.005-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1543.003-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1543.003-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1543.003-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b05": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1685.001-b06": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b05": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b06": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b07": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b08": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b09": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.011-b10": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.010-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.005-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1218.007-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.001-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b03": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b05": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1003.002-b06": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1555.003-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1490-b01": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1490-b02": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1490-b04": {
+      "verified": true,
+      "verdict": "base-ran"
+    },
+    "T1490-b05": {
+      "verified": true,
+      "verdict": "base-ran"
+    }
+  }
+}
