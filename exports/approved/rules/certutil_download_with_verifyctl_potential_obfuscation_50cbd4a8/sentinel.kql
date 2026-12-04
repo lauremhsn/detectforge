@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\certutil.exe" or ProcessVersionInfoOriginalFileName =~ "CertUtil.exe") and ProcessCommandLine contains "verifyctl" and ProcessCommandLine contains "split" and ProcessCommandLine matches regex "(?i)https?://"

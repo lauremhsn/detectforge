@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\cmd.exe" or ProcessVersionInfoOriginalFileName =~ "Cmd.Exe") and ProcessCommandLine matches regex "(?i)[/-][rc]\\b.*<.*\\.(cmd|bat)(\\s|[\"']?$)"

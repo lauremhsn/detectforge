@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\wmic.exe" or process.pe.original_file_name:"wmic.exe") and process.command_line regex~ "(.*( ))?([-/]FORMAT:.*\\.xsl).*"

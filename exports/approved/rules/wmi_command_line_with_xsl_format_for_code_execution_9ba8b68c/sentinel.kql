@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and ProcessCommandLine matches regex "(?i)( |^)[/-]FORMAT:.*\\.xsl"

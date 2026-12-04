@@ -1,0 +1,8 @@
+Image="*\\reg.exe"
+| rex field=CommandLine "(?<CommandLineMatch>(?i)\\badd\\b)"
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), "true", "false")
+| rex field=CommandLine "(?<CommandLineMatch2>(?i)\\Wv\\b)"
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), "true", "false")
+| rex field=CommandLine "(?<CommandLineMatch3>(?i)\\Wd\\b)"
+| eval CommandLineCondition3=if(isnotnull(CommandLineMatch3), "true", "false")
+| search OR OriginalFileName="reg.exe" CommandLine="*CurrentVersion\\Run*" CommandLineCondition="true" OR (CommandLineCondition2="true" CommandLineCondition3="true")

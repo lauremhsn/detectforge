@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\esentutl.exe OR process.pe.original_file_name:esentutl.exe) AND (process.command_line:*\ \/y\ * AND process.command_line:*\ \/d\ *) AND (process.command_line:(*\\Login\ Data* OR *\\Web\ Data* OR *\\key4.db* OR *\\logins.json* OR *\\cookies.sqlite* OR *\\places.sqlite* OR *\\formhistory.sqlite*))

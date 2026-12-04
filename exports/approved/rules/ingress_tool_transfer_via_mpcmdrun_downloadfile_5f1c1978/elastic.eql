@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\mpcmdrun.exe" or process.pe.original_file_name:"mpcmdrun.exe") and process.command_line:"*-DownloadFile*" and (process.command_line like~ ("*-url*", "*/url*")) and (process.command_line like~ ("*-path*", "*/path*"))

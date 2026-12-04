@@ -1,0 +1,3 @@
+Image="*\\msiexec.exe" OR OriginalFileName="msiexec.exe"
+| regex CommandLine="(?i)[/\\\\-]i\\s"
+| regex CommandLine="(?i)https?://"

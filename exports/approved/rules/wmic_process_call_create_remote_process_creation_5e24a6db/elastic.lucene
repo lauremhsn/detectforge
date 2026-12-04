@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\wmic.exe OR process.pe.original_file_name:wmic.exe) AND process.command_line:/(?i)call\s+create/ AND (process.command_line:/(?i)(\/node|\/user|\/password)/ OR (NOT process.command_line:/(?i)call\s+create\s+"[^"]*Program Files[^"]*\.exe"/))

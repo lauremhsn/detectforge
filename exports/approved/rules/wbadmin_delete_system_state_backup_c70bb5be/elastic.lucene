@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\wbadmin.exe OR process.pe.original_file_name:wbadmin.exe) AND process.command_line:(*delete*) AND process.command_line:*systemstatebackup* AND process.command_line:*keepVersions*

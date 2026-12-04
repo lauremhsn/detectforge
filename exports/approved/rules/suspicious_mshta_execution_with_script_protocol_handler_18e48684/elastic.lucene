@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\mshta.exe OR process.pe.original_file_name:MSHTA.EXE) AND (process.command_line:(*javascript\:* OR *vbscript\:*)) AND (process.command_line:(*GetObject\(* OR *script\:*)) AND (process.command_line:(*.sct* OR *.Exec\(*))

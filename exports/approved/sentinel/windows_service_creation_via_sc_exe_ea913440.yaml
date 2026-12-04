@@ -1,0 +1,23 @@
+id: 44da4803-958e-5948-bd14-c8e9d2bea997
+name: Windows Service Creation via sc.exe
+description: Detects creation of Windows services using sc.exe with the create subcommand,
+  which is commonly used by attackers to establish persistence via T1543.003.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Persistence
+relevantTechniques:
+- T1543.003
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\sc.exe" or ProcessVersionInfoOriginalFileName =~ "sc.exe") and (ProcessCommandLine contains " create " and ProcessCommandLine contains "binpath=" and ProcessCommandLine contains "type=")
+enabled: false
+version: 1.0.0
+kind: Scheduled

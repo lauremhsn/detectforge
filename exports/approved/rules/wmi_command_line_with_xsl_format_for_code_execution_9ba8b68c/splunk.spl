@@ -1,0 +1,2 @@
+Image="*\\wmic.exe" OR OriginalFileName="wmic.exe"
+| regex CommandLine="(?i)( |^)[/-]FORMAT:.*\\.xsl"

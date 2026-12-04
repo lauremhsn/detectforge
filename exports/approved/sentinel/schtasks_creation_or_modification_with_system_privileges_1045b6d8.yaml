@@ -1,0 +1,25 @@
+id: 89ca78fd-b37c-4310-b3d3-81a023f83936
+name: Schtasks Creation Or Modification With SYSTEM Privileges
+description: Detects the creation or update of a scheduled task to run with "NT AUTHORITY\SYSTEM"
+  privileges
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Privilege-escalation
+- Execution
+- Persistence
+relevantTechniques:
+- T1053.005
+query: |-
+  DeviceProcessEvents
+  | where ((FolderPath endswith "\\schtasks.exe" and (ProcessCommandLine contains "change" or ProcessCommandLine contains "create")) and ProcessCommandLine matches regex "(^|[ /-])ru\\s" and (ProcessCommandLine contains "NT AUT" or ProcessCommandLine contains " SYSTEM ")) and (not(((FolderPath endswith "\\schtasks.exe" and (ProcessCommandLine contains "/TN TVInstallRestore" and ProcessCommandLine contains "\\TeamViewer_.exe")) or (ProcessCommandLine contains "Subscription Heartbeat" and ProcessCommandLine contains "\\HeartbeatConfig.xml" and ProcessCommandLine contains "\\Microsoft Shared\\OFFICE") or (ProcessCommandLine contains "/Create /F /RU System /SC WEEKLY /TN AviraSystemSpeedupVerify /TR " or ProcessCommandLine contains ":\\Program Files (x86)\\Avira\\System Speedup\\setup\\avira_speedup_setup.exe" or ProcessCommandLine contains "/VERIFY /VERYSILENT /NOSTART /NODOTNET /NORESTART\" /RL HIGHEST"))))
+enabled: false
+version: 1.0.0
+kind: Scheduled

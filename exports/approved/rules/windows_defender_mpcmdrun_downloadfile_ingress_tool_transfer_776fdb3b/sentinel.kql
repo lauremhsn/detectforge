@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\MpCmdRun.exe" or ProcessVersionInfoOriginalFileName =~ "MpCmdRun.exe") and (ProcessCommandLine contains "DownloadFile") and (ProcessCommandLine contains "url" or ProcessCommandLine contains "path")

@@ -1,0 +1,24 @@
+id: 7694529d-a0c7-5cdf-b169-6b2de541e06c
+name: Suspicious Command Execution via CMD Input Redirection
+description: Detects cmd.exe executing commands from a file via input redirection
+  using the /r switch, which is an uncommon pattern used to execute batch scripts
+  indirectly.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1059.003
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\cmd.exe" or ProcessVersionInfoOriginalFileName =~ "cmd.exe") and ProcessCommandLine matches regex "(?i)(^|\\s)[/-]r(\\s|$)" and ProcessCommandLine contains "<" and ProcessCommandLine matches regex "(?i)(^|\\s)cmd(\\s|<|$)"
+enabled: false
+version: 1.0.0
+kind: Scheduled

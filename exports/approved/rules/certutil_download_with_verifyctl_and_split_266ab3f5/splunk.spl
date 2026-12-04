@@ -1,0 +1,5 @@
+Image="*\\certutil.exe" OR OriginalFileName="certutil.exe"
+| regex CommandLine="(?i)\\bverifyctl\\b"
+| regex CommandLine="(?i)\\bsplit\\b"
+| regex CommandLine="(?i)\\bf\\b"
+| regex CommandLine="(?i)https?://"

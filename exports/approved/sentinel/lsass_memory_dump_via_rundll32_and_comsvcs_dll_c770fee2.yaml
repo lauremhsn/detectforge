@@ -1,0 +1,23 @@
+id: 80df1434-5fb4-55c0-be9a-47990baf147d
+name: LSASS Memory Dump via Rundll32 and Comsvcs.dll
+description: Detects LSASS memory dump using rundll32.exe calling comsvcs.dll MiniDump
+  function, a common credential dumping technique (T1003.001).
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- CredentialAccess
+relevantTechniques:
+- T1003.001
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\rundll32.exe" or ProcessVersionInfoOriginalFileName =~ "rundll32.exe") and ProcessCommandLine contains "comsvcs.dll" and ProcessCommandLine contains "MiniDump"
+enabled: false
+version: 1.0.0
+kind: Scheduled

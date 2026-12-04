@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\cmd.exe" or ProcessVersionInfoOriginalFileName =~ "cmd.exe") and ProcessCommandLine matches regex "(?i)(^|\\s)[/-]r(\\s|$)" and ProcessCommandLine contains "<" and ProcessCommandLine matches regex "(?i)(^|\\s)cmd(\\s|<|$)"

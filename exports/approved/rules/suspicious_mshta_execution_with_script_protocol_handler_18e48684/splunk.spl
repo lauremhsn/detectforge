@@ -1,0 +1,1 @@
+Image="*\\mshta.exe" OR OriginalFileName="MSHTA.EXE" CommandLine IN ("*javascript:*", "*vbscript:*") CommandLine IN ("*GetObject(*", "*script:*") CommandLine IN ("*.sct*", "*.Exec(*")

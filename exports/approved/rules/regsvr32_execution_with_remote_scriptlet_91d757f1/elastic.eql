@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\regsvr32.exe" or process.pe.original_file_name:"regsvr32.exe") and process.command_line regex~ ".*([-/]i:https?://\\S+\\.sct).*"

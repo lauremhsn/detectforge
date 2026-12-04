@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\regsvr32.exe" or ProcessVersionInfoOriginalFileName =~ "REGSVR32.EXE") and ProcessCommandLine matches regex "(?i)[/\\\\-]i:\\s*https?://"

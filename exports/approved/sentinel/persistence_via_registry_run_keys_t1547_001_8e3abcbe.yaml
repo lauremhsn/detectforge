@@ -1,0 +1,23 @@
+id: d4e1a3f2-8b4c-4f7a-9d2e-1c5b6a7e8f90
+name: Persistence via Registry Run Keys (T1547.001)
+description: Detects modification of Windows registry run keys (Run, RunOnce, RunOnceEx)
+  via reg.exe to establish persistence.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Persistence
+relevantTechniques:
+- T1547.001
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and ProcessCommandLine contains "CurrentVersion\\Run" and (ProcessCommandLine matches regex "(?i)\\badd\\b" or (ProcessCommandLine matches regex "(?i)\\Wv\\b" and ProcessCommandLine matches regex "(?i)\\Wd\\b"))
+enabled: false
+version: 1.0.0
+kind: Scheduled

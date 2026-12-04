@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\esentutl.exe" or process.pe.original_file_name:"esentutl.exe") and process.command_line like~ ("*-y*", "*/y*", "*–y*", "*—y*", "*―y*") and (process.command_line like~ ("*Login Data*", "*Web Data*"))

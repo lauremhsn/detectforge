@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\msiexec.exe OR process.pe.original_file_name:msiexec.exe) AND process.command_line:/(?i)[\/-]i[\s"'']+(https?:\/\/)/

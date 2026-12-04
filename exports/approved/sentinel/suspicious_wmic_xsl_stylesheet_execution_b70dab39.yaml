@@ -1,0 +1,23 @@
+id: 337e6cf9-f1d8-566d-a9a1-d4802c192330
+name: Suspicious WMIC XSL Stylesheet Execution
+description: Detects WMIC execution with FORMAT parameter pointing to an XSL stylesheet
+  file, which can be used to execute arbitrary code via WMI.
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1047
+query: |-
+  DeviceProcessEvents
+  | where (ProcessVersionInfoOriginalFileName =~ "wmic.exe" or FolderPath endswith "\\wmic.exe") and (ProcessCommandLine contains "FORMAT:") and ProcessCommandLine contains ".xsl"
+enabled: false
+version: 1.0.0
+kind: Scheduled

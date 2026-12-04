@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (ProcessVersionInfoOriginalFileName =~ "wmic.exe" or FolderPath endswith "\\wmic.exe") and (ProcessCommandLine contains "FORMAT:") and ProcessCommandLine contains ".xsl"

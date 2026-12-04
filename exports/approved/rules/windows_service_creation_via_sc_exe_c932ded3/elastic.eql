@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\sc.exe" or process.pe.original_file_name:"sc.exe") and (process.command_line:"* create *" and process.command_line:"*binPath*" and process.command_line:"*start=auto*")

@@ -1,0 +1,7 @@
+Image="*\\wmic.exe"
+| rex field=CommandLine "(?<CommandLineMatch>(?i)(/node|/user|/password))"
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), "true", "false")
+| rex field=CommandLine "(?<CommandLineMatch2>(?i)call\\s+create\\s+\"[^\"]*Program Files[^\"]*\\.exe\")"
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), "true", "false")
+| search OR OriginalFileName="wmic.exe" CommandLineCondition="true" OR NOT CommandLineCondition2="true"
+| regex CommandLine="(?i)call\\s+create"

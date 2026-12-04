@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\cmd.exe" or process.pe.original_file_name:"cmd.exe") and process.command_line regex~ "(.*(\\s))?([-/]r)((\\s).*)?" and process.command_line:"*<*" and process.command_line regex~ "(.*(\\s))?(cmd)((\\s|\\<).*)?"

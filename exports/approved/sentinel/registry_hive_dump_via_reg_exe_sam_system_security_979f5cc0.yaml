@@ -1,0 +1,24 @@
+id: a0af1233-949a-5c9b-9529-c7a8ea6f9d60
+name: Registry Hive Dump via reg.exe - SAM, SYSTEM, SECURITY
+description: Detects the use of reg.exe to save/export sensitive registry hives (SAM,
+  SYSTEM, SECURITY) which can be used to extract credentials offline. Keys on reg.exe
+  accessing HKLM\sam, HKLM\system, or HKLM\security directly.
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- CredentialAccess
+relevantTechniques:
+- T1003.002
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and ProcessCommandLine contains "HKLM\\" and ProcessCommandLine matches regex "(?i)HKLM\\\\(sam|system|security)(\\s|\\\\\\\\|$)"
+enabled: false
+version: 1.0.0
+kind: Scheduled

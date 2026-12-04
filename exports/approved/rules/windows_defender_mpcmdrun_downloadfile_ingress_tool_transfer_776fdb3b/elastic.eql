@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\MpCmdRun.exe" or process.pe.original_file_name:"MpCmdRun.exe") and process.command_line like~ ("*DownloadFile*") and (process.command_line like~ ("*url*") or process.command_line like~ ("*path*"))

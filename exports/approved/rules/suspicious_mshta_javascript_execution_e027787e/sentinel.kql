@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\mshta.exe" or ProcessVersionInfoOriginalFileName =~ "MSHTA.EXE") and ProcessCommandLine matches regex "(?i)javascript:"

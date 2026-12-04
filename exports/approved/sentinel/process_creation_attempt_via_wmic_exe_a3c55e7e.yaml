@@ -1,0 +1,26 @@
+id: 526be59f-a573-4eea-b5f7-f0973207634d
+name: Process Creation Attempt via Wmic.EXE
+description: Detects the attempt to create a process via "wmic" with the "process
+  call create" flag, which might indicate an attempt to execute a malicious process
+  on the compromised host. Adversaries may use wmic to execute a process on the compromised
+  host as part of their attack. This event is triggered on on attempt and process
+  creation can be either successful or unsuccessful.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1047
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and ((ProcessCommandLine contains "process" and ProcessCommandLine contains "call" and ProcessCommandLine contains "create") or (ProcessCommandLine contains "call" and ProcessCommandLine contains "create"))
+enabled: false
+version: 1.0.0
+kind: Scheduled

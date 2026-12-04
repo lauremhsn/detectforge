@@ -1,0 +1,23 @@
+id: 7fc5b2a0-312d-50d9-9299-50891064d449
+name: WMI Command Line with XSL Format for Code Execution
+description: 'Detects wmic.exe using /FORMAT: or -FORMAT: with an XSL file, which
+  can be used to execute arbitrary code via WMI (T1047).'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1047
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and ProcessCommandLine matches regex "(?i)( |^)[/-]FORMAT:.*\\.xsl"
+enabled: false
+version: 1.0.0
+kind: Scheduled

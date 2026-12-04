@@ -1,0 +1,23 @@
+id: d9faa7b7-ab3e-56d1-b403-a461df49ed73
+name: Windows Service Creation via sc.exe
+description: Detects creation of new Windows services using sc.exe with automatic
+  start, which can be used to establish persistence (T1543.003).
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Persistence
+relevantTechniques:
+- T1543.003
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\sc.exe" or ProcessVersionInfoOriginalFileName =~ "sc.exe") and (ProcessCommandLine contains "create" and ProcessCommandLine contains "binPath=" and ProcessCommandLine contains "start=auto")
+enabled: false
+version: 1.0.0
+kind: Scheduled

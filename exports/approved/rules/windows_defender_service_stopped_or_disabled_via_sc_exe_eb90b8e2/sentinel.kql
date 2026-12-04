@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\sc.exe" or ProcessVersionInfoOriginalFileName =~ "sc.exe") and ProcessCommandLine matches regex "(?i)WinDefend" and (ProcessCommandLine matches regex "(?i)\\bstop\\b" or ProcessCommandLine matches regex "(?i)\\bconfig\\b.*\\bstart\\s*=\\s*disabled\\b")

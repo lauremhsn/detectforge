@@ -1,0 +1,2 @@
+Image="*\\msiexec.exe" OriginalFileName="msiexec.exe" CommandLine IN ("*/i*", "*-i*")
+| regex CommandLine="(?i)https?://"

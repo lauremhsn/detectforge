@@ -1,0 +1,4 @@
+Image="*\\mpcmdrun.exe" OR OriginalFileName="mpcmdrun.exe"
+| regex CommandLine="(?i)[-/]downloadfile\\b"
+| regex CommandLine="(?i)[-/]url\\b"
+| regex CommandLine="(?i)[-/]path\\b"

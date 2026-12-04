@@ -1,0 +1,2 @@
+Image="*\\rundll32.exe" OR OriginalFileName="rundll32.exe" CommandLine="*comsvcs.dll*" CommandLine="*MiniDump*"
+| regex CommandLine="(?i)MiniDump\\s+\\d+\\s+.*\\.(dmp|DMP)"

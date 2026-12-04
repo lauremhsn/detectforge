@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and ProcessCommandLine contains "CurrentVersion\\Run" and (ProcessCommandLine matches regex "(?i)\\badd\\b" or (ProcessCommandLine matches regex "(?i)\\Wv\\b" and ProcessCommandLine matches regex "(?i)\\Wd\\b"))

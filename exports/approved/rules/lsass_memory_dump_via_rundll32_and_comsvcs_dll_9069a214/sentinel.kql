@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\rundll32.exe" or ProcessVersionInfoOriginalFileName =~ "rundll32.exe") and ProcessCommandLine contains "comsvcs.dll" and ProcessCommandLine contains "MiniDump" and ProcessCommandLine matches regex "(?i)MiniDump\\s+\\d+\\s+.*\\.(dmp|DMP)"

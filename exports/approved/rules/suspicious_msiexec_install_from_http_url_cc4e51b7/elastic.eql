@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\msiexec.exe" and process.pe.original_file_name:"msiexec.exe") and (process.command_line like~ ("*/i*", "*-i*")) and process.command_line regex~ ".*(https?://).*"

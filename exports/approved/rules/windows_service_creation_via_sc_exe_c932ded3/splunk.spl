@@ -1,0 +1,1 @@
+Image="*\\sc.exe" OR OriginalFileName="sc.exe" CommandLine="* create *" CommandLine="*binPath*" CommandLine="*start=auto*"

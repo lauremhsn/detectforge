@@ -1,0 +1,1 @@
+(process.pe.original_file_name:wmic.exe OR process.executable.caseless:*\\wmic.exe) AND process.command_line:(*FORMAT\:*) AND process.command_line:*.xsl*

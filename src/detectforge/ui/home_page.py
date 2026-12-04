@@ -178,7 +178,7 @@ _LOOP = [
     ("3", "Forge", "The agent reads what slipped past, edits, re-tests, repeats", False),
     ("4", "Check", "Fixed automatic checks, not the AI, decide if it's good enough", False),
     ("5", "Approve", "A person sees the evidence and decides; the agent can't deploy", True),
-    ("6", "Export", "Sigma or an Elastic query, with the report of what changed", False),
+    ("6", "Export", "Sigma, or import files for Elastic, Splunk and Sentinel", False),
 ]
 
 
@@ -344,7 +344,7 @@ def landing_html(data_dir: Path, runs_dir: Path, pending: int) -> str:
     <li>Exports to Elastic (EQL, proven identical in a real Elasticsearch), Splunk and Microsoft KQL</li>
     <li>Packages an approved fix as a SigmaHQ pull request, for a person to submit</li></ul></div>
    <div class="lp-card"><b>What it will do next</b><ul>
-    <li>Push approved rules straight into your SIEM and read its alerts back</li>
+    <li>Push approved rules into your SIEM from the app (today a script does it, for Elastic)</li>
     <li>Fit a rule to your company's policy (hours, users, hosts) and to your own log samples</li>
     <li>Learn from reviewer rejections and SIEM false alarms</li>
     <li>Audit the rules your SIEM already runs; Linux coverage; tricks beyond the five</li></ul></div>

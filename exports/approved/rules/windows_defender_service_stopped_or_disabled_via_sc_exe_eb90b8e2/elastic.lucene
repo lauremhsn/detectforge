@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\sc.exe OR process.pe.original_file_name:sc.exe) AND process.command_line:/(?i)WinDefend/ AND (process.command_line:/(?i)\bstop\b/ OR process.command_line:/(?i)\bconfig\b.*\bstart\s*=\s*disabled\b/)

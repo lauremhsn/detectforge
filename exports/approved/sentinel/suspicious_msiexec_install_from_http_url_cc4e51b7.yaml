@@ -1,0 +1,21 @@
+id: 67333659-83de-5dfd-b090-17399c4a1444
+name: Suspicious MsiExec Install from HTTP URL
+description: Detects msiexec.exe installing an MSI package from a remote HTTP/HTTPS
+  URL, which is a technique used for defense evasion (T1218.007).
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics: []
+relevantTechniques: []
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\msiexec.exe" and ProcessVersionInfoOriginalFileName =~ "msiexec.exe") and (ProcessCommandLine contains "/i" or ProcessCommandLine contains "-i") and ProcessCommandLine matches regex "(?i)https?://"
+enabled: false
+version: 1.0.0
+kind: Scheduled

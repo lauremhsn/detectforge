@@ -1,0 +1,24 @@
+id: 24357373-078f-44ed-9ac4-6d334a668a11
+name: Direct Autorun Keys Modification
+description: Detects direct modification of autostart extensibility point (ASEP) in
+  registry using reg.exe.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Privilege-escalation
+- Persistence
+relevantTechniques:
+- T1547.001
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and (ProcessCommandLine contains "add" or ProcessCommandLine matches regex "(?i)\\badd\\b" or ProcessCommandLine matches regex "(?i)[/-]v\\b.*[/-]d\\b|[/-]d\\b.*[/-]v\\b") and (ProcessCommandLine contains "\\software\\Microsoft\\Windows\\CurrentVersion\\Run" or ProcessCommandLine contains "\\software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run" or ProcessCommandLine contains "\\software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run" or ProcessCommandLine contains "\\software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Userinit" or ProcessCommandLine contains "\\software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell" or ProcessCommandLine contains "\\software\\Microsoft\\Windows NT\\CurrentVersion\\Windows" or ProcessCommandLine contains "\\system\\CurrentControlSet\\Control\\SafeBoot\\AlternateShell")
+enabled: false
+version: 1.0.0
+kind: Scheduled

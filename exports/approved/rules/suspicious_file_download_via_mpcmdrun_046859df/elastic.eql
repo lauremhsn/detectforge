@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\mpcmdrun.exe" or process.pe.original_file_name:"mpcmdrun.exe") and process.command_line regex~ ".*([-/]downloadfile)([^a-zA-Z0-9_].*)?" and process.command_line regex~ ".*([-/]url)([^a-zA-Z0-9_].*)?" and process.command_line regex~ ".*([-/]path)([^a-zA-Z0-9_].*)?"

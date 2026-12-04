@@ -1,0 +1,24 @@
+id: a1a6278b-4ffe-5224-a306-87dd1018d3cd
+name: Mshta Execution With JavaScript Protocol and Script Moniker
+description: 'Detects mshta.exe executing code via the javascript: protocol handler
+  with GetObject(''script:...'') to fetch and execute remote scriptlet content, a
+  technique used in T1218.005.'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.005
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\mshta.exe" or ProcessVersionInfoOriginalFileName =~ "MSHTA.EXE") and ProcessCommandLine contains "javascript:" and ProcessCommandLine contains "GetObject('script:"
+enabled: false
+version: 1.0.0
+kind: Scheduled

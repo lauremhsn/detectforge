@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\MpCmdRun.exe OR process.pe.original_file_name:MpCmdRun.exe) AND process.command_line:(*DownloadFile*) AND (process.command_line:(*url*) OR process.command_line:(*path*))

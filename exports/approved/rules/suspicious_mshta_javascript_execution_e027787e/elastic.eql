@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\mshta.exe" or process.pe.original_file_name:"MSHTA.EXE") and process.command_line regex~ ".*(javascript:).*"

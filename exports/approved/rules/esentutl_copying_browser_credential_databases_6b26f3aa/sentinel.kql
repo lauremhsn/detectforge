@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\esentutl.exe" or ProcessVersionInfoOriginalFileName =~ "esentutl.exe") and (ProcessCommandLine contains " /y " and ProcessCommandLine contains " /d ") and (ProcessCommandLine contains "\\Login Data" or ProcessCommandLine contains "\\Web Data" or ProcessCommandLine contains "\\key4.db" or ProcessCommandLine contains "\\logins.json" or ProcessCommandLine contains "\\cookies.sqlite" or ProcessCommandLine contains "\\places.sqlite" or ProcessCommandLine contains "\\formhistory.sqlite")

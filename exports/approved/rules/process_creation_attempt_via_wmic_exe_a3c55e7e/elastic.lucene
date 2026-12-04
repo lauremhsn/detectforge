@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\wmic.exe OR process.pe.original_file_name:wmic.exe) AND ((process.command_line:*process* AND process.command_line:*call* AND process.command_line:*create*) OR (process.command_line:*call* AND process.command_line:*create*))

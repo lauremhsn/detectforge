@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\wbadmin.exe" or ProcessVersionInfoOriginalFileName =~ "wbadmin.exe") and (ProcessCommandLine contains "delete") and ProcessCommandLine contains "systemstatebackup" and ProcessCommandLine contains "keepVersions"

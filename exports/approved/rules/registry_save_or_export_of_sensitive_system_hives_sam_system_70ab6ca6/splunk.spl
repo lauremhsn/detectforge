@@ -1,0 +1,2 @@
+Image="*\\reg.exe" OR OriginalFileName="reg.exe" CommandLine="*HKLM\\*"
+| regex CommandLine="(?i)\\\\(SAM|SYSTEM|SECURITY)(\\s|$)"

@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and ProcessCommandLine matches regex "(?i)call\\s+create" and (ProcessCommandLine matches regex "(?i)(/node|/user|/password)" or (not(ProcessCommandLine matches regex "(?i)call\\s+create\\s+\"[^\"]*Program Files[^\"]*\\.exe\"")))

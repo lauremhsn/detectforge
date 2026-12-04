@@ -1,0 +1,24 @@
+id: 3269dcb4-50c2-5c06-ba1e-c2477082c3af
+name: Suspicious File Download via MpCmdRun
+description: Detects use of MpCmdRun.exe (Microsoft Malware Protection Command Line
+  Utility) to download files from the internet using the -DownloadFile parameter.
+  This is a living-off-the-land technique for Ingress Tool Transfer (T1105).
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- IngressToolTransfer
+relevantTechniques:
+- T1105
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\mpcmdrun.exe" or ProcessVersionInfoOriginalFileName =~ "mpcmdrun.exe") and ProcessCommandLine matches regex "(?i)[-/]downloadfile\\b" and ProcessCommandLine matches regex "(?i)[-/]url\\b" and ProcessCommandLine matches regex "(?i)[-/]path\\b"
+enabled: false
+version: 1.0.0
+kind: Scheduled

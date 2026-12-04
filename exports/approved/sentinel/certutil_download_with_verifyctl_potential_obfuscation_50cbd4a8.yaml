@@ -1,0 +1,23 @@
+id: 49306151-98ed-54a7-951d-44d61d75b9ad
+name: Certutil Download with VerifyCTL - Potential Obfuscation
+description: Detects certutil.exe being used with verifyctl and split flags to download
+  content from a remote URL, which can be used to retrieve and decode obfuscated payloads.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1027
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\certutil.exe" or ProcessVersionInfoOriginalFileName =~ "CertUtil.exe") and ProcessCommandLine contains "verifyctl" and ProcessCommandLine contains "split" and ProcessCommandLine matches regex "(?i)https?://"
+enabled: false
+version: 1.0.0
+kind: Scheduled
