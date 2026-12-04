@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\mshta.exe" or ProcessVersionInfoOriginalFileName =~ "MSHTA.EXE") and (ProcessCommandLine contains "javascript:" or ProcessCommandLine contains "vbscript:") and (ProcessCommandLine contains "GetObject(" or ProcessCommandLine contains "script:") and (ProcessCommandLine contains ".sct" or ProcessCommandLine contains ".Exec(")

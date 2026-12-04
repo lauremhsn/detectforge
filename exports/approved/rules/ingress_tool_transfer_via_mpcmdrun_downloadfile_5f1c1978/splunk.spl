@@ -1,0 +1,1 @@
+Image="*\\mpcmdrun.exe" OR OriginalFileName="mpcmdrun.exe" CommandLine="*-DownloadFile*" CommandLine IN ("*-url*", "*/url*") CommandLine IN ("*-path*", "*/path*")

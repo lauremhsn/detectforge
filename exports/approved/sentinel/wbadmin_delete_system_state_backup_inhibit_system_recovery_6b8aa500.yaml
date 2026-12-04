@@ -1,0 +1,23 @@
+id: ef2ae238-bc14-59d7-af84-49cc87f2b8ff
+name: Wbadmin Delete System State Backup - Inhibit System Recovery
+description: Detects use of wbadmin.exe to delete system state backups with -keepVersions:0,
+  which removes all backup versions and inhibits system recovery (ATT&CK T1490).
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Inhibit-system-recovery
+relevantTechniques:
+- T1490
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\wbadmin.exe" or ProcessVersionInfoOriginalFileName =~ "wbadmin.exe") and ProcessCommandLine contains "delete" and ProcessCommandLine contains "systemstatebackup" and ProcessCommandLine contains "keepVersions:0"
+enabled: false
+version: 1.0.0
+kind: Scheduled

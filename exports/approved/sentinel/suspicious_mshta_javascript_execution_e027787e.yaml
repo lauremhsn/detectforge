@@ -1,0 +1,24 @@
+id: b2cd43d7-fc62-52c1-9751-13aa1e323e56
+name: Suspicious MSHTA JavaScript Execution
+description: 'Detects mshta.exe being used to execute JavaScript code via the javascript:
+  protocol handler, which is a common technique for executing remote scripts (ATT&CK
+  T1218.005).'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.005
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\mshta.exe" or ProcessVersionInfoOriginalFileName =~ "MSHTA.EXE") and ProcessCommandLine matches regex "(?i)javascript:"
+enabled: false
+version: 1.0.0
+kind: Scheduled

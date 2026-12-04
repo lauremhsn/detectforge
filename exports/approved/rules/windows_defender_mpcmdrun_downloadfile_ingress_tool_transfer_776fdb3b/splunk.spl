@@ -1,0 +1,1 @@
+Image="*\\MpCmdRun.exe" OR OriginalFileName="MpCmdRun.exe" CommandLine="*DownloadFile*" CommandLine="*url*" OR CommandLine="*path*"

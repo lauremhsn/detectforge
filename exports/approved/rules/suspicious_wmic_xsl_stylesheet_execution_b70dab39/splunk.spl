@@ -1,0 +1,1 @@
+OriginalFileName="wmic.exe" OR Image="*\\wmic.exe" CommandLine="*FORMAT:*" CommandLine="*.xsl*"

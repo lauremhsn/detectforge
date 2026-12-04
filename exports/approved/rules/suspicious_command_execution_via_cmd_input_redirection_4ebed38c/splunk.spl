@@ -1,0 +1,3 @@
+Image="*\\cmd.exe" OR OriginalFileName="cmd.exe" CommandLine="*<*"
+| regex CommandLine="(?i)(^|\\s)[/-]r(\\s|$)"
+| regex CommandLine="(?i)(^|\\s)cmd(\\s|<|$)"

@@ -1,0 +1,23 @@
+id: eba8843a-1cbe-530f-aef9-1b0cb866f09c
+name: Windows Defender Service Stopped or Disabled via sc.exe
+description: Detects attempts to stop or disable the Windows Defender service (WinDefend)
+  using sc.exe, which is a common defense evasion technique.
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1685
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\sc.exe" or ProcessVersionInfoOriginalFileName =~ "sc.exe") and ProcessCommandLine matches regex "(?i)WinDefend" and (ProcessCommandLine matches regex "(?i)\\bstop\\b" or ProcessCommandLine matches regex "(?i)\\bconfig\\b.*\\bstart\\s*=\\s*disabled\\b")
+enabled: false
+version: 1.0.0
+kind: Scheduled

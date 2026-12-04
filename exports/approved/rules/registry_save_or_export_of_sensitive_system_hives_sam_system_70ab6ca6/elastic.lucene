@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\reg.exe OR process.pe.original_file_name:reg.exe) AND process.command_line:*HKLM\\* AND process.command_line:/(?i)\\(SAM|SYSTEM|SECURITY)(\s|$)/

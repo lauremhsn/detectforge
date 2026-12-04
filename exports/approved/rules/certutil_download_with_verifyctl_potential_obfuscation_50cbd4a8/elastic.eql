@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\certutil.exe" or process.pe.original_file_name:"CertUtil.exe") and process.command_line:"*verifyctl*" and process.command_line:"*split*" and process.command_line regex~ ".*(https?://).*"

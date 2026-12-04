@@ -1,0 +1,23 @@
+id: dfea414a-25bd-51b4-b782-005b5ac979e9
+name: Regsvr32 Execution with Remote Scriptlet
+description: 'Detects regsvr32.exe being used to load and execute a remote scriptlet
+  (.sct file) via the /i: or -i: option, which can be used to bypass application whitelisting.'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.010
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\regsvr32.exe" or ProcessVersionInfoOriginalFileName =~ "regsvr32.exe") and ProcessCommandLine matches regex "(?i)[/-]i:https?://\\S+\\.sct"
+enabled: false
+version: 1.0.0
+kind: Scheduled

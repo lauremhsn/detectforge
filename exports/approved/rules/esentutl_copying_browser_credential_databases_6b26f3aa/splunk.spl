@@ -1,0 +1,1 @@
+Image="*\\esentutl.exe" OR OriginalFileName="esentutl.exe" CommandLine="* /y *" CommandLine="* /d *" CommandLine IN ("*\\Login Data*", "*\\Web Data*", "*\\key4.db*", "*\\logins.json*", "*\\cookies.sqlite*", "*\\places.sqlite*", "*\\formhistory.sqlite*")

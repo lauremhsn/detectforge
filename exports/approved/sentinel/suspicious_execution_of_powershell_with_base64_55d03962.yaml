@@ -1,0 +1,22 @@
+id: fb843269-508c-4b76-8b8d-88679db22ce7
+name: Suspicious Execution of Powershell with Base64
+description: Commandline to launch powershell with a base64 payload
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1059.001
+query: |-
+  DeviceProcessEvents
+  | where ((FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe") or (ProcessVersionInfoOriginalFileName in~ ("PowerShell.EXE", "pwsh.dll"))) and ((ProcessCommandLine contains " -e " or ProcessCommandLine contains " /e " or ProcessCommandLine contains " –e " or ProcessCommandLine contains " —e " or ProcessCommandLine contains " ―e " or ProcessCommandLine contains " -en " or ProcessCommandLine contains " /en " or ProcessCommandLine contains " –en " or ProcessCommandLine contains " —en " or ProcessCommandLine contains " ―en " or ProcessCommandLine contains " -enc " or ProcessCommandLine contains " /enc " or ProcessCommandLine contains " –enc " or ProcessCommandLine contains " —enc " or ProcessCommandLine contains " ―enc " or ProcessCommandLine contains " -enco" or ProcessCommandLine contains " /enco" or ProcessCommandLine contains " –enco" or ProcessCommandLine contains " —enco" or ProcessCommandLine contains " ―enco" or ProcessCommandLine contains " -ec " or ProcessCommandLine contains " /ec " or ProcessCommandLine contains " –ec " or ProcessCommandLine contains " —ec " or ProcessCommandLine contains " ―ec ") or (ProcessCommandLine contains " /e " or ProcessCommandLine contains " /en " or ProcessCommandLine contains " /enc " or ProcessCommandLine contains " /enco" or ProcessCommandLine contains " /ec ")) and (not((ProcessCommandLine contains " -Encoding " or (InitiatingProcessFolderPath contains "C:\\Packages\\Plugins\\Microsoft.GuestConfiguration.ConfigurationforWindows\\" or InitiatingProcessFolderPath contains "\\gc_worker.exe"))))
+enabled: false
+version: 1.0.0
+kind: Scheduled

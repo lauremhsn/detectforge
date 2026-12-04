@@ -1,0 +1,23 @@
+id: ef4d348e-0a3a-561f-b540-95695d12cabc
+name: LSASS Memory Dump via Rundll32 and Comsvcs.dll
+description: Detects the use of rundll32.exe to call comsvcs.dll MiniDump function
+  for dumping LSASS process memory, a technique used for credential access.
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- CredentialAccess
+relevantTechniques:
+- T1003.001
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\rundll32.exe" or ProcessVersionInfoOriginalFileName =~ "rundll32.exe") and ProcessCommandLine contains "comsvcs.dll" and ProcessCommandLine contains "MiniDump" and ProcessCommandLine matches regex "(?i)MiniDump\\s+\\d+\\s+.*\\.(dmp|DMP)"
+enabled: false
+version: 1.0.0
+kind: Scheduled

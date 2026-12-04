@@ -1,0 +1,1 @@
+Image="*\\esentutl.exe" OR OriginalFileName="esentutl.exe" CommandLine="*-y*" OR CommandLine="*/y*" OR CommandLine="*–y*" OR CommandLine="*—y*" OR CommandLine="*―y*" CommandLine IN ("*Login Data*", "*Web Data*")

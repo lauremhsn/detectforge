@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\esentutl.exe" or ProcessVersionInfoOriginalFileName =~ "esentutl.exe") and (ProcessCommandLine contains "-y" or ProcessCommandLine contains "/y" or ProcessCommandLine contains "–y" or ProcessCommandLine contains "—y" or ProcessCommandLine contains "―y") and (ProcessCommandLine contains "Login Data" or ProcessCommandLine contains "Web Data")

@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\mpcmdrun.exe OR process.pe.original_file_name:mpcmdrun.exe) AND process.command_line:*\-DownloadFile* AND (process.command_line:(*\-url* OR *\/url*)) AND (process.command_line:(*\-path* OR *\/path*))

@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\sc.exe" or ProcessVersionInfoOriginalFileName =~ "sc.exe") and (ProcessCommandLine contains " create " and ProcessCommandLine contains "binPath" and ProcessCommandLine contains "start=auto")

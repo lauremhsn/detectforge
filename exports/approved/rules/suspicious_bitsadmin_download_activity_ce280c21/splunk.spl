@@ -1,0 +1,1 @@
+Image="*\\bitsadmin.exe" OR OriginalFileName="bitsadmin.exe" CommandLine IN ("*http://*", "*https://*") CommandLine IN ("*\\AppData\\Local\\Temp\\*", "*\\AppData\\Roaming\\*", "*\\Users\\Public\\*", "*\\Windows\\Temp\\*", "*\\Temp\\*", "*\\Desktop\\*", "*\\Downloads\\*") OR CommandLine="*transfer*" OR CommandLine="*addfile*" OR CommandLine="*download*" OR CommandLine="*priority*"

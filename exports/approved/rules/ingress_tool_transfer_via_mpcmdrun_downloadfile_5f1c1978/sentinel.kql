@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\mpcmdrun.exe" or ProcessVersionInfoOriginalFileName =~ "mpcmdrun.exe") and ProcessCommandLine contains "-DownloadFile" and (ProcessCommandLine contains "-url" or ProcessCommandLine contains "/url") and (ProcessCommandLine contains "-path" or ProcessCommandLine contains "/path")

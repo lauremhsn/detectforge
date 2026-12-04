@@ -1,0 +1,1 @@
+any where (process.pe.original_file_name:"wmic.exe" or process.executable.caseless:"*\\wmic.exe") and process.command_line like~ ("*FORMAT:*") and process.command_line:"*.xsl*"

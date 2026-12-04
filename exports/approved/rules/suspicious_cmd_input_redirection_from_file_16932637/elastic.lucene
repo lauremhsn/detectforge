@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\cmd.exe OR process.pe.original_file_name:Cmd.Exe) AND process.command_line:/(?i)cmd\s*<\s*"?[A-Za-z]:\\/

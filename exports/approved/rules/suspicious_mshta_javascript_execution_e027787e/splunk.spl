@@ -1,0 +1,2 @@
+Image="*\\mshta.exe" OR OriginalFileName="MSHTA.EXE"
+| regex CommandLine="(?i)javascript:"

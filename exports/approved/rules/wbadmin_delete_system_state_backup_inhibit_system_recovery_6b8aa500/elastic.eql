@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\wbadmin.exe" or process.pe.original_file_name:"wbadmin.exe") and process.command_line:"*delete*" and process.command_line:"*systemstatebackup*" and process.command_line:"*keepVersions:0*"

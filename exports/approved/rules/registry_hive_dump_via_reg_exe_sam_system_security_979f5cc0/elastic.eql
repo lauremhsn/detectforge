@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\reg.exe" or process.pe.original_file_name:"reg.exe") and process.command_line:"*HKLM\\*" and process.command_line regex~ ".*(HKLM\\\\(sam|system|security))((\\s|\\\\\\\\).*)?"

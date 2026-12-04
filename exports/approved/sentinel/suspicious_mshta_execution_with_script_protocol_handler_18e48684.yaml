@@ -1,0 +1,25 @@
+id: 3e298130-211a-56dc-8170-e874b087dcd0
+name: Suspicious MSHTA Execution with Script Protocol Handler
+description: Detects mshta.exe executing JavaScript or VBScript code that uses the
+  GetObject function with the 'script:' protocol to download and execute remote Scriptlet
+  (.sct) files. This is a known technique for bypassing application control (ATT&CK
+  T1218.005).
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.005
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\mshta.exe" or ProcessVersionInfoOriginalFileName =~ "MSHTA.EXE") and (ProcessCommandLine contains "javascript:" or ProcessCommandLine contains "vbscript:") and (ProcessCommandLine contains "GetObject(" or ProcessCommandLine contains "script:") and (ProcessCommandLine contains ".sct" or ProcessCommandLine contains ".Exec(")
+enabled: false
+version: 1.0.0
+kind: Scheduled

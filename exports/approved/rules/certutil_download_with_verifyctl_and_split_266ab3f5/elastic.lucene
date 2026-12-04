@@ -1,0 +1,1 @@
+(process.executable.caseless:*\\certutil.exe OR process.pe.original_file_name:certutil.exe) AND process.command_line:/(?i)\bverifyctl\b/ AND process.command_line:/(?i)\bsplit\b/ AND process.command_line:/(?i)\bf\b/ AND process.command_line:/(?i)https?:\/\//

@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where (FolderPath endswith "\\msiexec.exe" or ProcessVersionInfoOriginalFileName =~ "msiexec.exe") and ProcessCommandLine matches regex "(?i)[/\\\\-]i\\s" and ProcessCommandLine matches regex "(?i)https?://"

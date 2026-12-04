@@ -1,0 +1,1 @@
+Image="*\\wbadmin.exe" OR OriginalFileName="wbadmin.exe" CommandLine="*delete*" CommandLine="*systemstatebackup*" CommandLine="*keepVersions:0*"

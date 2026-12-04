@@ -1,0 +1,2 @@
+Image="*\\regsvr32.exe" OR OriginalFileName="REGSVR32.EXE"
+| regex CommandLine="(?i)[/\\\\-]i:\\s*https?://"

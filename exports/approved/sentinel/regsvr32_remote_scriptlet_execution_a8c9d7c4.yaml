@@ -1,0 +1,24 @@
+id: 88fdebdf-1ddc-5a17-bd57-0614eb8024d6
+name: Regsvr32 Remote Scriptlet Execution
+description: 'Detects regsvr32.exe being used to fetch and execute remote scriptlets
+  (.sct files) via the /i: parameter with a URL, which is a known technique for bypassing
+  application control (T1218.010).'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.010
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\regsvr32.exe" or ProcessVersionInfoOriginalFileName =~ "regsvr32.exe") and ProcessCommandLine matches regex "(?i)(/|-|--)i:\\s*https?://"
+enabled: false
+version: 1.0.0
+kind: Scheduled

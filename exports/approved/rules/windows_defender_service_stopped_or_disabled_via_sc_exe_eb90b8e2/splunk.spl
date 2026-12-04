@@ -1,0 +1,7 @@
+Image="*\\sc.exe"
+| rex field=CommandLine "(?<CommandLineMatch>(?i)\\bstop\\b)"
+| eval CommandLineCondition=if(isnotnull(CommandLineMatch), "true", "false")
+| rex field=CommandLine "(?<CommandLineMatch2>(?i)\\bconfig\\b.*\\bstart\\s*=\\s*disabled\\b)"
+| eval CommandLineCondition2=if(isnotnull(CommandLineMatch2), "true", "false")
+| search OR OriginalFileName="sc.exe" CommandLineCondition="true" OR CommandLineCondition2="true"
+| regex CommandLine="(?i)WinDefend"

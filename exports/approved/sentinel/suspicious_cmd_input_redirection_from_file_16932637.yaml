@@ -1,0 +1,24 @@
+id: 8750d488-3a7e-57d9-9099-d367781ca774
+name: Suspicious Cmd Input Redirection from File
+description: Detects cmd.exe using input redirection (<) to read commands from a file,
+  which is an uncommon technique used to execute batch scripts or commands from external
+  files.
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Execution
+relevantTechniques:
+- T1059.003
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\cmd.exe" or ProcessVersionInfoOriginalFileName =~ "Cmd.Exe") and ProcessCommandLine matches regex "(?i)cmd\\s*<\\s*\"?[A-Za-z]:\\\\"
+enabled: false
+version: 1.0.0
+kind: Scheduled

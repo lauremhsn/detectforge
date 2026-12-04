@@ -1,0 +1,2 @@
+DeviceProcessEvents
+| where ((FolderPath endswith "\\powershell.exe" or FolderPath endswith "\\pwsh.exe") or (ProcessVersionInfoOriginalFileName in~ ("powershell.exe", "pwsh.exe"))) and ProcessCommandLine matches regex "(?i)(^|[\\s\"'])\\W(?:e(?:nc(?:o(?:dedcommand)?)?)?|ec)\\b" and (not((ProcessCommandLine contains " -Encoding " or (InitiatingProcessFolderPath contains "C:\\Packages\\Plugins\\Microsoft.GuestConfiguration.ConfigurationforWindows\\" or InitiatingProcessFolderPath contains "\\gc_worker.exe"))))

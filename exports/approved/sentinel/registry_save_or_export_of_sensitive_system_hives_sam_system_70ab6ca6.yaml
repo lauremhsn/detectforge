@@ -1,0 +1,23 @@
+id: 67a2696a-f33e-5d04-a271-e990daaf874f
+name: Registry Save or Export of Sensitive System Hives (SAM, SYSTEM, SECURITY)
+description: Detects use of reg.exe to save or export SAM, SYSTEM, or SECURITY registry
+  hives, which is a technique for credential dumping (T1003.002).
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- CredentialAccess
+relevantTechniques:
+- T1003.002
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and ProcessCommandLine contains "HKLM\\" and ProcessCommandLine matches regex "(?i)\\\\(SAM|SYSTEM|SECURITY)(\\s|$)"
+enabled: false
+version: 1.0.0
+kind: Scheduled

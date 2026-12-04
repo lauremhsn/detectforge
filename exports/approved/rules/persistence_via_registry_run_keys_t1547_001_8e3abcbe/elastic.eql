@@ -1,0 +1,1 @@
+any where (process.executable.caseless:"*\\reg.exe" or process.pe.original_file_name:"reg.exe") and process.command_line:"*CurrentVersion\\Run*" and (process.command_line regex~ "(.*[^a-zA-Z0-9_])?(add)([^a-zA-Z0-9_].*)?" or (process.command_line regex~ ".*(\\Wv)([^a-zA-Z0-9_].*)?" and process.command_line regex~ ".*(\\Wd)([^a-zA-Z0-9_].*)?"))

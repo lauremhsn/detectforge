@@ -1,0 +1,22 @@
+id: 0f46fbca-b2b9-567e-ba23-457c8bcd03c1
+name: WMIC Process Call Create - Remote Process Creation
+description: Detects WMIC being used to create remote processes via 'process call
+  create', a technique used for lateral movement and remote code execution (ATT&CK
+  T1047).
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics: []
+relevantTechniques: []
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\wmic.exe" or ProcessVersionInfoOriginalFileName =~ "wmic.exe") and ProcessCommandLine matches regex "(?i)call\\s+create" and (ProcessCommandLine matches regex "(?i)(/node|/user|/password)" or (not(ProcessCommandLine matches regex "(?i)call\\s+create\\s+\"[^\"]*Program Files[^\"]*\\.exe\"")))
+enabled: false
+version: 1.0.0
+kind: Scheduled

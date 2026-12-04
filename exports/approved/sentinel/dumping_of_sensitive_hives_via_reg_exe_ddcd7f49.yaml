@@ -1,0 +1,25 @@
+id: fd877b94-9bb5-4191-bb25-d79cbd93c167
+name: Dumping of Sensitive Hives Via Reg.EXE
+description: Detects the usage of "reg.exe" in order to dump sensitive registry hives.
+  This includes SAM, SYSTEM and SECURITY hives.
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- Credential-access
+relevantTechniques:
+- T1003.002
+- T1003.004
+- T1003.005
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\reg.exe" or ProcessVersionInfoOriginalFileName =~ "reg.exe") and (ProcessCommandLine matches regex "(?i)(?:^|\\s)(?:save|export)(?:\\s|$)" or ProcessCommandLine matches regex "(?i)(?:^|\\s)ˢave(?:\\s|$)" or ProcessCommandLine matches regex "(?i)(?:^|\\s)eˣport(?:\\s|$)" or ProcessCommandLine matches regex "(?i)(?:^|\\s)[^\\x00-\\x7F]{4}(?:\\s|$)" or ProcessCommandLine matches regex "(?i)(?:^|\\s)[^\\x00-\\x7F]{6}(?:\\s|$)") and (ProcessCommandLine contains "hklm" or ProcessCommandLine contains "hk˪m" or ProcessCommandLine contains "hkey_local_machine" or ProcessCommandLine contains "hkey_˪ocal_machine" or ProcessCommandLine contains "hkey_loca˪_machine" or ProcessCommandLine contains "hkey_˪oca˪_machine") and (ProcessCommandLine contains "\\system" or ProcessCommandLine contains "\\sam" or ProcessCommandLine contains "\\security" or ProcessCommandLine contains "\\ˢystem" or ProcessCommandLine contains "\\syˢtem" or ProcessCommandLine contains "\\ˢyˢtem" or ProcessCommandLine contains "\\ˢam" or ProcessCommandLine contains "\\ˢecurity")
+enabled: false
+version: 1.0.0
+kind: Scheduled

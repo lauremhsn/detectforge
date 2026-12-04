@@ -1,0 +1,23 @@
+id: 0b3fd4e2-086d-5b3f-99a9-4150d2e53985
+name: Certutil Download with Verifyctl and Split
+description: Detects certutil.exe being used with -verifyctl -split -f and a remote
+  URL, which can indicate file download for obfuscated file transfer (T1027).
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1027
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\certutil.exe" or ProcessVersionInfoOriginalFileName =~ "certutil.exe") and ProcessCommandLine matches regex "(?i)\\bverifyctl\\b" and ProcessCommandLine matches regex "(?i)\\bsplit\\b" and ProcessCommandLine matches regex "(?i)\\bf\\b" and ProcessCommandLine matches regex "(?i)https?://"
+enabled: false
+version: 1.0.0
+kind: Scheduled

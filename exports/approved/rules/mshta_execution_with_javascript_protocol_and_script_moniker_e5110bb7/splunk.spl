@@ -1,0 +1,1 @@
+Image="*\\mshta.exe" OR OriginalFileName="MSHTA.EXE" CommandLine="*javascript:*" CommandLine="*GetObject('script:*"

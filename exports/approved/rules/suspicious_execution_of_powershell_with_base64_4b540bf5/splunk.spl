@@ -1,0 +1,2 @@
+Image IN ("*\\powershell.exe", "*\\pwsh.exe") OR OriginalFileName IN ("powershell.exe", "pwsh.exe") NOT (CommandLine="* -Encoding *" OR ParentImage IN ("*C:\\Packages\\Plugins\\Microsoft.GuestConfiguration.ConfigurationforWindows\\*", "*\\gc_worker.exe*"))
+| regex CommandLine="(?i)(^|[\\s\"'])\\W(?:e(?:nc(?:o(?:dedcommand)?)?)?|ec)\\b"

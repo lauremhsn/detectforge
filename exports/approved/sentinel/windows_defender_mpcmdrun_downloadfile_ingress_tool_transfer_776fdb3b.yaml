@@ -1,0 +1,23 @@
+id: 1921e3bf-5ae1-577c-b958-e0953c64d41c
+name: Windows Defender MpCmdRun DownloadFile Ingress Tool Transfer
+description: Detects use of MpCmdRun.exe with -DownloadFile argument to download files
+  from remote URLs, which can be abused for ingress tool transfer (T1105).
+severity: Medium
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- IngressToolTransfer
+relevantTechniques:
+- T1105
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\MpCmdRun.exe" or ProcessVersionInfoOriginalFileName =~ "MpCmdRun.exe") and (ProcessCommandLine contains "DownloadFile") and (ProcessCommandLine contains "url" or ProcessCommandLine contains "path")
+enabled: false
+version: 1.0.0
+kind: Scheduled

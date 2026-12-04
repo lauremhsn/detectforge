@@ -1,0 +1,24 @@
+id: 17f940f0-4848-51a4-bdef-2b6ec309dc61
+name: Regsvr32 Remote Scriptlet Execution
+description: 'Detects regsvr32.exe being used to load a remote scriptlet (.sct) file
+  via the /i: argument, which is a technique used for defense evasion and code execution
+  (ATT&CK T1218.010).'
+severity: High
+requiredDataConnectors:
+- connectorId: MicrosoftThreatProtection
+  dataTypes:
+  - DeviceProcessEvents
+queryFrequency: 5m
+queryPeriod: 6m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+- DefenseEvasion
+relevantTechniques:
+- T1218.010
+query: |-
+  DeviceProcessEvents
+  | where (FolderPath endswith "\\regsvr32.exe" or ProcessVersionInfoOriginalFileName =~ "REGSVR32.EXE") and ProcessCommandLine matches regex "(?i)[/\\\\-]i:\\s*https?://"
+enabled: false
+version: 1.0.0
+kind: Scheduled
