@@ -123,7 +123,7 @@ def build_report(
             "using only some trick types; it is judged on the others, which it never sees.",
             "",
             "Limits: Windows process-creation rules only; generated disguised attacks, not a real breach; not "
-            "connected to a live SIEM; no rule is evasion-proof.",
+            "run in a local Elastic SIEM, not a production one; no rule is evasion-proof.",
             "",
         ]
     return "\n".join(out)

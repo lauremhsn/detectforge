@@ -28,6 +28,7 @@ from detectforge.review import (
     list_runs,
     load_run,
 )
+from detectforge.rules.export_pack import pack_zip
 from detectforge.ui import techniques as tx
 from detectforge.ui.components import delta_pct, export_button, md, pct, rule_title, table
 from detectforge.ui.lookalikes import Lookalike, firing_lookalikes, load_lookalikes
@@ -138,6 +139,8 @@ def review_tab(runs_dir: Path) -> None:
         key="review_show",
         label_visibility="collapsed",
     )
+    if show == "approved":
+        _pack_download(runs_dir / "approved")
     runs = [r for r in runs if show == "all" or _state(r) == show]
     if not runs:
         st.info("Nothing is waiting for a decision." if show == "pending review" else "No runs here.")
@@ -199,6 +202,27 @@ def review_tab(runs_dir: Path) -> None:
         outcome = outcomes[chosen]
         history = decisions(runs_dir, chosen)
         run_detail(outcome, titles[chosen], history, runs_dir, top=top)
+
+
+@st.cache_data(show_spinner="Converting the approved rules…")
+def _pack(files: tuple[tuple[str, float], ...]) -> bytes:
+    return pack_zip([Path(name) for name, _ in files])  # the mtimes are only the cache key
+
+
+def _pack_download(approved_dir: Path) -> None:
+    """Every approved rule, ready to import into Elastic, Splunk or Sentinel, in one zip."""
+    files = tuple((str(f), f.stat().st_mtime) for f in sorted(approved_dir.glob("*.yml")))
+    if not files:
+        return
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.caption(
+            "Every approved rule, ready for your SIEM: one import file each for Elastic, Splunk "
+            "and Microsoft Sentinel, every rule imported turned off until a person turns it on."
+        )
+        st.download_button(
+            "Export all for SIEM", _pack(files), file_name="detectforge-approved-rules.zip",
+            mime="application/zip", icon=":material/ios_share:", key="export_pack",
+        )  # fmt: skip
 
 
 def _rule_key(r: RunSummary, outcome: HardeningOutcome) -> str:

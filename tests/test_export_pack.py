@@ -1,14 +1,18 @@
 """Export pack: approved rules become files Elastic, Splunk and Sentinel import, imported disabled."""
 
+import io
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 import yaml
 
+from detectforge.rules.export_pack import SPLUNK_BASE, pack_zip
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-import export_pack as xp
+import export_pack as cli
 
 RULE = """
 title: Certutil Download
@@ -31,7 +35,7 @@ def _export(tmp_path, monkeypatch) -> Path:
     rules.mkdir()
     (rules / "0123456789abcdef0123456789abcdef.yml").write_text(RULE, encoding="utf-8")
     monkeypatch.setattr(sys, "argv", ["export_pack", "--rules", str(rules), "--out", str(out)])
-    assert xp.main() == 0
+    assert cli.main() == 0
     return out
 
 
@@ -60,5 +64,13 @@ def test_splunk_brackets_the_rule_after_the_sysmon_filter(tmp_path, monkeypatch)
         for line in (out / "splunk_savedsearches.conf").read_text().splitlines()
         if line.startswith("search")
     )
-    assert search.startswith(f"search = {xp.SPLUNK_BASE} (")
+    assert search.startswith(f"search = {SPLUNK_BASE} (")
     assert search.endswith(")") or "| regex" in search
+
+
+def test_the_ui_download_is_the_same_pack_as_a_zip(tmp_path):
+    rule = tmp_path / "0123456789abcdef0123456789abcdef.yml"
+    rule.write_text(RULE, encoding="utf-8")
+    names = zipfile.ZipFile(io.BytesIO(pack_zip([rule]))).namelist()
+    assert {"README.md", "elastic_detection_rules.ndjson", "splunk_savedsearches.conf"} <= set(names)
+    assert any(n.startswith("sentinel/") for n in names) and any(n.endswith("/rule.yml") for n in names)
