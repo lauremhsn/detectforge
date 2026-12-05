@@ -137,7 +137,7 @@ All three passed every automatic check. The perfect-looking scores were over-bro
 generalise, and only the reviewer, helped by the check against everyday commands outside the test data,
 caught it. The trace of each run (Review → *What the agent did*) shows every revision and the test
 result the agent read before the next one. The recovery is the human rejection: the community rule stays in place. Our failure matrix
-([docs/failure-matrix.md](docs/failure-matrix.md)) has 36 failures found on real runs, each with its fix
+([docs/failure-matrix.md](docs/failure-matrix.md)) has 37 failures found on real runs, each with its fix
 and a regression test.
 
 **Known limits** (full list: [docs/limitations.md](docs/limitations.md)):

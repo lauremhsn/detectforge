@@ -269,7 +269,8 @@ then read-only and can't spend the model quota. To let graders run the agent, se
 `DETECTFORGE_UI_AGENT_NOTE` (a note shown above the agent buttons) in the app's secrets. With a paid primary model, a
 free fallback model keeps runs working once the credit is spent. To let a grader approve as well, make
 the app private (Share → only specific people), invite their email, and give them their own reviewer
-key in `DETECTFORGE_REVIEWER_KEYS`. Secrets survive sleep and restarts; runs and decisions made in the
+key in `DETECTFORGE_REVIEWER_KEYS`; set `DETECTFORGE_UI_START_FROM_SNAPSHOT = "true"` so their runs and
+decisions are added to the evaluation's instead of replacing them in view. Secrets survive sleep and restarts; runs and decisions made in the
 cloud app do not (its disk is reset), so the committed results stay the reference.
 
 ### Export as a pull request (detection-as-code)
