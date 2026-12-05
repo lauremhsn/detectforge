@@ -151,6 +151,48 @@ def test_scoping_keeps_benign_events(fixture_events, load_rule_text):
     assert "with 1 false alarms" in sent  # the benign vendor task is still in scope
 
 
+def _other_behavior(fixture_events):
+    """A second scheduled-task base attack (a task changed, not created) with one tuning disguise."""
+    st = next(e for e in fixture_events if e.event_id == "st-001")
+    change = 'schtasks.exe /change /tn "Updater" /tr "C:\\Users\\Public\\other.exe"'
+    return [
+        st.model_copy(update={"event_id": "chg-001", "base_id": "chg-001", "command_line": change}),
+        st.model_copy(
+            update={
+                "event_id": "chg-002",
+                "base_id": "chg-001",
+                "transform": "substitution",
+                "command_line": change.replace("/", "-"),
+            }
+        ),
+    ]
+
+
+def test_hardening_without_base_ids_targets_the_rules_own_attacks(fixture_events, load_rule_text):
+    """Regression (UI and CLI): with no base_ids, a rule was hardened against every attack of its
+    technique, unlike the evaluation, so a narrow rule (e.g. tasks created as SYSTEM) was asked to
+    catch behaviors it never targeted and the gate refused it. It now gets the base attacks it detects."""
+    from detectforge.agent.runner import targeted_base_attacks
+
+    events = fixture_events + _other_behavior(fixture_events)
+    literal = load_rule_text("schtasks_create_literal.yml")  # catches "/create", not "/change"
+    assert targeted_base_attacks(literal, "T1053.005", events) == {"st-001"}
+
+    client = ScriptedClient(
+        [tool_call("submit", rule_yaml=load_rule_text("schtasks_create_robust.yml"), rationale="x")]
+    )
+    run_hardening(literal, "T1053.005", events, client, "fake")
+    assert "2/4 attacks" in json.dumps(client.requests)  # same scope as base_ids={"st-001"}; chg-* left out
+
+
+def test_targeted_base_attacks_falls_back_to_all_when_the_rule_detects_none(fixture_events, load_rule_text):
+    from detectforge.agent.runner import targeted_base_attacks
+
+    certutil = load_rule_text("certutil_download_literal.yml")
+    assert targeted_base_attacks(certutil, "T1053.005", fixture_events) is None
+    assert targeted_base_attacks("not: [valid", "T1053.005", fixture_events) is None
+
+
 def test_load_selection_reads_the_manifest(tmp_path):
     path = tmp_path / "selection.yml"
     path.write_text(
