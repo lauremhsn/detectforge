@@ -61,8 +61,10 @@ a production deployment would use single sign-on and a secrets manager.
 
 Our rule was that **every failure found becomes a regression test**, and that nothing fails
 silently: a run either passes the gate or ends as *needs human review* with its reasons. We logged
-26 failures on real runs and real data (failure matrix, Part 1). Grouped by cause, they tell a
-consistent story.
+37 failures on real runs and real data (failure matrix, Part 1). The first 26 (D1–D26), from agent
+runs, group by cause into a consistent story, below. D27–D37 came later, from CI, the SIEM export, the
+VM behavior check and the hosted app's own path (D36, D37), and got the same treatment: a fix and a
+regression test or check.
 
 **1. The agent optimizes the tuning score, not the behavior.** Given mutated attacks to fit, the
 model's first instinct was to memorize them: it listed the exact zero-width spaces and look-alike

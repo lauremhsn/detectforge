@@ -9,7 +9,9 @@ A **detection engineer** who maintains a team's Sigma rules. Today they take rul
 them, and assume they're covered. Uetz et al. (USENIX Security 2024) showed that 129 of 292 widespread
 Windows process-creation rules can be evaded with five simple command-line tricks, e.g.
 `schtasks /"create"` instead of `schtasks /create`. SigmaHQ's maintainers patch rules against these by
-hand (the `windash` modifier, look-alike letters listed inside rules).
+hand (the `windash` modifier, look-alike letters listed inside rules). Our own audit of the pinned SigmaHQ
+release agrees: of the 45 community rules that fire on our attacks, **27 (60%) catch fewer than 80% of
+the disguised versions** (`scripts/audit_rules.py`; [results.md](docs/report/results.md)).
 
 **The decision DetectForge changes:** "is this rule good enough to rely on, and if not, which fix do I
 approve?", answered with evidence on disguises the fix was never tuned on, instead of by guessing.
@@ -19,7 +21,8 @@ so broad it fires on everyday admin commands). The system reports both, and a pe
 
 **Checked with a practitioner:** Ali Al Azwar (security practitioner, AUB security lab instructor) said
 community rules are what teams run and are weakest on Windows, that writing rules by hand is slow, and
-that he would use DetectForge with a person approving, once it exports to more SIEM formats. His view and
+that he would use DetectForge with a person approving, once it exports to more SIEM formats; it now exports
+to Elastic, Splunk and Microsoft Sentinel (step 5 below). His view and
 his questions (input, SIEM integration, validation): [system-design.md](docs/report/system-design.md#what-a-practitioner-told-us),
 [architecture.md §7](docs/architecture.md#7-inputs-and-integration).
 
@@ -95,7 +98,7 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
 uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
-uv run pytest                                                      # 473 tests
+uv run pytest                                                      # 474 tests
 uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
@@ -152,17 +155,36 @@ and a regression test.
 
 ## 5. Who built what
 
+Both of us built core parts; the split below follows the git history (`git shortlog -sn --no-merges`,
+and each pull request's author and reviewers). 90 pull requests were merged: 56 opened by Marwa, 31 by
+Laure (3 by Dependabot). Laure reviewed 43 of Marwa's pull requests and Marwa 8 of Laure's; Laure merged
+50 of the 90.
+
 | | Marwa Deeb | Laure Mohsen |
 |---|---|---|
-| **Data and evaluation design** | | Rule selection from SigmaHQ and Atomic Red Team; the mutation engine (five transforms, driven by ArgFuscator) with property-based tests; the hard-negative set; the tuning/held-out split; evaluation metrics and Arm 1; the three-arm runner (3-run mean and spread); the memorisation probe |
+| **Evaluation data** | Event and scorecard interfaces, the development fixtures | Rule selection from SigmaHQ and Atomic Red Team; the mutation engine (the five transforms, driven by ArgFuscator) with property-based tests; the hard-negative set and its documentation; the tuning/held-out split |
+| **Evaluation and analysis** | The no-agent script baseline, agent metrics, label agreement | Metrics and Arm 1; the three-arm runner (3 runs, mean and spread); the memorisation probe; bootstrap significance; the normalise-then-match baseline (a fourth arm); failure analysis by transform; all result figures; the SigmaHQ audit behind "27 of 45 rules exposed"; disguises beyond the five; the false-alarm feedback loop; Linux coverage (phase 1) |
 | **Testing rules** | The harness (pySigma rule → scorecard), before/after comparison, the SigmaHQ index and search | The evasion-aware exclusion check in the quality gate |
 | **The agent** | Agent loop, typed tools, prompts (v1–v7, write-v2), budgets, retries and fallback model, tracing | |
-| **Quality and safety** | Quality gate and overfitting checks, failure matrix and regression tests, threat model, security tests, prompt-injection evaluation, reviewer keys and approval | DevSecOps: Dependabot, CodeQL, pip-audit |
-| **Product** | The UI (posture, threats, rules, review, reports), demo scenarios, Docker, deployment | |
-| **Real-world checks** | Elastic parity, everyday look-alike check, no-agent baseline, VM behavior check, real Sysmon logs, stacked disguises, practitioner interview | |
-| **Runs and write-up** | Agent runs and reviews, report and documentation | |
+| **Quality and safety** | Quality gate and overfitting checks, failure matrix and regression tests, threat model, security tests, prompt-injection evaluation, reviewer keys and approval | DevSecOps (Dependabot, CodeQL, pip-audit); guards that unscored held-out data is skipped, never counted as 0 |
+| **Product** | The UI, SIEM export and pull-request export, demo scenarios, Docker, deployment | Dev container |
+| **Real-world checks** | Elastic parity, everyday look-alike check, VM behavior check, real Sysmon logs, stacked disguises, practitioner interview | Per-event VM verification flags in the dataset |
+| **Runs and write-up** | Agent runs and reviews; README, REVIEWING, architecture, code walkthrough, system design | The final technical report; the results sections on significance, baselines, generalisation, the audit, the feedback loop, memorisation and verification; attempts that were not implemented |
 
-## 6. Where things are
+## 6. Engineering practices
+
+| Practice | Evidence |
+|---|---|
+| Pull requests, reviews, task board | 90 merged pull requests, most reviewed by the other teammate (51 reviews); a GitHub Projects board with 72 items |
+| CI with gates | `.github/workflows/ci.yml`: lint and 474 tests, an **evaluation gate** that recomputes Arm 1 and fails on any changed number (failure matrix D22), and a Docker build, on every push and pull request |
+| Nightly checks | `nightly.yml`: re-validates the rules against SigmaHQ's latest release, and checks matcher/Elasticsearch parity |
+| DevSecOps | Dependabot, CodeQL, pip-audit (`audit.yml`), a test that fails if a key is ever tracked by git |
+| Tracing and cost | Langfuse traces of every model and tool call; every run file keeps per-call latency, tokens, retries and fallback use (`scripts/agent_metrics.py`) |
+| Advanced testing | Property-based tests of the mutation engine (Hypothesis), contract tests that pin the interfaces (`tests/contracts`), security tests for injection, keys and least privilege |
+| Reproducible setup | `uv.lock`, Docker Compose, a dev container, the pinned SigmaHQ release checked by SHA-256, committed agent runs |
+| Controlled evolution | Versioned prompts (harden-v1 to v7, write-v2) frozen before the test runs; every run records its prompt, model, budgets and code version |
+
+## 7. Where things are
 
 | What | Where |
 |---|---|

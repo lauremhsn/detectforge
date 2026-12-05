@@ -50,7 +50,7 @@ blue), so the slides and the live demo look like one product.
 - Visual: the architecture diagram (docs/architecture.md): intake → SigmaHQ index → harness (our Sigma
   matcher) → agent with 5 tools → 16-check quality gate → review queue → export; tracing and
   provenance underneath.
-- Say: everything that judges is deterministic and tested (450 tests); the model only proposes.
+- Say: everything that judges is deterministic and tested (474 tests); the model only proposes.
 
 ## 7. How we evaluate (the professor's question)
 **Judged on what the agent never saw.**
@@ -114,7 +114,7 @@ blue), so the slides and the live demo look like one product.
 - AgentOps: every model and tool call traced (latency, tokens, retries, errors); the Lab; cost ≈ $0
   on free models, about $0.04 to $0.55 per approved rule on paid ones.
 - Security: threat reports and rules are data, not instructions (injection tested); least-privilege
-  tools; reviewer keys; 29 failures found on real runs, each with a regression test.
+  tools; reviewer keys; 37 failures found on real runs, each with a regression test.
 
 ## 14. Live demo (8 minutes)
 Follow demo/README.md: landing → Posture → Threats with the **injected report** (failure case) →

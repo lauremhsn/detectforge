@@ -66,7 +66,7 @@ docs/threat-model.md  What we protect, from whom, and the test behind each defen
 docs/limitations.md   Known limitations and assumptions, and what to do about each
 docs/architecture.md  Components, one agent run, the evaluation boundary, deployment, design decisions
 Dockerfile, docker-compose.yml  The UI and the CLI in one image (`docker compose up`)
-tests/                352 automated tests (run on every push by GitHub Actions)
+tests/                474 automated tests (run on every push by GitHub Actions)
 ```
 
 Rule of thumb for the architecture: **every number is computed once, in the library**. The CLI, the
@@ -594,7 +594,7 @@ harden (agent)            input: technique + original rule; output: status, reas
 
 ```bash
 uv sync --all-groups                      # install (incl. UI)
-uv run pytest                             # 352 tests
+uv run pytest                             # 474 tests
 uv run detectforge harden --rule RULE.yml --technique T1053.005 --events EVENTS.jsonl
 uv run detectforge cover --technique T1053.005 --events EVENTS.jsonl   # harden, or write if no usable rule
 uv run detectforge write --technique T1053.005 --events EVENTS.jsonl   # always write (community rules hidden)

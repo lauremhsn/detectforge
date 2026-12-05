@@ -17,7 +17,7 @@ Items marked **[pending]** are planned and not done yet.
 
 ## Principle: score the rule and the agent separately
 
-The rule is scored deterministically: the harness replays it against attack variations and legitimate look-alikes, and the gate applies 16 checks. That answers "is the output good?".
+The rule is scored deterministically: the harness replays it against attack variations and legitimate look-alikes, and the gate applies 19 named checks. That answers "is the output good?".
 
 But a good final rule doesn't show that the agent worked well. It could get there by luck, by loops, or by seeing data it shouldn't. So the agent's *process* is scored too, from what every run records:
 - each model and tool call;
@@ -29,7 +29,7 @@ But a good final rule doesn't show that the agent worked well. It could get ther
 
 | Level | Question | How DetectForge answers it |
 |---|---|---|
-| **Component** | Do the building blocks work? | 366 automated tests: the Sigma matcher, validator, mutation engine, harness, gate checks, tools, review and security. CI runs them on every PR, plus an eval gate that fails if Arm 1's results change. |
+| **Component** | Do the building blocks work? | 474 automated tests: the Sigma matcher, validator, mutation engine, harness, gate checks, tools, review and security. CI runs them on every PR, plus an eval gate that fails if Arm 1's results change. |
 | **Step** | Was each action right? | Every tool call is checked against its schema and recorded (ok / error). Success rate, refused arguments, redundant calls. |
 | **Trajectory** | Was the path good? | From each transcript: measured before changing anything? Recovered from a gate refusal? Stopped once accepted? Looped? |
 | **End-to-end** | Did it achieve the user's goal? | Evasion resistance on **unseen** variation types, false alarms on unseen legitimate commands, then human approval. |

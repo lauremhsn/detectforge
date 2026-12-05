@@ -186,7 +186,8 @@ case-insensitive regexes).
 **Yes, as a proposal tool in a detection team's rule-maintenance workflow; no, not as something that
 deploys rules on its own.** That is how it is built: it can't deploy anything, and every rule needs a
 person's approval. Ali Al Azwar gave the same answer for his own setup: yes, as a
-baseline a person approves, once it exports to more SIEM formats.
+baseline a person approves, once it exports to more SIEM formats. It now does: Elastic, Splunk and
+Microsoft Sentinel import files, or a pull request to the team's rules repository.
 
 Why we'd trust it in that role:
 - It never makes coverage worse without a person seeing it. Every proposal shows before/after on
