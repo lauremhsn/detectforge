@@ -14,7 +14,6 @@ What goes in the submission, what stays local, and the exact commands to verify 
 - `data/swap/runs/**` — swap run JSONs **and** the key-authenticated `*.review.json` + `approved/*.yml`
   (C10 evidence); `data/swap/swap-decisions.apply.txt` (the review-apply input)
 - `data/reviews/swap-review-decisions.jsonl` (experimental ledger) + `swap-artifact-fingerprints.txt`
-- `data/sigmahq*/` — rule corpus the audit scans (needed to reproduce C1)
 - `pyproject.toml`, `uv.lock`, `.github/workflows/**`, `README`, `.gitignore`, `GRADING_RUBRIC.md`
 - `.gitattributes` — pins the fingerprinted artifacts (`data/swap/runs/**`, the manifest, the ledger) to
   byte-exact so hashes stay reproducible on any platform
@@ -36,7 +35,10 @@ REPORT §4.
 ## Clean-checkout dependencies that bite
 
 - `uv sync --all-groups` — fpdf2 is in the `ui` group; the full suite needs it
-- `data/sigmahq*` present for the audit; `data/eval/results/sysmon_events.jsonl` for `reviewer_check.py`
+- the SigmaHQ corpus is **fetched, not committed** (it isn't in the archive) — run `uv run detectforge
+  sigmahq fetch` to re-run the C1 audit from source or clear the one skipped test; the committed
+  `data/eval/results/rule_audit.json` already holds the C1 result. `data/eval/results/sysmon_events.jsonl`
+  (committed) for `reviewer_check.py`
 - Offline reproduction needs **no** API or Langfuse keys
 
 ## Verify (Windows CMD, repo root, controlled config)
@@ -56,6 +58,11 @@ Expected: community 82/83, adapted 94/88 (8.0 calls), written 83/76 (13.2); test
 approved**; dev **85% / 1**; swap **8 approve / 2 reject / 1 not-reviewable**; **479 passed, 1 skipped** (`test_demo` needs `sigmahq fetch`). Run without a
 local `.env` — a local `.env` shifts `eval compare` run-matching (adapted overall 94→78, held-out 88→77,
 tuning 100→79, 3 missing-run warnings).
+
+The block above reproduces the headline **offline** from the frozen runs — the SigmaHQ corpus is not
+needed for it. To re-run the C1 audit from source or clear the one skipped test (`test_demo`), first run
+`uv run detectforge sigmahq fetch` (network, no keys), which populates `data/sigmahq*/`; the full suite
+then reports **480 passed**.
 
 ## Authenticated swap review (done)
 

@@ -176,17 +176,23 @@ agent, and neither is independently validated.
   cost per approved rule ~$0.04–0.55 on a paid model; a budget ablation varies the limiting condition
   (`docs/report/evaluation.md`, `eval gate-thresholds`). Outage-inclusive accounting and the
   cost-per-approval vs cost-per-approved-improvement distinction: `docs/report/agentops-analysis.md`.
-- **Failure handling (C9):** ~27-entry failure matrix, each tied to a guarding test; retries/fallback model.
+- **Failure handling (C9):** ~27-entry failure matrix, each tied to a guarding test; retries/fallback
+  model. Residual risk: the pull-request exporter (`export_pr.py`) can leave a newly created branch behind
+  if the final PR-creation call fails — the error is reported and credentials are redacted, but
+  external-state rollback is not implemented (acknowledged, not yet closed).
 - **Engineering quality (C12):** contract snapshot + `tests/test_contracts.py`; a workflow test catches a
   broken CI file (D27); **479 tests pass** (1 skipped: `test_demo` needs the SigmaHQ index); CI + CodeQL +
   nightly + pip-audit. A real integration failure and its retest — the ledger-schema contract break and
   the fix that restored the suite to green — is documented as
   concrete C12 evidence in `docs/report/engineering-impact.md`.
 - **Reproducibility (C13, partial):** committed runs rerun the headline offline (controlled config, §0);
-  independent Linux saved-artifact inspection + workflow negative control in
-  `docs/report/independent-verification.md`. **Not yet full:** the main evaluation and an application-level
-  failure case have not been independently executed against the final submission commit — stated as a gap,
-  not self-awarded.
+  two independent-review records in a separate Linux environment — a preliminary working-tree snapshot
+  (`docs/report/independent-verification.md`) and a final-candidate record against the submission archive
+  (`docs/report/final-candidate-verification.md`). The latter independently confirmed **12/12 artifact
+  fingerprints, 11/11 ledger decisions, 8/8 approved rule YAML, 10 workflow/export tests, and an
+  application-level failure case executed**. **Still partial:** the main evaluation has not been
+  independently executed end-to-end — it was blocked by the reviewer's offline Python 3.13 environment
+  (uncached wheels, missing `sigma` module), not a repo defect — so that gap is stated, not self-awarded.
 
 ## 6. Limitations & missing evidence
 
@@ -207,7 +213,9 @@ frozen committed runs (`data/snapshot/runs`), produced under the experimental mo
 the pre-D36 hardening scope. The current application differs — it uses a paid model with a free-model
 fallback, the D36-aligned (PR #159) rule-specific scope, and keeps live runs/decisions only until it
 restarts or sleeps (session-dependent state). So a grader's live run may differ from the frozen numbers;
-that does not invalidate the frozen evaluation, but it is not an exact replication. Full list:
+that does not invalidate the frozen evaluation, but it is not an exact replication. The pull-request
+exporter does not roll back a branch it created if the subsequent PR-creation call fails (the error is
+reported and credentials redacted, but the external branch is not cleaned up). Full list:
 `docs/limitations.md`, `docs/attempts-not-implemented.md`.
 
 ## 7. Criteria → evidence index
@@ -222,11 +230,11 @@ that does not invalidate the frozen evaluation, but it is not an exact replicati
 | 6 | Tools/state/interface | interfaces.md; D10/D18/D20 |
 | 7 | Traces & diagnosis | 144 runs + 128 review histories (data/snapshot/runs); failure-matrix.md; gate-vs-held-out |
 | 8 | Operating constraint & cost | evaluation.md cost; gate-thresholds ablation; agentops-analysis.md |
-| 9 | Failure handling | failure-matrix.md; retries/fallback |
+| 9 | Failure handling | failure-matrix.md; retries/fallback; PR-exporter residual branch-cleanup risk noted |
 | 10 | Security & human control | review.py authenticate() (key, not name); E11; SAM + certutil rejected |
 | 11 | Error analysis & regression | results.md "did the fixes remove the mistakes"; CI eval-gate (D22) |
 | 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 479 tests; engineering-impact.md |
-| 13 | Reproducibility & report | §0 (controlled config); evidence-appendix.md; independent-verification.md (partial) |
+| 13 | Reproducibility & report | §0 (controlled config); evidence-appendix.md; independent-verification.md + final-candidate-verification.md (12/12 fingerprints, 11/11 ledger, 8/8 YAML, 10 tests, failure case; main eval env-blocked = partial) |
 
 ## Appendix A — model-comparison protocol (exploratory, if run)
 
