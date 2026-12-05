@@ -264,7 +264,11 @@ tests/
 3. Cloud installs `src/detectforge/ui/requirements.txt` (a test keeps it in sync with `pyproject.toml`).
 
 Leave `DETECTFORGE_UI_ALLOW_AGENT_RUNS` and `DETECTFORGE_REVIEWER_KEYS` unset there: the public app is
-then read-only and can't spend the model quota.
+then read-only and can't spend the model quota. To let graders run the agent, set
+`DETECTFORGE_UI_ALLOW_AGENT_RUNS = "true"`, a key with a spending cap of its own, and
+`DETECTFORGE_UI_AGENT_NOTE` (a note shown above the agent buttons) in the app's secrets. With a paid primary model, a
+free fallback model keeps runs working once the credit is spent. Keep `DETECTFORGE_REVIEWER_KEYS` unset
+so nothing can be approved there.
 
 ## Data
 
