@@ -1,0 +1,56 @@
+# DetectForge — submission manifest & verification
+
+What goes in the submission, what stays local, and the exact commands to verify a clean checkout.
+
+## Include (commit)
+
+- `src/**`, `tests/**`, `scripts/**`
+- `docs/**` (REPORT.md, evidence-appendix.md, submission-manifest.md, swap-review-protocol.md,
+  swap-review-integrity.md, agentops-analysis.md, engineering-impact.md, independent-verification.md,
+  system-design.md, results.md, failure-matrix.md, limitations.md, …)
+- `data/snapshot/runs/**` — frozen runs; the headline reproduces from these
+- `data/eval/**` — dataset + the cited `results/*.json` (rule_audit, comparison_test, simple_hardener,
+  elastic_parity, reviewer_check)
+- `data/swap/runs/**` — swap run JSONs **and** the authenticated `*.review.json` + `approved/*.yml`
+  (reviewer-signed records; C10 evidence)
+- `data/reviews/swap-review-decisions.jsonl` (experimental ledger) + `swap-artifact-fingerprints.txt`
+- `data/sigmahq*/` — rule corpus the audit scans (needed to reproduce C1)
+- `pyproject.toml`, `uv.lock`, `.github/workflows/**`, `README`, `.gitignore`, `GRADING_RUBRIC.md`
+
+## Keep local / exclude
+
+- `.env` — **never commit** (holds OPENROUTER_API_KEY)
+- `.venv/`, `__pycache__/`, `.pytest_cache/`, `data/exports/`
+- `issue_dump/` — GitHub-issue scaffolding, not a deliverable
+- `swapped_split/` — keep `run_swapped.py`, `union_score.py`, `run.log` as swap provenance; the 11 `*.yml`
+  are redundant (embedded as `final_rule_yaml` in `data/swap/runs/*.json`)
+
+## Clean-checkout dependencies that bite
+
+- `uv sync --all-groups` — fpdf2 is in the `ui` group; the full suite needs it
+- `data/sigmahq*` present for the audit; `data/eval/results/sysmon_events.jsonl` for `reviewer_check.py`
+- Offline reproduction needs **no** API or Langfuse keys
+
+## Verify (Windows CMD, repo root, controlled config)
+
+```
+ren .env .env.bak
+uv sync --all-groups
+uv run detectforge eval compare --runs data\snapshot\runs --split test
+uv run python scripts\diagnose_authoritative.py
+uv run python scripts\diagnose_authoritative.py dev
+uv run python scripts\swap_review_evidence.py --runs data\swap\runs
+uv run pytest -q
+ren .env.bak .env
+```
+
+Expected: community 82/83, adapted 94/88 (8.0 calls), written 83/76 (13.2); test after-review **50% / 0
+approved**; dev **85% / 1**; swap **8 approve / 2 reject / 1 not-reviewable**; **471 passed**. Run without a
+local `.env` — a local `.env` shifts `eval compare` run-matching (adapted overall 94→78, held-out 88→77,
+tuning 100→79, 3 missing-run warnings).
+
+## Authenticated swap review (done)
+
+Recorded 2026-12-04 via `detectforge review apply` (reviewer `laure`, key-validated); records at
+`data/swap/runs/*.review.json`. Frozen runs' reviewer of record is `marwa`. Re-run only needs a reviewer
+key configured; the signed records already stand. Procedure + distinctions: `swap-review-integrity.md`.

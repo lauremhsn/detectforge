@@ -20,6 +20,7 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("DETECTFORGE_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DETECTFORGE_REVIEWER_KEYS", "server-alice:" + "a" * 20)
     monkeypatch.setenv("DETECTFORGE_UI_ADMIN_KEY", "")  # not whatever the local .env sets
+    monkeypatch.chdir(tmp_path)  # pydantic reads ./.env; run where there's none so defaults hold
     get_settings.cache_clear()
     _failed.clear()
     yield tmp_path

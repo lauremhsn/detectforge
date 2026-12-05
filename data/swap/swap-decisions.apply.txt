@@ -1,0 +1,12 @@
+# SRP-1.0 ratified outcomes for the swap cohort. Feed to: detectforge review apply <this file>
+# (asks for your reviewer key once; the key decides who is recorded). 00762cce omitted: no reviewable candidate.
+approve 147369a8 R1-R7 pass
+approve 2bf39768 held-out gain 0->25, no new FP
+approve 5e43311b unchanged, no regression/FP
+reject  663e3fbd R2/R3/R4 regression certutil 100->40
+reject  7e6394e9 R2/R3/R4 regression certutil 100->40
+approve 8004842b unchanged, no regression/FP
+approve 9e995a9d held-out gain 50->100, no new FP
+approve ecf340e8 unchanged, no regression/FP
+approve f546ad3f unchanged, no regression/FP
+approve f9e416af unchanged, no regression/FP
