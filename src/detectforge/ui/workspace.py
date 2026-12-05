@@ -5,8 +5,13 @@ app (Streamlit Community Cloud) therefore has none, and would show empty review 
 results. data/snapshot/runs/ is a committed copy of the evaluation's runs and decisions (refreshed
 with scripts/snapshot_runs.py); the UI reads it only when this machine has no runs of its own, and
 says so on every page. New agent runs are always saved to data/runs/, never into the snapshot.
+
+A hosted copy where people run the agent and decide (e.g. for grading) sets
+DETECTFORGE_UI_START_FROM_SNAPSHOT=true: with no runs of its own, it first copies the snapshot into
+data/runs/, so new runs and decisions are added to the evaluation's instead of replacing them in view.
 """
 
+import shutil
 from pathlib import Path
 
 from detectforge.config import get_settings
@@ -21,7 +26,10 @@ def snapshot_dir() -> Path:
 
 
 def runs_dir() -> Path:
-    own = get_settings().runs_dir
+    settings = get_settings()
+    own = settings.runs_dir
+    if settings.ui_start_from_snapshot and not _has_runs(own) and _has_runs(snapshot_dir()):
+        shutil.copytree(snapshot_dir(), own, dirs_exist_ok=True)  # the snapshot itself stays untouched
     if _has_runs(own) or not _has_runs(snapshot_dir()):
         return own
     return snapshot_dir()

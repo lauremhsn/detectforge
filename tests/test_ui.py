@@ -380,3 +380,26 @@ def test_the_ui_falls_back_to_the_committed_snapshot_only_without_runs_of_its_ow
         assert not workspace.using_snapshot()  # local runs always win
     finally:
         get_settings.cache_clear()
+
+
+def test_a_hosted_copy_can_start_from_the_snapshot_and_add_its_own_runs(tmp_path, monkeypatch):
+    """Regression: on the live app, the first agent run replaced the snapshot in view (Review showed
+    only that run). With the switch on, the snapshot is copied once and new runs are added to it."""
+    from detectforge.config import get_settings
+    from detectforge.ui import workspace
+
+    monkeypatch.setenv("DETECTFORGE_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("DETECTFORGE_UI_START_FROM_SNAPSHOT", "true")
+    get_settings.cache_clear()
+    try:
+        snap = tmp_path / "snapshot" / "runs"
+        (snap / "approved").mkdir(parents=True)
+        (snap / "a.json").write_text("{}")
+        (snap / "approved" / "a.yml").write_text("title: x")
+        assert workspace.runs_dir() == tmp_path / "runs" and not workspace.using_snapshot()
+        (tmp_path / "runs" / "b.json").write_text("{}")  # a new run on the hosted copy
+        assert {p.name for p in workspace.runs_dir().glob("*.json")} == {"a.json", "b.json"}
+        assert (tmp_path / "runs" / "approved" / "a.yml").exists()
+        assert {p.name for p in snap.glob("*.json")} == {"a.json"}  # the committed snapshot is unchanged
+    finally:
+        get_settings.cache_clear()

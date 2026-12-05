@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     # UI: an optional note shown above the agent buttons when runs are on (e.g. why a public
     # deployment allows them). DETECTFORGE_UI_AGENT_NOTE in the deployment's secrets; empty = none.
     ui_agent_note: str = ""
+    # UI: on a hosted copy with no runs of its own, copy the committed snapshot of the evaluation's runs
+    # into data/runs first, so runs and decisions made there are added to it (see ui/workspace.py).
+    ui_start_from_snapshot: bool = False
     # Review: who may approve or reject, as "name:key,name:key" (each key 16+ characters). The UI
     # asks for the key and records the matching name, so typing someone's name isn't enough.
     # Unset = approving is off.
