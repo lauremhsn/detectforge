@@ -417,3 +417,101 @@ human rejection justifies the authorization boundary; it is **not** counted as t
 held-out (both `fd877b94`, 0→1.0) and **both were rejected** for over-breadth; the 7 approved runs showed no
 held-out gain — so **approved-and-held-out-improved = 0** on the frozen hardening cohort. Agentic adaptation
 is a candidate-generation capability whose value depends on subsequent validation and authorization.
+
+## E15 — Error analysis & regression (C11)
+
+Official five-point descriptor (cumulative): 3pt — *"Groups failures by consequence. Uses records to
+distinguish agent mistakes from tool or data faults."* 5pt — *"Tests a likely cause or fix on additional
+cases. Reruns a regression test and reports remaining failure frequency or severity."* Read-only from
+committed artifacts; `scripts/refusal_trend.py` and `analysis/significance.py` were independently executed
+against `b287c85` and reproduced the numbers below.
+
+**1. Failure taxonomy, by origin and consequence** (`docs/failure-matrix.md` Part 1 — failures hit on real
+runs/data, each with a cause, a fix, and ≥1 named regression test):
+
+| origin | documented examples | consequence |
+|---|---|---|
+| Agent | D1, D7, D11, D13, D23, D26 | incorrect, over-broad or invalid candidates |
+| Conversion tool | D31 | exported rules fail to load or behave incorrectly |
+| Evaluation data | D34 | invalid test cases distort measurement |
+| Configuration | D32 | saved-run resolution changes |
+| Reproducibility | D33 | inconsistent run-to-run spread |
+| Model availability / execution | D10 | incomplete execution |
+| Interface & security | D18, D19, D21 | unsafe display, misleading results or exposure |
+| Human authorization | D8, D11 | unsafe/unacceptable proposals withheld |
+
+The human-authorization row is not itself a system failure — it is evidence that a problematic candidate was
+caught and prevented from proceeding.
+
+**2. Cause/fix tested on additional cases + regression retest — D36 / PR #159.** Diagnosed scope mismatch:
+UI/CLI `harden` targeted *every* attack of a technique, while the batch scores each rule only on its base
+attacks (`selection.yml`) — a SYSTEM-only task rule was asked to catch non-SYSTEM tasks and the gate refused
+it (`detects_unmutated_attacks 1/4`). Fix: with no base attacks given, hardening uses the technique's
+unmutated attacks the original already detects (reproduces `selection.yml` for all 27 rules). Additional
+cases + retest (team's recorded execution): both scheduled-task rules pass, Direct Autorun Keys 71%→100%
+unseen; two named regression tests `test_batch.py::test_hardening_without_base_ids_targets_the_rules_own_attacks`
+and `::test_targeted_base_attacks_falls_back_to_all_when_the_rule_detects_none` (source confirmed, not
+independently rerun here). The frozen evaluation predates D36 and its numbers are unaffected — no
+frozen-result change is attributed to D36.
+
+**3. Remaining failure frequency after the response** (`scripts/refusal_trend.py`, no model calls;
+reviewer-reproduced): harden-v7 **8/17 (47%)**, write-v2 **54/108 (50%)** — share of executions with at
+least one refused submission (a mistake caught by the gate, not necessarily a failed final task); top
+refusals are case-insensitive regexes and copied look-alike characters. The mistakes **persisted after the
+prompt corrections**. This is *not* a controlled before/after — earlier prompt versions have small, unequal
+cohorts and the gate gained checks over time — so it establishes persistence, not that the prompts failed to
+reduce the true rate.
+
+**4. Residual failure rate — recovery is incomplete** (`agent_metrics_test.json`; "recovery" = a refused
+submission later followed by a gate-passing run — **not** human approval):
+
+| | hardening | writing | combined |
+|---|---:|---:|---:|
+| runs with a refused submission | 6 | 28 | 34 |
+| recovered (later gate-passed) | 6 | 23 | 29 |
+| did not recover | 0 | 5 | 5 |
+| recovery rate | 100% | 82.1% | 85.3% |
+
+So **5 of 34 (14.7%) never recovered**, and "recovered" means gate-passed, not approved. Residual
+consequences are incomplete tasks, extra model calls, and candidates that still require human rejection —
+not "every refusal fixed at only the cost of extra calls."
+
+**5. Does the response generalise? — regression significance** (`analysis/significance.py` on
+`comparison_test.json`, bootstrap over rules, reviewer-reproduced; the reported tail probability is the
+fraction of resamples with a non-positive mean difference, **not** a conventional null-hypothesis p-value):
+
+| comparison | n | mean diff | 95% bootstrap CI | tail prob |
+|---|---:|---:|---:|---:|
+| adapted − community, overall | 16 | +11.5 pp | [0.0, 27.1] | 0.035 |
+| adapted − community, held-out | 15 | +6.7 pp | [0.0, 20.0] | 0.351 |
+| written − community, overall | 16 | +4.8 pp | [−11.6, 23.5] | 0.302 |
+| written − community, held-out | 15 | −4.1 pp | [−27.5, 19.2] | 0.663 |
+
+The adapted-overall lower bound is **exactly 0.0** (not rounded), so the interval touches zero. Honest
+reading: adaptation shows a positive overall proposal-stage difference (+11.5 pp), but its CI touches zero
+and the **held-out improvement is not statistically established** — generalisation, the central concern, is
+not demonstrated. Overfit gap (tune − held-out): community 0.0 pp [−15.2, 15.2] (clean control), adapted
++12.1 pp [0.0, 25.8], written +25.3 pp [4.1, 50.0]. The written arm's overfit gap excludes zero, but the
+direct adapted-vs-written gap difference spans zero, so this does **not** establish that written overfits
+more than adapted. This is supporting evidence of residual generalisation failure, not proof a corrective
+intervention succeeded.
+
+**6. V2 additive deployment — three distinct claim types (not merged).** Motivation: hardened candidates can
+regress (over-breadth → reviewer rejection; new held-out false alarms, D8/D11).
+- *Tested artifact-preservation contract:* 7 tests in `tests/test_deploy.py` (approved exports
+  original+hardened; rejected/undecided do not export the hardened; original preserved verbatim; source runs
+  untouched; manifest carries provenance+limitations; index lists every package) — definitions confirmed;
+  the dependency-bound suite was not independently executed here.
+- *Analytical coverage-preservation property:* additive deployment cannot regress coverage by construction —
+  only under the stated assumption that both rules stay active and fire disjunctively.
+- *Operational effectiveness:* not established (duplicate-alert load, live behaviour) — explicitly unmeasured.
+
+**7. Infrastructure faults investigated, not blamed on the agent — D34, D35.** D34: 16 invalid curl
+"disguises" identified and every arm rescored without them (`scripts/vm_rescore.py`) — held-out scores
+unchanged, tuning moved a few points, frozen data not patched. D35: a faulty VM verification procedure was
+corrected and repeated — 19/19 cases confirmed after correction (team's recorded VM execution). These show
+the team tested its own evaluation infrastructure rather than attributing bad results to the agent.
+
+**Residual, overall:** failures are caught and mostly recoverable, not absent — 14.7% of refused-submission
+runs never recovered; on the frozen hardening cohort 0 approved held-out improvements (E14); the written arm
+overfits; and adaptation's held-out generalisation is not statistically established.
