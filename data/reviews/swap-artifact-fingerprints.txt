@@ -1,0 +1,21 @@
+# SRP-1.0 swap-review artifact fingerprints
+# sha256 of each swap run JSON (the 11 candidates under review), as committed in data/swap/runs/.
+# regenerate: sha256 over data/swap/runs/*.json (exclude *.review.json, plan.json, results.json).
+# generated 2026-12-05 UTC
+
+1e2b9de824a4f2cd7002a02ba213c1a2d0917e3eca71dfa89c80297ac4ef9013  00762ccefaa645dc87827acb4234d497.json
+b15e5798d9ec9562175fd57cea01dea0d3f2012152c302dfe52a544859137af0  147369a8c72e4f4f9bfaf648b6c41b4c.json
+9e5541b8e1a9f17b4cc3bb6fe22e208dd79a99930f5f655b3398b024397cd112  2bf39768d83549248b26127372a27806.json
+f51200da549edcbd35ad3a37de788c72a303914145b35611b9a121da30a3cd05  5e43311be9c749c3971e8823b8f08cd8.json
+ff8c258d07a98b0e538b225432b037f56ceee48b679013b548362c57210d47af  663e3fbd6c734ea18df456154d2d656a.json
+7b28b17989cf4d42d18cc5a2160413fa3d9d21b1e59ceb1ca83a61c5cf00ec3f  7e6394e9046545ec84d235fa457fc3ac.json
+4c0b56aae0fd67ce608535b619cd5ed8400515ecb733df0ede00646e49639e90  8004842b1ab8482ebd63f096db2aab3f.json
+52ec2e903452b49ba96384db1211fd5a8fe3cd17df98346d0bb907b86fc091a0  9e995a9da5fc4fab9bf6c98a238082ec.json
+b1c189fe4060a764e11de127f21617f807baa6ecc8d81a7c36030cde0861050f  ecf340e8c2574308a7055f8d44946497.json
+b427431ed2246f132d63dcfe7f0c09e6c6848ca3ff42a44facc451768aeeef66  f546ad3ff0ed4d838b6cae27bfba236e.json
+5dcd68b4adb2daa6535a73ef4e2282c5c80caf041bf959c3b8751bd146d22f4f  f9e416af82fb459a9117b9b1c763caf3.json
+
+e27744f88a0163c5f7f09cc562e2f96c1f5b98eb53c65212de940bfe30f956d3  docs/evaluation/swap-review-protocol.md
+#   ^ post-review revision of the protocol (Registration section added after outcomes were known;
+#     this hash does NOT establish preregistration). Historical pre-Registration hash:
+#     19359df799736499c22c615208113c8146030fa4e9cf39f1c2c945d7fd391989

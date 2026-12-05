@@ -1,7 +1,8 @@
 # Reviewing DetectForge: start here
 
 A path through the project in about an hour, with what you should see at each step. Every number below
-comes from files in this repository and can be regenerated with the command next to it.
+comes from files in this repository and can be regenerated with the command next to it. The final
+technical report, mapped to the grading criteria, is [docs/report/REPORT.md](docs/report/REPORT.md).
 
 ## 1. Who needs this (2 min)
 
