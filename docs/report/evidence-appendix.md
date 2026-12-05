@@ -515,3 +515,56 @@ the team tested its own evaluation infrastructure rather than attributing bad re
 **Residual, overall:** failures are caught and mostly recoverable, not absent — 14.7% of refused-submission
 runs never recovered; on the frozen hardening cohort 0 approved held-out improvements (E14); the written arm
 overfits; and adaptation's held-out generalisation is not statistically established.
+
+## E16 — Failure handling (C9)
+
+Official descriptor (cumulative): 3pt — *"Tests the failure end to end. Records expected and actual
+behavior, retries or fallback, and the user-visible result."* 5pt — *"Tests a harder variation of that
+failure. Verifies final state, safe recovery, and prevention of unintended side effects."* Read-only;
+simulated fault-injection (`ScriptedClient`) is kept distinct from real provider outages. The suite could
+not be executed here (environment lacks `openai`/pySigma) — test definitions and assertions were inspected;
+passing execution is attributed to the team's recorded suite.
+
+**1. Realistic failure + matrix entry** — provider outage (down / 429 / timeout). `failure-matrix.md`
+Part 2 "Model provider": primary down → fallback (run records `used_fallback`); primary+fallback both fail →
+`needs_human_review` with "LLM unavailable" + the original/best attempt; mid-batch outage → the batch stops
+rather than failing every remaining rule, and that run is not reused.
+
+**2. End-to-end baseline (3-point):**
+- Fallback: `test_agent_loop.py::test_client_falls_back_when_primary_fails` — primary 429 → `used_fallback`
+  true, model switched to `backup`, providers tried `[primary, backup]`.
+- Both fail: `test_client_raises_when_both_models_fail` — primary 503 + backup 429 → `LLMError` naming both.
+- Returns original for review: `test_llm_failure_returns_original_for_human_review` — `needs_human_review`,
+  `final_source=original`, reasons carry "LLM unavailable"+code, `model_calls[0].ok is False`.
+- Progress preserved: `test_best_attempt_survives_a_later_failure` — a useful intermediate candidate is kept
+  after a later timeout, with nothing auto-approved.
+- Batch containment: `test_batch.py::test_batch_stops_when_the_model_is_unavailable` — the batch stops
+  instead of continuing through the remaining rules.
+
+**3. Harder variation (5-point)** — `test_batch.py::test_an_outage_mid_run_then_a_retry_leaves_exactly_one_finished_run`.
+Setup: a hardening run makes progress (a `run_tuning_set` call) then the model dies mid-run (injected
+`LLMError("HTTP 503")`); the batch is retried twice. Asserted:
+- *User-visible result:* the batch stops with a note starting "stopped the batch" containing "503".
+- *Final state (cut-short run):* `needs_human_review`, `final_source=best_attempt`, `record.status=proposed`
+  (a person still decides); `_completed_runs == {}` — a cut-short run does not count as done.
+- *Safe recovery:* the retry runs the rule once → `action=hardened`, `status=passed`, exactly **one**
+  finished run.
+- *No unintended side effects:* a third retry **reuses** the finished run — `action=reused`,
+  `model_calls == 0` (no duplicate run, no extra model call); exactly 2 files on disk (cut-short-for-review +
+  the finished run); no `approved/` directory (nothing auto-approved).
+
+**4. Real-outage counterpart (recorded; distinct from the simulated hardening test)** — trace
+`fe2d110054194b319a1bc38c2ba6f373`: write mode, `write-v2`, `needs_human_review`, `final_source=none`, 4
+model calls; reasons record **both** primary and fallback failing ("primary failed …APIConnectionError;
+fallback failed …"). A real **writing** outage, kept separate from the simulated **hardening** recovery
+test. `agent_metrics`: `model_outages` 1/55 (written test); `runs_using_fallback_model` 0 — i.e. zero
+*successful* fallback-model uses recorded, which does **not** mean fallback was never needed or attempted
+(this outage did attempt the fallback, and it too failed).
+
+**5. Tested vs inferred + boundary** — *asserted:* the batch-stop note, the needs-human-review /
+best-attempt / proposed final state, the single finished run, the zero-call reuse, the two-files /
+no-`approved` side-effect checks. *Not established here:* UI rendering of the stop reason (covered
+separately, D10 / Review-tab) and independent passing execution (environment-blocked; attributed to the
+team's recorded suite). The PR exporter's residual stands — a late external PR-creation API failure can
+leave a created branch behind with no rollback. Safe recovery of a batch run does **not** generalise to
+every application workflow.

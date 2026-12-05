@@ -230,7 +230,7 @@ reported and credentials redacted, but the external branch is not cleaned up). F
 | 6 | Tools/state/interface | interfaces.md; D10/D18/D20 |
 | 7 | Traces & diagnosis | 144 runs + 128 review histories (data/snapshot/runs); failure-matrix.md; gate-vs-held-out |
 | 8 | Operating constraint & cost | evaluation.md cost; gate-thresholds ablation; agentops-analysis.md; evidence-appendix E13 (cost audit) |
-| 9 | Failure handling | failure-matrix.md; retries/fallback; PR-exporter residual branch-cleanup risk noted |
+| 9 | Failure handling | failure-matrix.md Part 2; fallback/both-fail + batch-stop tests; harder outage+retry + real outage fe2d1100 (evidence-appendix E16); PR-exporter residual branch-cleanup risk |
 | 10 | Security & human control | review.py authenticate() (key, not name); E11; SAM + certutil rejected |
 | 11 | Error analysis & regression | failure-matrix.md taxonomy; results.md residuals; recovery 29/34 + significance (evidence-appendix E15); D36/#159; CI eval-gate (D22) |
 | 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 479 tests; engineering-impact.md |
