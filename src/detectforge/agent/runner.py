@@ -16,6 +16,7 @@ from pydantic import BaseModel
 from detectforge.agent.loop import AgentRun, Mode, harden, prompt_version, write_rule
 from detectforge.config import get_settings
 from detectforge.harness.compare import HardeningReport, compare
+from detectforge.harness.run import run
 from detectforge.llm import ChatClient
 from detectforge.provenance import Provenance, make_provenance
 from detectforge.reference.index import MAX_LIMIT, ReferenceIndex, ReferenceRule
@@ -122,8 +123,35 @@ def run_hardening(
     tracer: Tracer | None = None,
     base_ids: set[str] | None = None,
 ) -> HardeningOutcome:
-    """events may contain both splits; only the tuning part reaches the agent (see scope_events)."""
+    """events may contain both splits; only the tuning part reaches the agent (see scope_events).
+
+    base_ids None (UI, CLI): the rule is hardened against the base attacks it was written for, as in
+    the evaluation (see targeted_base_attacks), not against every attack of its technique.
+    """
+    if base_ids is None:
+        base_ids = targeted_base_attacks(rule_yaml, technique, events)
     return _run_agent(rule_yaml, technique, events, client, model_name, index, out_dir, tracer, base_ids)
+
+
+def targeted_base_attacks(rule_yaml: str, technique: str, events: list[Event]) -> set[str] | None:
+    """The technique's unmutated attacks the original rule already detects: the behaviors it targets.
+
+    Same definition as the evaluation's rule selection (dataset/selection.py): a rule is scored on the
+    base attacks it fires on and their disguises. Two rules for one technique can target different
+    behaviors (e.g. a task created as SYSTEM vs any task); hardening one against the other's attacks
+    asks it to broaden beyond its intent, which the quality gate then (rightly) refuses.
+    None when the rule detects none of them (or the YAML is invalid): every attack stays in scope.
+    """
+    unmutated = [
+        e for e in events if e.label == "attack" and e.technique == technique and e.transform == "none"
+    ]
+    if not unmutated:
+        return None
+    card = run(rule_yaml, unmutated)
+    if not card.valid:
+        return None
+    hit = set(card.matched_event_ids)
+    return {e.base_id for e in unmutated if e.event_id in hit} or None
 
 
 def _run_agent(
