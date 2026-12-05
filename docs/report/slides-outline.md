@@ -50,7 +50,7 @@ blue), so the slides and the live demo look like one product.
 - Visual: the architecture diagram (docs/architecture.md): intake → SigmaHQ index → harness (our Sigma
   matcher) → agent with 5 tools → 16-check quality gate → review queue → export; tracing and
   provenance underneath.
-- Say: everything that judges is deterministic and tested (474 tests); the model only proposes.
+- Say: everything that judges is deterministic and tested (480 tests); the model only proposes.
 
 ## 7. How we evaluate (the professor's question)
 **Judged on what the agent never saw.**

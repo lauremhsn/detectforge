@@ -26,7 +26,7 @@ show exactly why.
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # community/proposal coverage
 uv run python scripts/diagnose_authoritative.py                          # after-review result + taxonomy (test)
 uv run python scripts/diagnose_authoritative.py dev                      # dev cohort
-uv run pytest -q                                                          # 479 passing (1 skipped)
+uv run pytest -q                                                          # 480 passing (1 skipped)
 # swap (exploratory) — point --runs at the committed swap runs dir
 uv run python scripts/per_trick_score.py --runs <SWAP_RUNS_DIR>          # per-trick held-out before->after
 uv run python scripts/swap_review_evidence.py --runs <SWAP_RUNS_DIR>     # SRP-1.0 R1-R7 on swap proposals
@@ -181,7 +181,7 @@ agent, and neither is independently validated.
   if the final PR-creation call fails — the error is reported and credentials are redacted, but
   external-state rollback is not implemented (acknowledged, not yet closed).
 - **Engineering quality (C12):** contract snapshot + `tests/test_contracts.py`; a workflow test catches a
-  broken CI file (D27); **479 tests pass** (1 skipped: `test_demo` needs the SigmaHQ index); CI + CodeQL +
+  broken CI file (D27); **480 tests pass** (1 skipped: `test_demo` needs the SigmaHQ index); CI + CodeQL +
   nightly + pip-audit. A real integration failure and its retest — the ledger-schema contract break and
   the fix that restored the suite to green — is documented as
   concrete C12 evidence in `docs/report/engineering-impact.md`.
@@ -233,7 +233,7 @@ reported and credentials redacted, but the external branch is not cleaned up). F
 | 9 | Failure handling | failure-matrix.md Part 2; fallback/both-fail + batch-stop tests; harder outage+retry + real outage fe2d1100 (evidence-appendix E16); PR-exporter residual branch-cleanup risk |
 | 10 | Security & human control | review.py authenticate() (key, not name); E11; SAM + certutil rejected |
 | 11 | Error analysis & regression | failure-matrix.md taxonomy; results.md residuals; recovery 29/34 + significance (evidence-appendix E15); D36/#159; CI eval-gate (D22) |
-| 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 479 tests; engineering-impact.md |
+| 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 480 tests; engineering-impact.md |
 | 13 | Reproducibility & report | §0 (controlled config); evidence-appendix.md; independent-verification.md + final-candidate-verification.md (12/12 fingerprints, 11/11 ledger, 8/8 YAML, 10 tests, failure case; main eval env-blocked = partial) |
 
 ## Appendix A — model-comparison protocol (exploratory, if run)

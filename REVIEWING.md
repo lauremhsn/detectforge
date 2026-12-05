@@ -2,7 +2,7 @@
 
 A path through the project in about an hour, with what you should see at each step. Every number below
 comes from files in this repository and can be regenerated with the command next to it. The final
-technical report, mapped to the grading criteria, is [docs/report/REPORT.md](docs/report/REPORT.md).
+technical report, mapped to the grading criteria, is [docs/report/REPORT.md](docs/report/REPORT.md) ([PDF](docs/report/REPORT.pdf)).
 
 ## 1. Who needs this (2 min)
 
@@ -99,7 +99,7 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
 uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
-uv run pytest                                                      # 474 tests
+uv run pytest                                                      # 480 tests
 uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
@@ -114,6 +114,7 @@ mismatch (failure matrix D32). Test rules, disguise types the agent never saw:
 | **The 3 rules the agent changed:** before → after | **36% → 73%** |
 | Same 3 rules, fixed by a script applying SigmaHQ's own two standard fixes (no agent) | 36% → 36% |
 | New false alarms, on held-out look-alikes and on 29 everyday commands outside the data | 0 |
+| **After human review** (only approved changes count) | The unseen gains came from one rule (SAM, below), and the reviewer rejected it as over-broad, so the approved test rules stay at their community level (50% → 72% proposed → 50% approved, per-rule mean; [REPORT.md](docs/report/REPORT.md) §2). The gate let it through; the human caught it, which is the design. |
 
 **The same result outside our dataset** (post hoc, no model calls; [results.md](docs/report/results.md)):
 
@@ -177,7 +178,7 @@ Laure (3 by Dependabot). Laure reviewed 43 of Marwa's pull requests and Marwa 8 
 | Practice | Evidence |
 |---|---|
 | Pull requests, reviews, task board | 90 merged pull requests, most reviewed by the other teammate (51 reviews); a GitHub Projects board with 72 items |
-| CI with gates | `.github/workflows/ci.yml`: lint and 474 tests, an **evaluation gate** that recomputes Arm 1 and fails on any changed number (failure matrix D22), and a Docker build, on every push and pull request |
+| CI with gates | `.github/workflows/ci.yml`: lint and 480 tests, an **evaluation gate** that recomputes Arm 1 and fails on any changed number (failure matrix D22), and a Docker build, on every push and pull request |
 | Nightly checks | `nightly.yml`: re-validates the rules against SigmaHQ's latest release, and checks matcher/Elasticsearch parity |
 | DevSecOps | Dependabot, CodeQL, pip-audit (`audit.yml`), a test that fails if a key is ever tracked by git |
 | Tracing and cost | Langfuse traces of every model and tool call; every run file keeps per-call latency, tokens, retries and fallback use (`scripts/agent_metrics.py`) |
