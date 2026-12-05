@@ -289,6 +289,22 @@ commits the pack to a new branch `detectforge/export-<time>` and opens a pull re
 reviewer's name; it never writes to the base branch. Merging is a person's decision in that repository,
 where its CI can deploy the rules.
 
+**Try it** (5 minutes, with a throwaway repository):
+
+1. On GitHub, create a new **private** repository with a README (so it has a `main` branch), e.g.
+   `detections-test`.
+2. GitHub → Settings → Developer settings → Fine-grained tokens → **Generate new token**: expiry 7 days,
+   *Only select repositories* → that repository; permissions **Contents: Read and write** and **Pull
+   requests: Read and write** (nothing else).
+3. In `.env`: `DETECTFORGE_EXPORT_GITHUB_REPO=<you>/detections-test` and
+   `DETECTFORGE_EXPORT_GITHUB_TOKEN=<the token>`; restart the UI.
+4. *Review → Approved* → **Export for** Splunk → **Open a pull request** → your reviewer key.
+   **Expected:** a link to the new pull request; in it, a branch `detectforge/export-…` with
+   `detectforge/README.md`, `detectforge/splunk_savedsearches.conf` and one folder per rule, and your name
+   in the description. `main` is unchanged until you merge.
+5. Failures are named, never silent: a wrong token gives "the token is invalid or expired (HTTP 401)", a
+   wrong repository name "not found (HTTP 404)". Delete the token and the repository afterwards.
+
 ## Data
 
 Only public or synthetic data: SigmaHQ rules, Atomic Red Team tests, LOLBAS, and synthetic events.
