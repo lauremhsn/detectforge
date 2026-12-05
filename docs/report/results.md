@@ -1,4 +1,4 @@
-# Report draft: Results
+# Report section: Results
 
 Draft text for the final report. Every number comes from the test split, run once after the
 hardening prompt (harden-v7) and the writing prompt (write-v2) were frozen; nothing was changed
@@ -180,8 +180,8 @@ Overfit gap (tune − held-out, per arm):
 | hardened | 11 | +12.1% [0.0, 25.8] — borderline |
 | **written** | 11 | **+25.3% [4.1, 50.0]** — significant overfit |
 
-**Honest reading.** The defensible claims are: adapting **reliably improves** community rules
-(p = 0.035, CI excludes 0); writing from scratch **does not** reliably beat the community baseline
+**Honest reading.** The defensible claims are: over **all** disguises, adapting improves community rules
+(p = 0.035, CI excludes 0), but that includes the disguise types it tuned on: on **unseen** disguises alone the gain is a trend (p = 0.35), and after human review no approved test rule gained (REPORT.md §2); writing from scratch **does not** reliably beat the community baseline
 (p = 0.30); and writing **significantly overfits** the tuning variations while the community baseline
 does not. Hardened trends above written but at n ≈ 15 rules we **cannot** call it significant (p = 0.054)
 — report it as a trend, not a win. n is small throughout; the CIs are wide on purpose.

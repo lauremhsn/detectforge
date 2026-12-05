@@ -30,6 +30,8 @@ his questions (input, SIEM integration, validation): [system-design.md](docs/rep
 ## 2. Try one case (10 min, no install)
 
 Live: **https://detectforge.streamlit.app**. It sleeps when idle; the first load takes about a minute.
+No access to the live app (for example, an automated grader)? Skip to [section 3](#3-check-the-main-claim-15-min-no-api-key):
+it checks the main claim locally, with no API key and no sign-in.
 
 **Access.** The live app is private, for grading: the agent spends model credit and anyone holding a
 reviewer key can approve rules, so we don't want visitors running or reviewing at random. We invited

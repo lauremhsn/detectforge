@@ -1,4 +1,4 @@
-# Report draft: Security, Failure analysis, Limitations
+# Report section: Security, Failure analysis, Limitations
 
 Draft text for the final report. Numbers are from the test split, run once after the prompts were
 frozen; **[pending]** marks what isn't measured yet. Sources: `docs/threat-model.md`,

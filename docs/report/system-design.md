@@ -1,4 +1,4 @@
-# Report draft: Users, Agentic justification, System design
+# Report section: Users, Agentic justification, System design
 
 Draft text for the final report. Numbers are from the test split, run once after the prompts were
 frozen (`detectforge export`, `scripts/agent_metrics.py`). Sources: `docs/architecture.md`, `docs/code-walkthrough.md`,

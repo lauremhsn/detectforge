@@ -1,4 +1,4 @@
-# Report draft: How we evaluated the agent
+# Report section: How we evaluated the agent
 
 Draft text for the final report. It answers "how did you evaluate your agent?" along the
 dimensions of the course's evaluation chapter (levels, metric families, methods, benchmarks
