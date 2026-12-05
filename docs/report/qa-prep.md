@@ -20,7 +20,7 @@ routes it to a person. We're an application project: the value is automating tha
 Yes: Ali Al Azwar, a security practitioner who also teaches the lab sections of AUB's security courses. He said
 community rules are what teams run, are weak especially on Windows, and writing rules by hand is slow
 and painful. He expected hardening to beat writing from scratch, and said he would use it, with a person
-approving, once it exports to more SIEM formats. He also pointed us to a need we don't cover yet: rules
+approving, once it exports to more SIEM formats (it now exports to Elastic, Splunk and Sentinel). He also pointed us to a need we don't cover yet: rules
 adapted to one company's policy (RDP to a server outside working hours). *Evidence:* system-design.md,
 "What a practitioner told us".
 
