@@ -226,7 +226,7 @@ reported and credentials redacted, but the external branch is not cleaned up). F
 | 2 | Success & value | system-design.md "when acceptable"; gate ≥80% + reviewer policy |
 | 3 | Agentic design | decisions.md; simpler-script held-out 82.6→82.6 vs agent 88.4 (E4); consequential trace + boundary (evidence-appendix E14) |
 | 4 | Baseline & test design | evaluation.md; transform split; leakage 0% (memorization_probe.py); evidence-appendix E13 (fairness audit) |
-| 5 | Task completion | diagnose_authoritative.py; frozen test after-review 50%; VM check |
+| 5 | Task completion | final-state accounting frozen/writing/swap; SIEM 1 vs 102 + real logs (evidence-appendix E17); independent 8/8 YAML + 11/11 ledger; operational independence env-blocked (held at 4/5) |
 | 6 | Tools/state/interface | interfaces.md; D10/D18/D20 |
 | 7 | Traces & diagnosis | 144 runs + 128 review histories (data/snapshot/runs); failure-matrix.md; gate-vs-held-out |
 | 8 | Operating constraint & cost | evaluation.md cost; gate-thresholds ablation; agentops-analysis.md; evidence-appendix E13 (cost audit) |

@@ -568,3 +568,52 @@ separately, D10 / Review-tab) and independent passing execution (environment-blo
 team's recorded suite). The PR exporter's residual stands — a late external PR-creation API failure can
 leave a created branch behind with no rollback. Safe recovery of a batch run does **not** generalise to
 every application workflow.
+
+## E17 — Task completion (C5)
+
+Official descriptor (cumulative): 3pt — *"Checks final task state on representative cases. Reports successes,
+failures, and the total attempted."* 5pt — *"Independently verifies final state on fresh cases. Compares the
+outcome with the baseline and quantifies uncertainty where it matters."* Read-only. **Conservative
+assessment: C5 at 4/5** — a plausible artifact-level five-point reading is noted (§3 below) but left to the
+grader; the full five-point anchor is not asserted here.
+
+**1. Final task-state accounting (3-point), cohorts separate:**
+
+| final outcome | frozen hardening | frozen writing | exploratory swap |
+|---|---:|---:|---:|
+| attempts | 9 | 55 (incl. 1 outage; 54 ordinary) | 11 |
+| gate passes | 9 | 45 | 10 |
+| approved | 7 | 27 | 8 |
+| approved held-out improvements | 0 | not established | 2 |
+| independently-checked saved approval state | — | — | yes (8/8 YAML, 11/11 ledger) |
+
+Swap detail: of the 8 approvals, **6 are unchanged approvals** and **2 are approved held-out improvements**;
+plus **2 rejections** and **1 non-reviewable**. Completion of the review workflow is distinct from
+improvement of detection performance (frozen hardening: 7 approved, 0 approved improvements).
+
+**2. Fresh-case operational evidence (supports, but does not independently anchor, the 5-point band):**
+- *Elastic SIEM* (`siem_demo.json`), one event corpus (1,488 normal / 1,078 attack / 58 look-alike): the
+  **approved** set (46 loaded Kibana rules) raised **1** alert on real normal activity; the **rejected** set
+  (71 rules) raised **102**. This is an observed alert-count comparison between two **differently composed**
+  rule sets — **not** a matched counterfactual baseline — and alert counts are not unique events detected. 8
+  rule conversions/loads failed (4 approved, 4 rejected) — a stated limitation. Read as operational evidence
+  for the usefulness of the review step, not a causal estimate of its benefit.
+- *Real VM logs* (`real_logs_eval.json`), on the 3 changed rules: unseen single — community 1/8, script 1/8,
+  agent 15/24; unseen stacked — community 0/22, script 4/22, agent 36/66. The agent denominators carry 3
+  runs per rule (**repeated evaluations, not 3× independent cases**). 287/303 executions logged exactly;
+  invalid cases excluded. Proposal-stage scope.
+- *Uncertainty:* bootstrap CIs (E15) quantify **proposal-stage** performance and are **not** transferred to
+  approved deployment outcomes.
+- *Infrastructure fidelity (not final task state):* `verified.json` — 242 events, 178 verified_true, 20
+  false, 37 inconclusive — establishes that the disguises execute (evaluation-data fidelity), not rule final
+  state.
+
+**3. Independent verification — scope and limit.** Independently verified (`final-candidate-verification.md`):
+8/8 approved-rule YAML content and 11/11 ledger/decision consistency on the swap (held-out) cohort — the
+final **artifact and authorization state**. **Not** independently verified: operational behaviour on the
+fresh cases (the SIEM and real-log evaluations are team-run; independent execution was environment-blocked).
+The independent artifact/decision checks and the team-run operational evaluations do not combine into a
+single independently-verified **behavioural** endpoint on the same fresh cases. C5 is therefore held at
+**4/5**; the artifact-level reading of "independently verifies final state on fresh cases" (independent 8/8 +
+11/11 on the held-out cohort, with the fresh-case baseline and quantified uncertainty above) is a plausible
+five-point case, left to the grader rather than asserted.
