@@ -188,7 +188,7 @@ mechanical: 8 approve, 2 reject, 1 not-reviewable (of 11)
 
 ## E10 — Engineering quality
 
-- **Full suite:** `uv run pytest -q` → `471 passed in 21.91s`.
+- **Full suite (integrated candidate):** `uv run pytest -q` → `479 passed, 1 skipped` (`test_demo` needs the SigmaHQ index). The earlier 471 is the pre-integration count (historical).
 - **V2 contract tests:** `uv run pytest tests/test_deploy.py -q` → `7 passed`.
 - **CI/supply-chain:** CI + CodeQL + nightly + pip-audit (`.github/workflows/`).
 
@@ -240,7 +240,7 @@ error: wrong reviewer key                                          # nothing rec
   `data/reviews/`), retest green. The distinction is preserved: (a) has a mitigation, (b) has a fix.
 - **C9 (application-level failure, recovery, no unintended change).** The ledger-schema contract failure:
   expected behavior = the dataset-consistency contract **rejects** a foreign schema in `data/eval/`
-  (471→470); recovery = relocate the ledger, retest → **471**; no unintended modification = ledger bytes
+  (471→470 at the time); recovery = relocate the ledger, retest → green (**479** on the integrated candidate); no unintended modification = ledger bytes
   preserved. See `docs/report/engineering-impact.md`.
 - **C10 (legitimate + denied authorization, protected state unchanged).** Verified in E11: a valid key
   records the decision; a **wrong key is refused** and records nothing; `test_a_stale_approval_cannot_undo_

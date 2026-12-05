@@ -26,7 +26,7 @@ show exactly why.
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # community/proposal coverage
 uv run python scripts/diagnose_authoritative.py                          # after-review result + taxonomy (test)
 uv run python scripts/diagnose_authoritative.py dev                      # dev cohort
-uv run pytest -q                                                          # 471 passing
+uv run pytest -q                                                          # 479 passing (1 skipped)
 # swap (exploratory) — point --runs at the committed swap runs dir
 uv run python scripts/per_trick_score.py --runs <SWAP_RUNS_DIR>          # per-trick held-out before->after
 uv run python scripts/swap_review_evidence.py --runs <SWAP_RUNS_DIR>     # SRP-1.0 R1-R7 on swap proposals
@@ -145,13 +145,28 @@ what the human supplies is responsibility for the decision).
 exploratory arm *does* have approved held-out improvements that survive the conservative review — unlike
 the frozen test. Not independent validation.
 
-**V2 — approval-gated additive deployment (engineering response, post-hoc).** Because *replacing* a rule
-can regress unseen coverage, V2 (`src/detectforge/deploy.py`, `detectforge deploy-additive`) exports an
-approved hardened rule **alongside** the original (deploy both, alert if either matches). Only
-human-approved runs export a hardened rule; rejected/undecided export the original alone, with provenance
-and an explicit "evaluated coverage ≠ operational safety" note. Contract tests: `tests/test_deploy.py`.
-This is a deployment **policy + feature**, motivated by the finding — not a redesign of the agent, and not
-independently validated.
+**Engineering responses to observed failures (C11).** Two complementary changes address distinct problems
+found during development and evaluation.
+
+First, **D36 (PR #159)** aligns the live application's hardening scope with the evaluation's rule-specific
+scope, fixing an observed inconsistency between application behaviour and the experimental workflow; it
+ships with regression tests.
+
+Second, **V2 (`deploy-additive`, `src/detectforge/deploy.py`)** demonstrates an approval-gated *additive*
+deployment policy motivated by the observed regressions: instead of replacing an existing rule, it
+preserves the original and exports an approved hardened candidate **alongside** it. Only human-approved
+runs export a hardened rule; rejected/undecided export the original alone, with provenance and an
+"evaluated coverage ≠ operational safety" note. Contract tests: `tests/test_deploy.py` (7).
+
+The application's own export is separate — a per-SIEM export and a pull-request-to-a-rules-repo workflow
+(**PR #161**); that is the user-facing mechanism, while V2 is a separately evaluated engineering
+demonstration, not the app's default deployment policy.
+
+The additive policy preserves original detection matches **only under the assumption that both rules stay
+active and alerts are combined disjunctively**. It is not an unconditional never-regress guarantee, does
+not eliminate false alarms, and is not claimed to behave identically across every SIEM backend.
+Integrating it into the application export remains future work; neither response is a redesign of the
+agent, and neither is independently validated.
 
 ## 5. Cross-cutting evidence (C6, C8, C9, C12, C13)
 
@@ -163,8 +178,9 @@ independently validated.
   cost-per-approval vs cost-per-approved-improvement distinction: `docs/report/agentops-analysis.md`.
 - **Failure handling (C9):** ~27-entry failure matrix, each tied to a guarding test; retries/fallback model.
 - **Engineering quality (C12):** contract snapshot + `tests/test_contracts.py`; a workflow test catches a
-  broken CI file (D27); **471 tests pass**; CI + CodeQL + nightly + pip-audit. A real integration failure
-  and its retest — the ledger-schema contract break and the fix that restored 471/471 — is documented as
+  broken CI file (D27); **479 tests pass** (1 skipped: `test_demo` needs the SigmaHQ index); CI + CodeQL +
+  nightly + pip-audit. A real integration failure and its retest — the ledger-schema contract break and
+  the fix that restored the suite to green — is documented as
   concrete C12 evidence in `docs/report/engineering-impact.md`.
 - **Reproducibility (C13, partial):** committed runs rerun the headline offline (controlled config, §0);
   independent Linux saved-artifact inspection + workflow negative control in
@@ -186,7 +202,13 @@ were known and the review was non-blind; provider routing + model nondeterminism
 of future agent runs; the three cohorts differ in baseline difficulty, limiting cross-cohort comparison;
 reproduction is config-sensitive (a local `.env` can shift `eval compare`'s run-matching, §0); and C13 is
 **partial** — no independent execution of the main evaluation or an application-level failure case against
-the final submission commit yet. Full list: `docs/limitations.md`, `docs/attempts-not-implemented.md`.
+the final submission commit yet. **Frozen evaluation vs live application:** the reported results are the
+frozen committed runs (`data/snapshot/runs`), produced under the experimental model configuration and
+the pre-D36 hardening scope. The current application differs — it uses a paid model with a free-model
+fallback, the D36-aligned (PR #159) rule-specific scope, and keeps live runs/decisions only until it
+restarts or sleeps (session-dependent state). So a grader's live run may differ from the frozen numbers;
+that does not invalidate the frozen evaluation, but it is not an exact replication. Full list:
+`docs/limitations.md`, `docs/attempts-not-implemented.md`.
 
 ## 7. Criteria → evidence index
 
@@ -203,7 +225,7 @@ the final submission commit yet. Full list: `docs/limitations.md`, `docs/attempt
 | 9 | Failure handling | failure-matrix.md; retries/fallback |
 | 10 | Security & human control | review.py authenticate() (key, not name); E11; SAM + certutil rejected |
 | 11 | Error analysis & regression | results.md "did the fixes remove the mistakes"; CI eval-gate (D22) |
-| 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 471 tests; engineering-impact.md |
+| 12 | Engineering quality | test_contracts.py; test_workflows.py (D27); 479 tests; engineering-impact.md |
 | 13 | Reproducibility & report | §0 (controlled config); evidence-appendix.md; independent-verification.md (partial) |
 
 ## Appendix A — model-comparison protocol (exploratory, if run)

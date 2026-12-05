@@ -11,11 +11,19 @@ What goes in the submission, what stays local, and the exact commands to verify 
 - `data/snapshot/runs/**` — frozen runs; the headline reproduces from these
 - `data/eval/**` — dataset + the cited `results/*.json` (rule_audit, comparison_test, simple_hardener,
   elastic_parity, reviewer_check)
-- `data/swap/runs/**` — swap run JSONs **and** the authenticated `*.review.json` + `approved/*.yml`
-  (reviewer-signed records; C10 evidence)
+- `data/swap/runs/**` — swap run JSONs **and** the key-authenticated `*.review.json` + `approved/*.yml`
+  (C10 evidence); `data/swap/swap-decisions.apply.txt` (the review-apply input)
 - `data/reviews/swap-review-decisions.jsonl` (experimental ledger) + `swap-artifact-fingerprints.txt`
 - `data/sigmahq*/` — rule corpus the audit scans (needed to reproduce C1)
 - `pyproject.toml`, `uv.lock`, `.github/workflows/**`, `README`, `.gitignore`, `GRADING_RUBRIC.md`
+- `.gitattributes` — pins the fingerprinted artifacts (`data/swap/runs/**`, the manifest, the ledger) to
+  byte-exact so hashes stay reproducible on any platform
+
+**Two export paths (both ship):** the application's own export — per-SIEM packs + pull-request-to-a-rules-
+repo (`src/detectforge/rules/export_pack.py`, `export_pr.py`, PR #161, with `tests/test_export_pack.py` /
+`test_export_pr.py`) — comes from current `main`. Our V2 `deploy-additive` (`src/detectforge/deploy.py`,
+`tests/test_deploy.py`) is the separate additive-deployment research demonstration. Both are included; see
+REPORT §4.
 
 ## Keep local / exclude
 
@@ -45,7 +53,7 @@ ren .env.bak .env
 ```
 
 Expected: community 82/83, adapted 94/88 (8.0 calls), written 83/76 (13.2); test after-review **50% / 0
-approved**; dev **85% / 1**; swap **8 approve / 2 reject / 1 not-reviewable**; **471 passed**. Run without a
+approved**; dev **85% / 1**; swap **8 approve / 2 reject / 1 not-reviewable**; **479 passed, 1 skipped** (`test_demo` needs `sigmahq fetch`). Run without a
 local `.env` — a local `.env` shifts `eval compare` run-matching (adapted overall 94→78, held-out 88→77,
 tuning 100→79, 3 missing-run warnings).
 
@@ -53,4 +61,4 @@ tuning 100→79, 3 missing-run warnings).
 
 Recorded 2026-12-04 via `detectforge review apply` (reviewer `laure`, key-validated); records at
 `data/swap/runs/*.review.json`. Frozen runs' reviewer of record is `marwa`. Re-run only needs a reviewer
-key configured; the signed records already stand. Procedure + distinctions: `swap-review-integrity.md`.
+key configured; the key-authenticated records already stand. Procedure + distinctions: `swap-review-integrity.md`.

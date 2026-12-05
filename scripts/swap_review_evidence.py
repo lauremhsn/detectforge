@@ -1,8 +1,9 @@
 """SRP-1.0 swap-review evidence: compute R1-R7 and the mechanical outcome for each proposal.
 
-Implements the pre-registered rubric (docs/evaluation/swap-review-protocol.md) deterministically from the
-saved runs. It does NOT record decisions — the human reviewer ratifies each outcome and records it via the
-Review tool (with a reviewer key) for the audit trail. No model calls.
+Implements the prospectively-specified rubric (docs/evaluation/swap-review-protocol.md) deterministically
+from the saved runs. With --reviewer it stamps an experimental review ledger (reviewer name, decision,
+timestamp, non_blind) — an experimental record, NOT the app's authenticated approval (detectforge review,
+which validates a reviewer key) and NOT cryptographic signing. No model calls.
 """
 
 import argparse
@@ -93,7 +94,7 @@ def main() -> int:
         tid = d["run"]["trace_id"]
         rows.append((tid, ev))
         entry = {"run_id": tid, "protocol": "SRP-1.0", **ev, "final_decision": None, "reviewer": None}
-        if args.reviewer:  # the human ratifies the objective outcome and signs the record
+        if args.reviewer:  # human ratifies; records a reviewer name (not signing, not app approval)
             entry["final_decision"] = ev["mechanical_outcome"]
             entry["reviewer"] = args.reviewer
             entry["decided_at"] = _now()
