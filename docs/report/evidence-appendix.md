@@ -269,3 +269,93 @@ error: wrong reviewer key                                          # nothing rec
 | 68% → 75% | 11 swap attempts | equal-weight mean | E8 |
 
 The macro (per-rule) and micro (per-event) numbers differ by design; each is labelled at point of use.
+
+## E13 — Evaluation fairness & operating cost (C4, C8)
+
+Both criteria read off the same frozen artifacts (`comparison_test.json`, `agent_metrics_*.json`,
+`config.py`, `results.md`), so they are audited together here. Verified from committed files, not re-run.
+
+**Shared basis — one case set.** `comparison_test.json`: the `community`, `adapted`, and `written` arms
+each score the **same 18 `rule_id`s in the same order** (`rule_count=18`, `valid_rules=18`), with identical
+per-rule base-event denominators (49 events per arm) and no missing or incomplete rules in E3. Each arm's
+`cost` block carries `model_calls`, `prompt/completion_tokens`, `duration_s`, `accepted_rules`,
+`calls_per_accepted_rule`.
+
+**C4 — "protects final cases from tuning; checks biased selection or unequal access, tools, or budgets."**
+- *No differential selection / missing-run asymmetry in the authoritative comparison:* one shared 18-rule
+  case set, identical 49-event denominators, all `valid_rules=18` (above). This benchmark is the
+  applicable-and-firing subset, **not** established as a representative sample of the full SigmaHQ corpus.
+- *Held-out protection:* `run_tuning_set` gives feedback only on the tuning transforms (substitution,
+  reordering); insertion/omission/recoding are never scored inside a run. **Zero detected exact-match
+  held-out event-ID / command-string leakage** under `agent_metrics.py` across all scored model runs
+  (`runs_with_heldout_leak` = 0/9, 0/54, 0/36, 0/18 test; 0/4, 0/27, 0/18, 0/9 dev); the metric excludes the
+  outage, and `community` has no model transcript (N/A). The budget was never tuned on test — the 15→25
+  variation ran on dev only; test stayed frozen at 15 (`results.md`, "Dev ablation").
+- *Arm-specific information access (shared tool names ≠ equal access):* `community` = no model, no tools
+  (`cost=null`, canonical rule scored as-is). `adapted` is **given the source SigmaHQ rule** to harden;
+  `written` is **not** given the source rule — it works from the technique/intent and may only pull
+  references via `search_reference_rules`. Both share `{inspect_schema, search_reference_rules,
+  run_tuning_set, validate_rule, submit}`; observed per-run use in each arm's `calls_per_tool`; source-rule
+  recall bounded in E6.
+- *Configured limits vs realized consumption vs cost/gate-pass:* `config.py` `max_model_calls=10` (hardening),
+  `write_max_model_calls=15` (writing); mean realized adapted 8.0 (72/9), written 10.98/attempted run
+  (593/54); cost per gate pass 8.0 adapted (72/9), 13.18 written (593/45); `stopped_by_budget` 0/9 and 7/54 —
+  realized stayed under the ceilings.
+- *Remaining imbalance, conclusion limited:* arms differ by construction in budget (0 / ≤10 / ≤15), task
+  (harden vs write) **and information access** (source rule given to `adapted` only), so we do **not** claim
+  the differences isolate agentic reasoning. Reported alongside: matched simpler-script baseline (E4, 83→83
+  on the same 18) and `adapted_effect` (3 touched rules, **proposal-stage** micro-coverage, held-out
+  0.36→0.73 — consistent with 0 approved frozen hardening improvements, not in tension with it).
+  Authoritative 18/18 per arm vs stricter diagnostic 15/18 adapted (E3-vs-E4) — a documented resolution
+  difference, not a bound.
+
+**C8 — "varies the limiting condition; counts failed attempts in cost; explains where cost, latency, or
+reliability changes the recommendation."** Extends `agentops-analysis.md`; no figures merged across sources.
+- *Distinct denominators (test):* adapted 9 attempts → 9 submitted → 9 gate-passed → 7/9 approved → **0
+  approved held-out improvements**; written 54 (+1 excluded outage = 55) → 50 → 45 → 27 approved. Cost per
+  approved rule is defined (adapted ≈10.3, written ≈22.0); cost per approved *held-out improvement* is
+  **undefined** for the frozen hardening cohort (0 outcomes), not zero. Written-arm approvals are a separate
+  task and kept separate.
+- *"13.2" vs "10.98" reconciled:* same 593 written `model_calls`; `comparison_test.json` written
+  `cost.calls_per_accepted_rule` = 593/45 gate-passing rules = 13.18; `agent_metrics.model_calls_mean` =
+  593/54 attempted runs = 10.98. Two denominators, not a conflict.
+- *Outage membership confirmed:* trace `fe2d110054194b319a1bc38c2ba6f373` (`mode=write`,
+  `prompt_version=write-v2`, `technique=T1685.001`); `data/eval/selection.yml` maps `T1685.001` → `test`;
+  `agent_metrics` test-written `outages_excluded=1`; 4 calls, 7,621 tokens, 49,929.71 s. Outage-inclusive
+  accounting (agentops §3): attempts 54→55, approval 50.00%→49.09%, calls 593→597, mean elapsed/attempt
+  122.97 s→1028.55 s (recorded value, not verified provider time).
+- *Limiting condition varied (matched cohorts, independently recomputed):* dev-only, `write-v2`, provenance
+  `code_sha 6051ac1030f03ed4`, budgets 15/25; both cohorts are 18 runs with identical event-fingerprint /
+  technique multiplicities, models/fallbacks, and remaining budgets.
+
+  | Metric | Budget 15 | Budget 25 |
+  |---|---:|---:|
+  | Attempts | 18 | 18 |
+  | Gate passes | 10 | 17 |
+  | Budget stops | 8 | 0 |
+  | Held-out scored runs | 16 | 16 |
+  | Mean held-out | 76.69% | 71.33% |
+  | Model calls | 212 | 216 |
+  | Total tokens | 1,313,193 | 1,496,359 |
+  | Total elapsed (s) | 2,345.31 | 3,152.34 |
+  | Approvals (archived review histories) | 4 | 6 |
+  | Rejections (archived review histories) | 14 | 12 |
+
+- *What the ablation shows:* more calls raise gate-passage (10/18→17/18) and remove budget stops (8→0).
+  Held-out mean does **not** improve (76.69%→71.33%, within the 16-run spread). Resource use is **not**
+  "about the same cost": model-call count is near-flat (+1.89%), but total tokens rise +13.95% and recorded
+  elapsed time +34.41%.
+- *Approval discrepancy (reported, not reconciled):* `agent_metrics_dev_budget25.json` records **0**
+  approvals, but the matched cohort's **archived review histories contain 6** approvals (and 4 at budget 15);
+  all 10 approved runs passed their gates. The saved aggregate and the archived review state are reported
+  separately pending confirmation of the metric snapshot's chronology; neither historical metrics nor review
+  histories are modified. Archived approvals rise 4→6 across the budgets, but this does **not** establish a
+  causal improvement or better approved held-out coverage.
+- *Recommendation (constraint-dependent):* the 25-call limit is promising where gate-passage reliability is
+  the priority and higher resource consumption is acceptable; the 15-call limit is preferable where token
+  consumption and elapsed time dominate. Neither budget has demonstrated superior unseen generalization or
+  approved deployment effectiveness. Human authorization is preserved (`runs_approved_without_human` = 0
+  everywhere). Free-tier $0 no longer holds on a paid model, where cost/latency (including the outage elapsed
+  time) become material.
+- *Estimated vs measured cost:* measured free-tier spend $0 + recorded calls/tokens/seconds; paid-model
+  $0.04–0.55/approved rule is illustrative, not billed — do not infer dollars from call counts.

@@ -225,11 +225,11 @@ reported and credentials redacted, but the external branch is not cleaned up). F
 | 1 | User & workflow | system-design.md; audit 27/45 exposed; practitioner interview |
 | 2 | Success & value | system-design.md "when acceptable"; gate ≥80% + reviewer policy |
 | 3 | Agentic design | decisions.md; simpler-script 83→83 held-out (E4) vs agent; one open-ended step |
-| 4 | Baseline & test design | evaluation.md; transform split; leakage 0% (memorization_probe.py) |
+| 4 | Baseline & test design | evaluation.md; transform split; leakage 0% (memorization_probe.py); evidence-appendix E13 (fairness audit) |
 | 5 | Task completion | diagnose_authoritative.py; frozen test after-review 50%; VM check |
 | 6 | Tools/state/interface | interfaces.md; D10/D18/D20 |
 | 7 | Traces & diagnosis | 144 runs + 128 review histories (data/snapshot/runs); failure-matrix.md; gate-vs-held-out |
-| 8 | Operating constraint & cost | evaluation.md cost; gate-thresholds ablation; agentops-analysis.md |
+| 8 | Operating constraint & cost | evaluation.md cost; gate-thresholds ablation; agentops-analysis.md; evidence-appendix E13 (cost audit) |
 | 9 | Failure handling | failure-matrix.md; retries/fallback; PR-exporter residual branch-cleanup risk noted |
 | 10 | Security & human control | review.py authenticate() (key, not name); E11; SAM + certutil rejected |
 | 11 | Error analysis & regression | results.md "did the fixes remove the mistakes"; CI eval-gate (D22) |
