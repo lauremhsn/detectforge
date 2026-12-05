@@ -25,7 +25,9 @@ his questions (input, SIEM integration, validation): [system-design.md](docs/rep
 
 ## 2. Try one case (10 min, no install)
 
-Live: **https://detectforge.streamlit.app** (it sleeps when idle; the first load takes about a minute).
+Live: **https://detectforge.streamlit.app**. It is private: sign in with the email address we invited
+(Google, GitHub or an emailed link). It sleeps when idle; the first load takes about a minute. We sent
+you a personal reviewer key separately, for step 5.
 
 1. **Rules** → filter the technique *Persistence with scheduled tasks* (T1053.005) → click the community
    rule *Schtasks Creation Or Modification With SYSTEM Privileges* to test it.
@@ -43,14 +45,22 @@ Live: **https://detectforge.streamlit.app** (it sleeps when idle; the first load
    Keys Modification* → *Harden it* → **Harden with the agent**. It takes under a minute; you can keep
    using the app meanwhile.
    **Expected:** the proposal appears in the editor and in *Review* as waiting for a reviewer. On disguises
-   the agent never saw: 71% → 100%, 0 new false alarms (our reruns, Dec 5). The agent can only propose:
-   approving needs a reviewer key, so the live app records no decision.
+   the agent never saw: 71% → 100%, 0 new false alarms (our reruns, Dec 5). The agent can only propose;
+   the decision is yours, in step 5.
    **Not every run passes, by design:** if the agent can't meet the quality bar within its 10 model
    calls, the rule goes to *Review* as "needs human review" with the reasons, never as a weak fix.
    **Model:** the live app runs a faster paid model (Claude Sonnet 5.5) on our credit, so a run finishes
    while you watch; when that credit runs out it switches to the free model, which takes 5 to 10
    minutes. The frozen evaluation in step 3 used the free Nemotron 3 Ultra model throughout. Live runs
    are not part of the reported results.
+5. **Decide and export.** *Review* → *Waiting* → open your run → read the evidence → paste the reviewer
+   key we sent you → **Approve** (or **Reject**, with a reason). The decision is recorded under your name.
+   Then *Review* → *Approved* → **Export for**: pick a SIEM (Elastic, Splunk, Sentinel, or plain Sigma)
+   → **Download**: a zip with that SIEM's import file, every rule imported turned off. A team can also
+   connect its detection-rules repository so the export opens as a pull request there instead (not
+   connected in the live app; see the README).
+   **Note:** the live app keeps runs and decisions only until it restarts or sleeps; the committed
+   results in step 3 are what we report.
 
 Locally, with no API key (setup in [README.md](README.md#setup)):
 
