@@ -359,3 +359,61 @@ reliability changes the recommendation."** Extends `agentops-analysis.md`; no fi
   time) become material.
 - *Estimated vs measured cost:* measured free-tier spend $0 + recorded calls/tokens/seconds; paid-model
   $0.04–0.55/approved rule is illustrative, not billed — do not infer dollars from call counts.
+
+## E14 — Agentic design (C3)
+
+Official five-point descriptor (professor's rubric): *"Tests a simpler design on the same cases. Traces a
+decision that changed an outcome and justifies the chosen boundary."* (Three-point adds: explain why rules
+alone struggle, and separate agent decisions, deterministic checks and human authority.) Verified from
+committed artifacts, read-only.
+
+**1. Simpler design on the same cases** (`simple_hardener.json`; all three arms on the identical 18 test
+rules; saved artifact, 18/18 valid, 0 missing; the fixed script changed 6 rules, the agent 3):
+
+| arm | overall | tuning | held-out |
+|---|---:|---:|---:|
+| community (baseline) | 82.31% | 81.97% | 82.61% |
+| fixed script | 85.38% | 88.52% | 82.61% |
+| agent (adapted) | 93.85% | 100.00% | 88.41% |
+
+Full-cohort false-alarm rate is **0.1634% for all three arms** (not literally zero; earlier integer-percent
+tables rounded it down). The fixed script lifts only the tuned transforms (+6.56 pp tuning) with **zero
+held-out gain** (82.61→82.61%); the agent reaches 88.41% held-out — at proposal stage. *Why rules alone
+struggle:* a fixed rewrite generalises only to the transforms it encodes; held-out disguises need
+case-by-case reasoning. These are the **saved-artifact** values (adapted resolved 18/18); the later
+diagnostic regeneration resolves only **15/18** adapted at **77%** held-out (E3-vs-E4) — both retained,
+neither replaces the other.
+
+**2. A decision that changed an outcome** — committed trace `fcb1efe7718540699fa5a3cd20006a34` (rule
+`fd877b94`, T1003.002); 14 transcript messages, 6 model calls, 6 tool calls. Observed tool sequence:
+
+1. `run_tuning_set` → 0.0 → 2. `validate_rule` → valid → 3. `run_tuning_set` → 0.0 → 4. `validate_rule` →
+valid → 5. `run_tuning_set` → 1.0 → 6. `submit` → gate passed (16 checks recorded).
+
+After an unsuccessful intermediate evaluation (still 0.0 at step 3, despite structural validity), the model
+selected further revision and submitted only once the measured resistance reached 1.0 — observed
+feedback-conditioned adaptation with a changed measured outcome (tuning 0→100%, held-out 0→100% over 6
+mutated cases, 0 scored false alarms before and after). This is an **observed** execution, not a
+counterfactual claim about what the model would have done without the feedback. (The candidate rule text and
+attack strings are not needed to establish this — the tool sequence, measured outcomes and decision history
+suffice.)
+
+**3. Chosen boundary — who decides what:**
+
+| Responsibility | Owner | Why |
+|---|---|---|
+| Candidate generation & revision | **Agent** | open-ended, feedback-dependent choices |
+| Evaluation / scoring (`run_tuning_set`) | Deterministic tool | consistent, measurable results |
+| Structural validation (`validate_rule`) + the 16-check gate | Deterministic | enforce explicit contracts |
+| Per-rule call budget | Deterministic orchestration | bound execution |
+| Final authorization | **Human** | acceptability beyond the automated evidence |
+
+*Why the boundary matters, from this trace's disposition* (`.review.json`): the reviewer **approved, then
+rejected** the candidate — it caught the disguised attacks (held-out 0→100%) but over-matched, firing on an
+everyday `reg query` of the SECURITY hive, a false positive the automated benign set did not contain. The
+human rejection justifies the authorization boundary; it is **not** counted as the agent's decision.
+
+**Effectiveness finding (unchanged):** across the 9 test-hardening runs, 9/9 passed the gate; only 2 improved
+held-out (both `fd877b94`, 0→1.0) and **both were rejected** for over-breadth; the 7 approved runs showed no
+held-out gain — so **approved-and-held-out-improved = 0** on the frozen hardening cohort. Agentic adaptation
+is a candidate-generation capability whose value depends on subsequent validation and authorization.

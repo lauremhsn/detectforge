@@ -224,7 +224,7 @@ reported and credentials redacted, but the external branch is not cleaned up). F
 |---|---|---|
 | 1 | User & workflow | system-design.md; audit 27/45 exposed; practitioner interview |
 | 2 | Success & value | system-design.md "when acceptable"; gate ≥80% + reviewer policy |
-| 3 | Agentic design | decisions.md; simpler-script 83→83 held-out (E4) vs agent; one open-ended step |
+| 3 | Agentic design | decisions.md; simpler-script held-out 82.6→82.6 vs agent 88.4 (E4); consequential trace + boundary (evidence-appendix E14) |
 | 4 | Baseline & test design | evaluation.md; transform split; leakage 0% (memorization_probe.py); evidence-appendix E13 (fairness audit) |
 | 5 | Task completion | diagnose_authoritative.py; frozen test after-review 50%; VM check |
 | 6 | Tools/state/interface | interfaces.md; D10/D18/D20 |
