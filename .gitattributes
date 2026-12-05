@@ -1,0 +1,4 @@
+# Fingerprinted experimental artifacts: byte-exact, never line-ending normalized
+data/swap/runs/** -text
+data/reviews/swap-artifact-fingerprints.txt -text
+data/reviews/swap-review-decisions.jsonl -text
