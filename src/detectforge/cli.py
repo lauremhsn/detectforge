@@ -15,6 +15,7 @@ from detectforge.agent.batch import harden_selection, heldout_summary, load_sele
 from detectforge.agent.runner import HardeningOutcome, find_usable_rule, run_hardening, run_writing
 from detectforge.config import get_settings
 from detectforge.dataset import argfuscator, atomic, hard_negatives, mutate, selection
+from detectforge.deploy import export_additive
 from detectforge.eval import arms, regression
 from detectforge.eval.export import export_runs
 from detectforge.eval.thresholds import DEFAULT_THRESHOLDS, threshold_table
@@ -173,6 +174,14 @@ def main(argv: list[str] | None = None) -> int:
         "--current-prompts", action="store_true", help="only runs from the current prompt versions"
     )
     p.set_defaults(handler=_export)
+
+    p = sub.add_parser(
+        "deploy-additive", help="export approved rules for additive deployment (original + hardened)"
+    )
+    p.add_argument("--runs", type=Path, help="runs dir (default: settings.runs_dir)")
+    p.add_argument("--out", type=Path, help="output dir (default: data/exports/additive)")
+    p.add_argument("--target", action="append", help="SIEM target (repeatable; default: all)")
+    p.set_defaults(handler=_deploy_additive)
 
     p = dataset_sub.add_parser("mutate", help="generate command-line mutations of the base attacks")
     p.set_defaults(handler=_dataset_mutate)
@@ -486,6 +495,19 @@ def _export(args: argparse.Namespace) -> int:
     counts = export_runs(settings.runs_dir, out, current_prompts_only=args.current_prompts)
     print(f"{counts['runs']} runs, {counts['model_calls']} model calls, {counts['tool_calls']} tool calls")
     print(f"written to {out} (runs.csv, model_calls.csv, tool_calls.csv, summary.json)")
+    return 0
+
+
+def _deploy_additive(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    runs_dir = args.runs or settings.runs_dir
+    out = args.out or settings.data_dir / "exports" / "additive"
+    results = export_additive(runs_dir, out, args.target)
+    additive = sum(1 for r in results if r.mode == "additive")
+    other = len(results) - additive
+    print(f"wrote {len(results)} packages to {out}: {additive} additive, {other} original-only")
+    for r in results:
+        print(f"  {r.trace_id[:8]} {r.technique:14} {r.mode:14} decision={r.decision}")
     return 0
 
 
