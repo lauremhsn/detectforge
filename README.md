@@ -1,7 +1,8 @@
 # DetectForge
 
 > **Reviewing this project? Start with [REVIEWING.md](REVIEWING.md):** one case to try, the claim to
-> check (no API key needed), and where it fails.
+> check (no API key needed), and where it fails. The final technical report is
+> [docs/report/REPORT.md](docs/report/REPORT.md) ([PDF](docs/report/REPORT.pdf)).
 
 **Are we actually covered, and can we prove it?** DetectForge is an agentic system that checks a
 team's detection rules against realistic attacker variation and closes the gaps it measures. For a

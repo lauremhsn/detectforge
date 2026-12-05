@@ -1,0 +1,28 @@
+skipped   T1685.001  unseen None -> None (n=0) calls=0 Audit Policy Tampering Via Auditpol already detects every tuning mutation
+skipped   T1490      unseen None -> None (n=0) calls=0 Boot Configuration Tampering Via Bcdedit.EXE already detects every tuning mutation
+hardened  T1027      unseen 1.0 -> 0.4 (n=5) calls=10 Suspicious Download Via Certutil.EXE 
+hardened  T1027      unseen 1.0 -> 0.4 (n=5) calls=7 Suspicious File Downloaded From File-Sharing Websi 
+skipped   T1105      unseen None -> None (n=0) calls=0 Suspicious Curl.EXE Download already detects every tuning mutation
+skipped   T1105      unseen None -> None (n=0) calls=0 File Download Via Windows Defender MpCmpRun.EXE already detects every tuning mutation
+skipped   T1218.007  unseen None -> None (n=0) calls=0 Msiexec Quiet Installation already detects every tuning mutation
+skipped   T1218.007  unseen None -> None (n=0) calls=0 Suspicious Msiexec Quiet Install From Remote Locat already detects every tuning mutation
+hardened  T1059.001  unseen 1.0 -> 1.0 (n=4) calls=7 PowerShell Download Pattern no_copied_test_strings: warning, check these are general and not test-specific: downloadstring
+hardened  T1059.001  unseen 0.0 -> 0.25 (n=4) calls=10 Suspicious Execution of Powershell with Base64 exclusion_bypass_judgment: judgment call, satisfiable but at a cost (privileged path) or inherited from the original rule (can't be dropped): (original) CommandLine= -encoding ; (original) ParentImage=\gc_worker.exe; (original) ParentImage=c:\packages\plugins\microsoft.guestconfiguration.configurationforwindows\
+hardened  T1059.001  unseen 1.0 -> 1.0 (n=4) calls=10 Suspicious PowerShell Download and Execute Pattern no_copied_test_strings: warning, check these are general and not test-specific: -encodedcommand; net.webclient
+hardened  T1547.001  unseen 0.6666666666666666 -> 0.6666666666666666 (n=6) calls=9 Potential Persistence Attempt Via Run Keys Using R quality gate rejected every submission; evasion_resistance: 71% (minimum 80%)
+hardened  T1547.001  unseen 0.6666666666666666 -> 0.6666666666666666 (n=6) calls=4 Direct Autorun Keys Modification 
+hardened  T1003.002  unseen 0.0 -> 0.0 (n=6) calls=4 Dumping of Sensitive Hives Via Reg.EXE 
+skipped   T1218.010  unseen None -> None (n=0) calls=0 Potential Regsvr32 Commandline Flag Anomaly already detects every tuning mutation
+skipped   T1218.010  unseen None -> None (n=0) calls=0 Potentially Suspicious Regsvr32 HTTP/FTP Pattern already detects every tuning mutation
+skipped   T1218.010  unseen None -> None (n=0) calls=0 Scripting/CommandLine Process Spawned Regsvr32 already detects every tuning mutation
+hardened  T1053.005  unseen 1.0 -> 1.0 (n=1) calls=7 Schedule Task Creation From Env Variable Or Potent exclusion_bypass_judgment: judgment call, satisfiable but at a cost (privileged path) or inherited from the original rule (can't be dropped): (original) CommandLine=/create /tn tvinstallrestore /tr; (original) CommandLine=\klcp_update_task.xml; (original) CommandLine=update_task.xml; (original) ParentCommandLine=unattended.ini
+skipped   T1053.005  unseen None -> None (n=0) calls=0 Suspicious Schtasks Schedule Types already detects every tuning mutation
+skipped   T1053.005  unseen None -> None (n=0) calls=0 Suspicious Schtasks Schedule Type With High Privil already detects every tuning mutation
+hardened  T1053.005  unseen 0.6666666666666666 -> 0.6666666666666666 (n=3) calls=7 Suspicious Command Patterns In Scheduled Task Crea 
+hardened  T1053.005  unseen 0.5 -> 1.0 (n=2) calls=10 Schtasks Creation Or Modification With SYSTEM Priv exclusion_bypass_judgment: judgment call, satisfiable but at a cost (privileged path) or inherited from the original rule (can't be dropped): (original) CommandLine=/create /f /ru system /sc weekly /tn avirasystemspeedupverify /tr ; (original) CommandLine=/verify /verysilent /nostart /nodotnet /norestart" /rl highest; (original) CommandLine=:\program files (x86)\avira\system speedup\setup\avira_speedup_setup.exe
+skipped   T1685.001  unseen None -> None (n=0) calls=0 Suspicious Eventlog Clearing or Configuration Chan already detects every tuning mutation
+skipped   T1490      unseen None -> None (n=0) calls=0 Shadow Copies Deletion Using Operating Systems Uti already detects every tuning mutation
+skipped   T1047      unseen None -> None (n=0) calls=0 Process Creation Attempt via Wmic.EXE already detects every tuning mutation
+skipped   T1047      unseen None -> None (n=0) calls=0 Potential Process Reconnaissance via Wmic.EXE no mutated tuning attacks to test
+skipped   T1047      unseen None -> None (n=0) calls=0 Suspicious Process Created Via Wmic.EXE already detects every tuning mutation
+skipped   T1047      unseen None -> None (n=0) calls=0 XSL Script Execution Via WMIC.EXE no mutated tuning attacks to test
