@@ -25,9 +25,21 @@ his questions (input, SIEM integration, validation): [system-design.md](docs/rep
 
 ## 2. Try one case (10 min, no install)
 
-Live: **https://detectforge.streamlit.app**. It is private: sign in with the email address we invited
-(Google, GitHub or an emailed link). It sleeps when idle; the first load takes about a minute. We sent
-you a personal reviewer key separately, for step 5.
+Live: **https://detectforge.streamlit.app**. It sleeps when idle; the first load takes about a minute.
+
+**Access.** The live app is private, for grading: the agent spends model credit and anyone holding a
+reviewer key can approve rules, so we don't want visitors running or reviewing at random. We invited
+**am288@aub.edu.lb**: sign in with that address (Google, or the emailed sign-in link). Your personal
+reviewer key, for step 5, is:
+
+```
+lznpPcZ9byLAnhp-6-vocuMDoPvhmMRU
+```
+
+**Note:** we put this key here on purpose, because this deployment exists only for grading: it is not
+used on a real system, holds no real data, and only the invited address can open it. In a real
+deployment reviewer keys are never written in a repository (one of the threats we guard against, T12),
+and each reviewer generates their own. Every decision is recorded under the key's owner ("prof").
 
 1. **Rules** → filter the technique *Persistence with scheduled tasks* (T1053.005) → click the community
    rule *Schtasks Creation Or Modification With SYSTEM Privileges* to test it.
@@ -57,12 +69,18 @@ you a personal reviewer key separately, for step 5.
    key we sent you → **Approve** (or **Reject**, with a reason). The decision is recorded under your name.
    Then *Review* → *Approved* → **Export for**: pick a SIEM (Elastic, Splunk, Sentinel, or plain Sigma)
    → **Download**: a zip with that SIEM's import file, every rule imported turned off. A team can also
-   connect its detection-rules repository so the export opens as a pull request there instead (not
-   connected in the live app; see the README).
+   connect its detection-rules repository so the export opens as a pull request there instead; it is
+   off in the live app (it would write to a GitHub repository), and the README shows how to try it
+   locally.
    **Note:** the live app keeps runs and decisions only until it restarts or sleeps; the committed
    results in step 3 are what we report.
 
-Locally, with no API key (setup in [README.md](README.md#setup)):
+**Everything above also runs locally**, including the agent, approving and the pull-request export:
+[README.md](README.md#setup) has the setup (about 10 minutes: uv, then `uv sync`), the keys to put in
+`.env` (a free OpenRouter key for the agent, a reviewer key you generate yourself), the UI command, and
+the evaluation commands. Without any key, all of the tests and the evaluation in step 3 run offline.
+
+A first check, locally, with no API key:
 
 ```bash
 uv run detectforge compare data/fixtures/rules/schtasks_create_literal.yml \
@@ -77,7 +95,7 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
 uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
-uv run pytest                                                      # 466 tests
+uv run pytest                                                      # 473 tests
 uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
