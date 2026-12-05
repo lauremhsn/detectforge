@@ -32,10 +32,12 @@ def agent_panel(before_yaml: str, events: list[Event], index: ReferenceIndex | N
     blocked = _blocked_reason(settings, technique, events)
     label = "Harden with the agent"
     help_text = (
-        f"Up to {settings.max_model_calls} model calls, usually 2 to 6 minutes on the free models. It keeps "
-        "running while you use the rest of the app. The agent only sees practice disguises; its proposal "
+        f"Up to {settings.max_model_calls} model calls: 2 to 6 minutes on the free models, under a minute "
+        "on faster ones. It keeps running while you use the rest of the app. The agent only sees practice disguises; its proposal "
         "waits for a reviewer and is never deployed by itself."
     )
+    if not blocked and settings.ui_agent_note:
+        st.info(settings.ui_agent_note, icon=":material/info:")
     if blocked:
         st.button(label, disabled=True, help=help_text, icon=":material/auto_fix_high:")
         st.caption(blocked)
@@ -147,6 +149,8 @@ def write_panel(technique: str, events: list[Event], index: ReferenceIndex | Non
     if blocked:
         st.button(label, disabled=True, key=f"write_{technique}", help=blocked)
         return
+    if settings.ui_agent_note:
+        st.info(settings.ui_agent_note, icon=":material/info:")
     if st.button(label, type="primary", key=f"write_{technique}", help=cost,
                  disabled=agent_jobs.get(st.session_state.get(JOB)) is not None):  # fmt: skip
         model, runs_dir, tracer = settings.model, settings.runs_dir, make_tracer(settings)

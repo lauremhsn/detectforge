@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # UI: allow the "Ask the agent" button. Off by default so a public deployment can't spend the
     # model quota; turn it on locally with DETECTFORGE_UI_ALLOW_AGENT_RUNS=true in .env.
     ui_allow_agent_runs: bool = False
+    # UI: an optional note shown above the agent buttons when runs are on (e.g. why a public
+    # deployment allows them). DETECTFORGE_UI_AGENT_NOTE in the deployment's secrets; empty = none.
+    ui_agent_note: str = ""
     # Review: who may approve or reject, as "name:key,name:key" (each key 16+ characters). The UI
     # asks for the key and records the matching name, so typing someone's name isn't enough.
     # Unset = approving is off.

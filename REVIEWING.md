@@ -25,7 +25,7 @@ his questions (input, SIEM integration, validation): [system-design.md](docs/rep
 
 ## 2. Try one case (10 min, no install)
 
-Live: **https://isdfkjndsfsd.streamlit.app** (it sleeps when idle; the first load takes about a minute).
+Live: **https://detectforge.streamlit.app** (it sleeps when idle; the first load takes about a minute).
 
 1. **Rules** → filter the technique *Persistence with scheduled tasks* (T1053.005) → click the community
    rule *Schtasks Creation Or Modification With SYSTEM Privileges* to test it.
@@ -38,6 +38,19 @@ Live: **https://isdfkjndsfsd.streamlit.app** (it sleeps when idle; the first loa
    reviewer's reason in the history (the agent's steps are behind the trace icon).
 3. **Try your own:** *Rules → Import* (top left), upload any Windows process-creation Sigma rule. It's
    scored at once on every attack and disguise of its technique.
+4. **Run the agent yourself** (on for grading in the live app; each run spends model credit, so please
+   keep it to a few). *Rules* → technique *Persistence with Run keys* (T1547.001) → click *Direct Autorun
+   Keys Modification* → *Harden it* → **Harden with the agent**. It takes under a minute; you can keep
+   using the app meanwhile.
+   **Expected:** the proposal appears in the editor and in *Review* as waiting for a reviewer. On disguises
+   the agent never saw: 71% → 100%, 0 new false alarms (our reruns, Dec 5). The agent can only propose:
+   approving needs a reviewer key, so the live app records no decision.
+   **Not every run passes, by design:** if the agent can't meet the quality bar within its 10 model
+   calls, the rule goes to *Review* as "needs human review" with the reasons, never as a weak fix.
+   **Model:** the live app runs a faster paid model (Claude Sonnet 5.5) on our credit, so a run finishes
+   while you watch; when that credit runs out it switches to the free model, which takes 5 to 10
+   minutes. The frozen evaluation in step 3 used the free Nemotron 3 Ultra model throughout. Live runs
+   are not part of the reported results.
 
 Locally, with no API key (setup in [README.md](README.md#setup)):
 
@@ -54,7 +67,7 @@ The agent's runs are committed (`data/snapshot/runs`), so the evaluation reruns 
 uv run detectforge sigmahq fetch                                   # pinned SigmaHQ release, checksum-verified
 uv run detectforge eval compare --runs data/snapshot/runs --split test   # the three arms, one harness
 uv run python scripts/simple_hardener.py --runs data/snapshot/runs # the no-agent baseline, test rules
-uv run pytest                                                      # 424 tests
+uv run pytest                                                      # 466 tests
 uv run pytest tests/test_demo.py -v    # the failure cases: vague request, injected report, API down, evasion
 ```
 
@@ -96,7 +109,7 @@ All three passed every automatic check. The perfect-looking scores were over-bro
 generalise, and only the reviewer, helped by the check against everyday commands outside the test data,
 caught it. The trace of each run (Review → *What the agent did*) shows every revision and the test
 result the agent read before the next one. The recovery is the human rejection: the community rule stays in place. Our failure matrix
-([docs/failure-matrix.md](docs/failure-matrix.md)) has 35 failures found on real runs, each with its fix
+([docs/failure-matrix.md](docs/failure-matrix.md)) has 36 failures found on real runs, each with its fix
 and a regression test.
 
 **Known limits** (full list: [docs/limitations.md](docs/limitations.md)):
