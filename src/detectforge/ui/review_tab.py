@@ -28,7 +28,8 @@ from detectforge.review import (
     list_runs,
     load_run,
 )
-from detectforge.rules.export_pack import pack_zip
+from detectforge.rules.export_pack import SIEMS, pack_files, pack_zip
+from detectforge.rules.export_pr import ExportPRError, open_pull_request
 from detectforge.ui import techniques as tx
 from detectforge.ui.components import delta_pct, export_button, md, pct, rule_title, table
 from detectforge.ui.lookalikes import Lookalike, firing_lookalikes, load_lookalikes
@@ -205,24 +206,77 @@ def review_tab(runs_dir: Path) -> None:
 
 
 @st.cache_data(show_spinner="Converting the approved rules…")
-def _pack(files: tuple[tuple[str, float], ...]) -> bytes:
-    return pack_zip([Path(name) for name, _ in files])  # the mtimes are only the cache key
+def _pack(files: tuple[tuple[str, float], ...], siem: str) -> bytes:
+    return pack_zip([Path(name) for name, _ in files], siem)  # the mtimes are only the cache key
 
 
 def _pack_download(approved_dir: Path) -> None:
-    """Every approved rule, ready to import into Elastic, Splunk or Sentinel, in one zip."""
+    """The approved rules, for the SIEM the team runs: a download, or a pull request to its rules repo."""
     files = tuple((str(f), f.stat().st_mtime) for f in sorted(approved_dir.glob("*.yml")))
     if not files:
         return
-    with st.container(horizontal=True, vertical_alignment="center"):
-        st.caption(
-            "Every approved rule, ready for your SIEM: one import file each for Elastic, Splunk "
-            "and Microsoft Sentinel, every rule imported turned off until a person turns it on."
+    settings = get_settings()
+    st.caption(
+        "Export the approved rules for your SIEM. Every rule is imported turned off until a person "
+        "turns it on."
+    )
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        siem = st.selectbox(
+            "Export for", list(SIEMS), format_func=lambda k: SIEMS[k][0], key="export_siem", width=240
         )
         st.download_button(
-            "Export all for SIEM", _pack(files), file_name="detectforge-approved-rules.zip",
-            mime="application/zip", icon=":material/ios_share:", key="export_pack",
+            "Download", _pack(files, siem), file_name=f"detectforge-approved-{siem}.zip",
+            mime="application/zip", icon=":material/download:", key="export_pack",
         )  # fmt: skip
+        token = settings.export_github_token
+        connected = bool(settings.export_github_repo and token and token.get_secret_value().strip())
+        if connected and st.button("Open a pull request", icon=":material/merge:", key="export_pr"):
+            _pr_dialog(tuple(name for name, _ in files), siem)
+    if not settings.export_github_repo:
+        st.caption(
+            "To send exports as a pull request to your detection-rules repository, an admin sets "
+            "DETECTFORGE_EXPORT_GITHUB_REPO and DETECTFORGE_EXPORT_GITHUB_TOKEN."
+        )
+    if url := st.session_state.pop("export_pr_url", None):
+        st.success(f"Pull request opened: {url}. It is merged in your repository, by a person.")
+
+
+@st.dialog("Open a pull request")
+def _pr_dialog(files: tuple[str, ...], siem: str) -> None:
+    settings = get_settings()
+    repo, base = settings.export_github_repo, settings.export_github_base
+    st.markdown(
+        f"{len(files)} approved rules, exported for **{md(SIEMS[siem][0])}**, go to a new branch of "
+        f"**{md(repo)}** as a pull request into `{md(base)}`, under `{md(settings.export_github_folder)}/`. "
+        "Nothing is merged: a person merges it in that repository."
+    )
+    keys = approver_keys()
+    key = st.text_input("Reviewer key", type="password", key="export_pr_key", disabled=not keys)
+    if not keys:
+        st.caption("Opening pull requests needs a reviewer key, and none are set in this workspace.")
+    if st.button("Open pull request", type="primary", disabled=not keys):
+        try:
+            who = authenticate(keys, key)
+            token = settings.export_github_token
+            body = (
+                f"{len(files)} detection rules approved in DetectForge, exported for {SIEMS[siem][0]}. "
+                f"Opened by {who}. Every rule is imported disabled; see README.md in the folder for how "
+                "to import them. Merging is a separate decision in this repository."
+            )
+            url = open_pull_request(
+                pack_files([Path(f) for f in files], siem),
+                repo,
+                token.get_secret_value() if token else "",
+                base=base,
+                folder=settings.export_github_folder,
+                title=f"DetectForge: {len(files)} approved rules for {SIEMS[siem][0]}",
+                body=body,
+            )
+        except (ReviewAuthError, ExportPRError) as e:
+            st.error(f"No pull request opened: {e}.")
+            return
+        st.session_state["export_pr_url"] = url
+        st.rerun()
 
 
 def _rule_key(r: RunSummary, outcome: HardeningOutcome) -> str:

@@ -74,3 +74,32 @@ def test_the_ui_download_is_the_same_pack_as_a_zip(tmp_path):
     names = zipfile.ZipFile(io.BytesIO(pack_zip([rule]))).namelist()
     assert {"README.md", "elastic_detection_rules.ndjson", "splunk_savedsearches.conf"} <= set(names)
     assert any(n.startswith("sentinel/") for n in names) and any(n.endswith("/rule.yml") for n in names)
+
+
+def test_a_team_exports_only_what_its_siem_imports(tmp_path):
+    rule = tmp_path / "0123456789abcdef0123456789abcdef.yml"
+    rule.write_text(RULE, encoding="utf-8")
+    from detectforge.rules.export_pack import SIEMS, pack_files
+
+    splunk = set(pack_files([rule], "splunk"))
+    assert "splunk_savedsearches.conf" in splunk
+    assert not any(n.endswith((".ndjson", ".eql", ".kql")) or n.startswith("sentinel/") for n in splunk)
+    elastic = set(pack_files([rule], "elastic"))
+    assert "elastic_detection_rules.ndjson" in elastic and "splunk_savedsearches.conf" not in elastic
+    sentinel = set(pack_files([rule], "sentinel"))
+    assert (
+        any(n.startswith("sentinel/") for n in sentinel) and "elastic_detection_rules.ndjson" not in sentinel
+    )
+    sigma = set(pack_files([rule], "sigma"))
+    assert sigma == {"README.md", "rules/certutil_download_01234567/rule.yml"}
+    assert set(pack_files([rule], "all")) >= splunk | elastic | sentinel  # "all" is the old pack
+    assert set(SIEMS) == {"elastic", "splunk", "sentinel", "sigma", "all"}
+
+
+def test_an_unknown_export_target_is_refused(tmp_path):
+    import pytest
+
+    from detectforge.rules.export_pack import write_pack
+
+    with pytest.raises(ValueError, match="unknown export target"):
+        write_pack([], tmp_path / "out", "qradar")

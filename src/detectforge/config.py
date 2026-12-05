@@ -26,6 +26,13 @@ class Settings(BaseSettings):
     # UI: the key that unlocks editing on the Settings page (approvers, agent runs, model, budgets,
     # quality checks). Unset = the page is read-only, as on a public deployment.
     ui_admin_key: SecretStr | None = None
+    # Export: open approved rules as a pull request in a team's detection-rules repo on GitHub.
+    # Unset repo or token = only the download. Use a fine-grained token for that one repo, with
+    # Contents and Pull requests read/write; the PR is merged by a person in that repo.
+    export_github_repo: str = ""
+    export_github_token: SecretStr | None = None
+    export_github_base: str = "main"
+    export_github_folder: str = "detectforge"
     # Quality gate thresholds (defaults are the evaluated setup).
     gate_min_evasion_resistance: float = Field(default=0.8, ge=0, le=1)
     gate_max_false_alarms: int = Field(default=0, ge=0)

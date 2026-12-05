@@ -102,7 +102,7 @@ URL (`?page=review`), so a link can be shared. The theme is light and calm, read
 | **Posture** | Where are we weak, and can we prove it? Weak rules fixed and the headline numbers, a coverage map by attacker goal (one colour key: all caught, mostly caught, mostly missed, not tested), how hardening changed coverage, and the open gaps ranked by risk; a downloadable coverage report |
 | **Threats** | A new threat came in: are we covered? One-click examples (including an injected report); techniques grouped by verdict (not covered, evadable, not measured, covered), one row each with its next step |
 | **Rules** | Three steps shown as a progress bar. 1: every SigmaHQ rule in a paginated table (filter by technique and keywords; **import your own Sigma files** or a sample); click a rule to test it, or use its row icons for details and recorded results. 2: every attack and its disguises, **with the text the rule looks for highlighted**, so you see why a variant slips past. 3: harden it with the agent (default) or edit it yourself; each tested candidate is recorded with the rule's results. YAML and export (Sigma, Elastic EQL/Lucene, Splunk, Microsoft KQL) behind icons |
-| **Review** | Is this safe to ship? An inbox of proposals (attempts grouped); for each, a verdict, three numbers, unseen disguises by type, quality checks as chips (full list behind an icon), a check against everyday commands **outside the test data**, then Approve / Reject with your reviewer key. What changed, the agent's trace and the export sit behind icons |
+| **Review** | Is this safe to ship? An inbox of proposals (attempts grouped); for each, a verdict, three numbers, unseen disguises by type, quality checks as chips (full list behind an icon), a check against everyday commands **outside the test data**, then Approve / Reject with your reviewer key. What changed, the agent's trace and the export sit behind icons. On *Approved*: **export for one SIEM** (Elastic, Splunk, Sentinel or plain Sigma) as a download, or as a **pull request** to your detection-rules repository (see below) |
 | **Reports** | A report for a manager or an engineer: choose the reader and the sections, see the preview, download Markdown |
 | **Lab** | The research side, kept apart: the three evaluation arms with what each number means, agent metrics, the budget ablation, prompt versions, failures, and every run (paginated) |
 | **Settings** | Approvers (names only, never keys) and adding one (a key generated once for the admin's secret config), how approval works, roles, what the workspace contains, the quality-check thresholds |
@@ -267,8 +267,27 @@ Leave `DETECTFORGE_UI_ALLOW_AGENT_RUNS` and `DETECTFORGE_REVIEWER_KEYS` unset th
 then read-only and can't spend the model quota. To let graders run the agent, set
 `DETECTFORGE_UI_ALLOW_AGENT_RUNS = "true"`, a key with a spending cap of its own, and
 `DETECTFORGE_UI_AGENT_NOTE` (a note shown above the agent buttons) in the app's secrets. With a paid primary model, a
-free fallback model keeps runs working once the credit is spent. Keep `DETECTFORGE_REVIEWER_KEYS` unset
-so nothing can be approved there.
+free fallback model keeps runs working once the credit is spent. To let a grader approve as well, make
+the app private (Share → only specific people), invite their email, and give them their own reviewer
+key in `DETECTFORGE_REVIEWER_KEYS`. Secrets survive sleep and restarts; runs and decisions made in the
+cloud app do not (its disk is reset), so the committed results stay the reference.
+
+### Export as a pull request (detection-as-code)
+
+Approved rules can go straight to the repository a team deploys detections from. Set, in `.env` or the
+app's secrets:
+
+| Variable | Value |
+|---|---|
+| `DETECTFORGE_EXPORT_GITHUB_REPO` | `owner/name` of the detection-rules repository |
+| `DETECTFORGE_EXPORT_GITHUB_TOKEN` | a fine-grained token for that one repository: Contents and Pull requests, read and write |
+| `DETECTFORGE_EXPORT_GITHUB_BASE` | branch the pull request targets (default `main`) |
+| `DETECTFORGE_EXPORT_GITHUB_FOLDER` | folder the files go in (default `detectforge`) |
+
+*Review → Approved → Export for* (pick the SIEM) → **Open a pull request** → reviewer key. DetectForge
+commits the pack to a new branch `detectforge/export-<time>` and opens a pull request, signed with the
+reviewer's name; it never writes to the base branch. Merging is a person's decision in that repository,
+where its CI can deploy the rules.
 
 ## Data
 
